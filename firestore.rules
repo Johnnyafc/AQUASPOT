@@ -145,6 +145,28 @@ service cloud.firestore {
     }
 
     // =====================================================================
+    // 📍 6.4 SECTORES Y VIÁTICOS (asistencia en sitio): sectores con sus
+    // camaroneras y tarifas por equipo. Todos leen (Evaluación Técnica);
+    // solo Supervisores y Administradores cambian. No se borran: se
+    // desactivan (activo = false).
+    // =====================================================================
+    match /sectores_asistencia/{sectorId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && (
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol in ['supervisor', 'admin', 'SUPERVISOR', 'ADMIN']
+      );
+      allow delete: if false;
+    }
+
+    match /tarifas_asistencia/{equipo} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && (
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol in ['supervisor', 'admin', 'SUPERVISOR', 'ADMIN']
+      );
+      allow delete: if false;
+    }
+
+    // =====================================================================
     // 📦 7. INVENTARIO Y STOCK DE BODEGA
     // =====================================================================
     match /inventario_bodega/{itemId} {

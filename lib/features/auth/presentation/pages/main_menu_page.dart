@@ -22,6 +22,7 @@ import 'package:aquaspot_postventa/features/inventario/presentation/pages/gestio
 import 'package:aquaspot_postventa/features/catalogo/presentation/pages/gestion_catalogo_actividades_page.dart';
 import 'package:aquaspot_postventa/features/catalogo/presentation/pages/revision_codigos_plan_maestro_page.dart';
 import 'package:aquaspot_postventa/features/tecnicos/presentation/pages/gestion_tecnicos_page.dart';
+import 'package:aquaspot_postventa/features/asistencia_sitio/presentation/pages/sectores_viaticos_page.dart';
 import 'package:aquaspot_postventa/features/fallas/presentation/pages/gestion_metricas_fallas_page.dart';
 import 'package:aquaspot_postventa/features/tickets/presentation/pages/bandeja_fallas_pendientes_page.dart';
 import 'package:aquaspot_postventa/features/tickets/presentation/pages/modificar_ticket_page.dart';
@@ -273,6 +274,8 @@ const _azulOscuro = Color(0xFF003057);
         ),
       OpcionMenu.planPreventivo =>
         (icono: Icons.event_repeat, color: const Color(0xFF2E7D32), pagina: () => const PlanPreventivoPage()),
+      OpcionMenu.sectoresViaticos =>
+        (icono: Icons.map_outlined, color: const Color(0xFF00695C), pagina: () => const SectoresViaticosPage()),
       OpcionMenu.tecnicos => (icono: Icons.badge_outlined, color: _azulOscuro, pagina: () => const GestionTecnicosPage()),
       OpcionMenu.metricasFallas =>
         (icono: Icons.troubleshoot_outlined, color: Colors.blueGrey.shade700, pagina: () => const GestionMetricasFallasPage()),

@@ -53,6 +53,7 @@ enum OpcionMenu {
   catalogoActividades,
   revisionCodigosPlanMaestro,
   planPreventivo,
+  sectoresViaticos,
   tecnicos,
   metricasFallas,
   operarios,
@@ -121,6 +122,9 @@ class MenuPrincipalService {
         'Códigos del plan contra el inventario', SeccionMenu.catalogos, ['codigos', 'plan maestro', 'revision']),
     OpcionMenu.planPreventivo: DatosOpcionMenu('Plan Preventivo', 'Agregar actividades de mantenimiento preventivo',
         SeccionMenu.catalogos, ['preventivo', 'mantenimiento', 'frecuencia', 'actividades', 'maquinas']),
+    OpcionMenu.sectoresViaticos: DatosOpcionMenu('Sectores y viáticos',
+        'Sectores, camaroneras y tarifas de asistencia en sitio', SeccionMenu.catalogos,
+        ['viaticos', 'sectores', 'camaroneras', 'asistencia en sitio', 'tarifas', 'peajes', 'km', 'comidas']),
     OpcionMenu.tecnicos: DatosOpcionMenu('Catálogo de Técnicos', 'Técnicos del taller', SeccionMenu.catalogos,
         ['tecnicos', 'personal']),
     OpcionMenu.metricasFallas: DatosOpcionMenu('Métricas de Fallas', 'Categorías, partes y razones de falla',
@@ -153,6 +157,7 @@ class MenuPrincipalService {
       OpcionMenu.catalogoActividades ||
       OpcionMenu.revisionCodigosPlanMaestro ||
       OpcionMenu.planPreventivo ||
+      OpcionMenu.sectoresViaticos ||
       OpcionMenu.tecnicos ||
       OpcionMenu.metricasFallas ||
       OpcionMenu.fallasTicketsAntiguos =>

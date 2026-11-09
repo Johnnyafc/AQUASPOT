@@ -42,6 +42,7 @@ void main() {
         OpcionMenu.catalogoActividades,
         OpcionMenu.revisionCodigosPlanMaestro,
         OpcionMenu.planPreventivo,
+        OpcionMenu.sectoresViaticos,
         OpcionMenu.tecnicos,
         OpcionMenu.metricasFallas,
         OpcionMenu.fallasTicketsAntiguos,

@@ -86,6 +86,11 @@ import 'features/plan_preventivo/data/repositories/plan_preventivo_repository_im
 import 'features/plan_preventivo/domain/repositories/plan_preventivo_repository.dart';
 import 'features/plan_preventivo/domain/usecases/plan_preventivo_usecases.dart';
 import 'features/plan_preventivo/presentation/bloc/plan_preventivo_cubit.dart';
+import 'features/asistencia_sitio/data/datasources/sectores_asistencia_remote_datasource.dart';
+import 'features/asistencia_sitio/data/repositories/sectores_asistencia_repository_impl.dart';
+import 'features/asistencia_sitio/domain/repositories/sectores_asistencia_repository.dart';
+import 'features/asistencia_sitio/domain/usecases/sectores_asistencia_usecases.dart';
+import 'features/asistencia_sitio/presentation/bloc/sectores_asistencia_cubit.dart';
 
 // --- FEATURE: INVENTARIO ---
 import 'features/inventario/data/datasources/inventario_remote_datasource.dart';
@@ -197,6 +202,26 @@ Future<void> init() async {
         guardarActividad: sl(),
         desactivarActividad: sl(),
         obtenerInventario: sl(),
+      ));
+
+  // --- SECTORES Y VIÁTICOS (asistencia en sitio) ---
+  sl.registerLazySingleton<SectoresAsistenciaRemoteDataSource>(
+    () => SectoresAsistenciaRemoteDataSourceImpl(firestore: sl()),
+  );
+  sl.registerLazySingleton<SectoresAsistenciaRepository>(
+    () => SectoresAsistenciaRepositoryImpl(remoteDataSource: sl()),
+  );
+  sl.registerLazySingleton(() => EscucharSectoresAsistenciaUseCase(sl()));
+  sl.registerLazySingleton(() => EscucharTarifasAsistenciaUseCase(sl()));
+  sl.registerLazySingleton(() => GuardarSectorAsistenciaUseCase(sl()));
+  sl.registerLazySingleton(() => CambiarActivoSectorAsistenciaUseCase(sl()));
+  sl.registerLazySingleton(() => GuardarTarifasAsistenciaUseCase(sl()));
+  sl.registerFactory(() => SectoresAsistenciaCubit(
+        escucharSectores: sl(),
+        escucharTarifas: sl(),
+        guardarSectorUseCase: sl(),
+        cambiarActivoUseCase: sl(),
+        guardarTarifasUseCase: sl(),
       ));
 
   // --- INVENTARIO ---
