@@ -10,6 +10,7 @@ import '../bloc/catalogo_bloc.dart';
 import '../bloc/catalogo_event.dart';
 import '../bloc/catalogo_state.dart';
 import '../widgets/editar_actividad_dialog.dart';
+import '../../domain/services/costo_repuesto_service.dart';
 
 class GestionCatalogoActividadesPage extends StatefulWidget {
   const GestionCatalogoActividadesPage({super.key});
@@ -277,18 +278,24 @@ class _GestionCatalogoActividadesPageState extends State<GestionCatalogoActivida
                                   else
                                     ...act.itemsInternos.map((it) => Padding(
                                           padding: const EdgeInsets.symmetric(vertical: 2),
-                                          child: Text('• ${it.codigo} | ${it.descripcion} (${it.cantidad} ${it.unidad})', style: const TextStyle(fontSize: 12)),
+                                          child: Text(
+                                            '• ${it.codigo.isEmpty ? 'S/C' : it.codigo} | ${it.descripcion} (${it.cantidad} ${it.unidad})'
+                                            '${CostoRepuestoService.aplicaParaEquipo(_equipoSeleccionado) && it.costoUnitario != null ? '  ·  Costo U \$${it.costoUnitario} · PVP U \$${it.pvpUnitario ?? '-'}' : ''}',
+                                            style: const TextStyle(fontSize: 12),
+                                          ),
                                         )),
-                                  const SizedBox(height: 8),
-                                  const Text('Kits y Servicios Comerciales:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                                  const SizedBox(height: 4),
-                                  if (act.itemsComerciales.isEmpty)
-                                    const Text('Sin ítems comerciales.', style: TextStyle(fontSize: 11, color: Colors.grey))
-                                  else
-                                    ...act.itemsComerciales.map((it) => Padding(
-                                          padding: const EdgeInsets.symmetric(vertical: 2),
-                                          child: Text('• ${it.codigo} | ${it.descripcion} (${it.cantidad} ${it.unidad})', style: const TextStyle(fontSize: 12, color: Colors.teal)),
-                                        )),
+                                  if (!CostoRepuestoService.aplicaParaEquipo(_equipoSeleccionado)) ...[
+                                    const SizedBox(height: 8),
+                                    const Text('Kits y Servicios Comerciales:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                                    const SizedBox(height: 4),
+                                    if (act.itemsComerciales.isEmpty)
+                                      const Text('Sin ítems comerciales.', style: TextStyle(fontSize: 11, color: Colors.grey))
+                                    else
+                                      ...act.itemsComerciales.map((it) => Padding(
+                                            padding: const EdgeInsets.symmetric(vertical: 2),
+                                            child: Text('• ${it.codigo} | ${it.descripcion} (${it.cantidad} ${it.unidad})', style: const TextStyle(fontSize: 12, color: Colors.teal)),
+                                          )),
+                                  ],
                                 ],
                               ),
                             ),

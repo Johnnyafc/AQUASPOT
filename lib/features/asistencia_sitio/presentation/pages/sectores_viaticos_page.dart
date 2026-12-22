@@ -12,6 +12,8 @@ import '../../../../core/enum/rol_usuario.dart';
 import '../../../../injection_container.dart' as di;
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../../core/mapa_rutas/domain/entities/ruta_calculada_entity.dart';
+import '../../../../core/mapa_rutas/presentation/widgets/selector_ubicacion_ruta_dialog.dart';
 import '../../domain/entities/sector_asistencia_entity.dart';
 import '../../domain/entities/tarifas_asistencia_entity.dart';
 import '../../domain/services/sectores_asistencia_service.dart';
@@ -295,6 +297,20 @@ class _EditorSectorState extends State<_EditorSector> {
 
   double? _v(String k) => _S.leerNumero(_valores[k]!.text);
 
+  void _onCheckComida(String tipo, bool marcado) {
+    final key = tipo.endsWith('s') ? tipo : '${tipo}s';
+    final res = _S.alCambiarCheckComida(
+      comidasActuales: _comidas,
+      tipo: tipo,
+      marcado: marcado,
+      cantidadActual: _v(key),
+    );
+    setState(() {
+      _comidas = res.comidas;
+      _valores[key]!.text = _numero(res.cantidad);
+    });
+  }
+
   SectorAsistencia _armar() => widget.inicial.copyWith(
         nombre: _nombre.text,
         descripcion: _descripcion.text,
@@ -319,6 +335,25 @@ class _EditorSectorState extends State<_EditorSector> {
     if (ok && mounted) Navigator.of(context).pop();
   }
 
+  Future<void> _calcularSectorConMapa() async {
+    final ruta = await SelectorUbicacionRutaDialog.mostrar(
+      context,
+      titulo: 'Calcular valores del sector con mapa',
+    );
+    if (ruta != null && mounted) {
+      setState(() {
+        final horas = ruta.minutosIdaVuelta / 60.0;
+        _valores['horasViaje']!.text = _numero(horas);
+        _valores['km']!.text = _numero(ruta.kmIdaVuelta);
+        _valores['peajes']!.text = _numero(ruta.totalPeajesIdaVuelta.toDouble());
+        final dias = _valores['diasVehiculo']!.text.trim();
+        if (dias.isEmpty || dias == '0') {
+          _valores['diasVehiculo']!.text = '1';
+        }
+      });
+    }
+  }
+
   Future<void> _editarCamaronera([int? i]) async {
     final c = await showDialog<CamaroneraAsistencia>(
       context: context,
@@ -331,6 +366,16 @@ class _EditorSectorState extends State<_EditorSector> {
         _camaroneras.add(c);
       } else {
         _camaroneras[i] = c;
+      }
+      if (_valores['km']!.text.trim().isEmpty && c.kmIdaVuelta != null) {
+        _valores['km']!.text = _numero(c.kmIdaVuelta);
+      }
+      final horas = _S.horasSugeridas(c);
+      if (_valores['horasViaje']!.text.trim().isEmpty && horas != null) {
+        _valores['horasViaje']!.text = _numero(horas);
+      }
+      if (_valores['peajes']!.text.trim().isEmpty && c.peajes != null) {
+        _valores['peajes']!.text = _numero(c.peajes);
       }
     });
   }
@@ -371,7 +416,20 @@ class _EditorSectorState extends State<_EditorSector> {
                 ),
               ),
               const SizedBox(height: 20),
-              const _Titulo('Valores por defecto del sector'),
+              Wrap(
+                spacing: 12,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  const _Titulo('Valores por defecto del sector'),
+                  if (puede)
+                    TextButton.icon(
+                      onPressed: _calcularSectorConMapa,
+                      icon: const Icon(Icons.map_outlined),
+                      label: const Text('Calcular con el mapa'),
+                    ),
+                ],
+              ),
               Wrap(spacing: 12, runSpacing: 12, children: [
                 for (final e in _etiquetas.entries)
                   SizedBox(
@@ -381,6 +439,17 @@ class _EditorSectorState extends State<_EditorSector> {
                       readOnly: !puede,
                       keyboardType: _teclado,
                       decoration: _deco(e.value.$1, sufijo: e.value.$2),
+                      onChanged: (val) {
+                        if (['desayunos', 'almuerzos', 'meriendas'].contains(e.key)) {
+                          setState(() {
+                            _comidas = _S.alCambiarCantidadComida(
+                              comidasActuales: _comidas,
+                              tipo: e.key,
+                              nuevaCantidad: _S.leerNumero(val),
+                            );
+                          });
+                        }
+                      },
                     ),
                   ),
               ]),
@@ -390,26 +459,17 @@ class _EditorSectorState extends State<_EditorSector> {
                 FilterChip(
                   label: const Text('Desayuno'),
                   selected: _comidas.desayuno,
-                  onSelected: puede
-                      ? (v) => setState(() => _comidas =
-                          ComidasPorDefecto(desayuno: v, almuerzo: _comidas.almuerzo, merienda: _comidas.merienda))
-                      : null,
+                  onSelected: puede ? (v) => _onCheckComida('desayuno', v) : null,
                 ),
                 FilterChip(
                   label: const Text('Almuerzo'),
                   selected: _comidas.almuerzo,
-                  onSelected: puede
-                      ? (v) => setState(() => _comidas =
-                          ComidasPorDefecto(desayuno: _comidas.desayuno, almuerzo: v, merienda: _comidas.merienda))
-                      : null,
+                  onSelected: puede ? (v) => _onCheckComida('almuerzo', v) : null,
                 ),
                 FilterChip(
                   label: const Text('Merienda'),
                   selected: _comidas.merienda,
-                  onSelected: puede
-                      ? (v) => setState(() => _comidas =
-                          ComidasPorDefecto(desayuno: _comidas.desayuno, almuerzo: _comidas.almuerzo, merienda: v))
-                      : null,
+                  onSelected: puede ? (v) => _onCheckComida('merienda', v) : null,
                 ),
               ]),
               const SizedBox(height: 20),
@@ -491,6 +551,7 @@ class _FilaCamaronera extends StatelessWidget {
   Widget build(BuildContext context) {
     final horas = _S.horasSugeridas(c);
     final datos = [
+      if (c.tieneCoordenadas) '📍 Ubicada',
       if (c.kmIdaVuelta != null) '${_numero(c.kmIdaVuelta)} km',
       if (c.minutosIdaVuelta != null) '${_numero(c.minutosIdaVuelta)} min${horas != null ? ' (${_numero(horas)} h)' : ''}',
       'peajes: ${c.peajes == null ? '—' : _numero(c.peajes)}',
@@ -524,7 +585,16 @@ class _DialogoCamaroneraState extends State<_DialogoCamaronera> {
   late final _km = TextEditingController(text: _numero(widget.inicial?.kmIdaVuelta));
   late final _min = TextEditingController(text: _numero(widget.inicial?.minutosIdaVuelta));
   late final _peajes = TextEditingController(text: _numero(widget.inicial?.peajes));
+  double? _latitud;
+  double? _longitud;
   String _error = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _latitud = widget.inicial?.latitud;
+    _longitud = widget.inicial?.longitud;
+  }
 
   @override
   void dispose() {
@@ -534,12 +604,34 @@ class _DialogoCamaroneraState extends State<_DialogoCamaronera> {
     super.dispose();
   }
 
+  Future<void> _ubicarEnMapa() async {
+    final inicial = (_latitud != null && _longitud != null)
+        ? CoordenadaGeo(latitud: _latitud!, longitud: _longitud!)
+        : null;
+    final ruta = await SelectorUbicacionRutaDialog.mostrar(
+      context,
+      destinoInicial: inicial,
+      titulo: 'Ubicar camaronera: ${_nombre.text.trim().isEmpty ? "Nueva" : _nombre.text.trim()}',
+    );
+    if (ruta != null && mounted) {
+      setState(() {
+        _km.text = _numero(ruta.kmIdaVuelta);
+        _min.text = ruta.minutosIdaVuelta.round().toString();
+        _peajes.text = _numero(ruta.totalPeajesIdaVuelta.toDouble());
+        _latitud = ruta.destino.latitud;
+        _longitud = ruta.destino.longitud;
+      });
+    }
+  }
+
   void _aceptar() {
     final c = CamaroneraAsistencia(
       nombre: _nombre.text.trim(),
       kmIdaVuelta: _S.leerNumero(_km.text),
       minutosIdaVuelta: _S.leerNumero(_min.text),
       peajes: _S.leerNumero(_peajes.text),
+      latitud: _latitud,
+      longitud: _longitud,
       activa: widget.inicial?.activa ?? true,
     );
     final errores = _S.validarCamaronera(c);
@@ -557,6 +649,17 @@ class _DialogoCamaroneraState extends State<_DialogoCamaronera> {
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(controller: _nombre, autofocus: widget.inicial == null, decoration: _deco('Nombre')),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: _ubicarEnMapa,
+              icon: Icon(
+                _latitud != null ? Icons.pin_drop : Icons.map_outlined,
+                color: _latitud != null ? _color : null,
+              ),
+              label: Text(_latitud != null
+                  ? '📍 Ubicada: ${_latitud!.toStringAsFixed(4)}, ${_longitud!.toStringAsFixed(4)} (Recalcular)'
+                  : 'Ubicar en mapa y calcular ruta'),
+            ),
             const SizedBox(height: 12),
             TextField(controller: _km, keyboardType: _teclado, decoration: _deco('Km ida y vuelta', sufijo: 'km')),
             const SizedBox(height: 12),

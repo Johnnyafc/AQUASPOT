@@ -77,6 +77,12 @@ final String marca; // 🚨 El que te habías olvidado
   final String? urlGuiaRemision;
   final String? urlFactura;
   final bool trabajoIniciado;
+  // NUEVO (2026-11-19): reserva OFICIAL. Lo pendiente del requerimiento ya se
+  // sumó a `stockReservadoAprobado` del inventario (al pasar de Cotizado a
+  // Costos, o al evaluar una OT) y desde qué fecha (orden de llegada). Solo
+  // lo escribe el servidor (transacción); nunca viaja en toJson.
+  final bool reservaAprobadaAplicada;
+  final DateTime? fechaReservaAprobada;
 
   // 🛑 CONTROL DE EXCEPCIÓN: SUPERVISOR DECLARA NO REQUIERE COMPRAS
   final bool noRequiereCompras;
@@ -188,6 +194,8 @@ const TicketEntity({
     this.urlFactura,
     this.urlGuiaRemision,
     this.trabajoIniciado = false,
+    this.reservaAprobadaAplicada = false,
+    this.fechaReservaAprobada,
     this.noRequiereCompras = false,
     this.motivoNoRequiereCompras,
     this.supervisorNoRequiereCompras,
@@ -224,6 +232,8 @@ const TicketEntity({
     String? id,
     EstadoTicket? estadoActual,
     bool? trabajoIniciado,
+    bool? reservaAprobadaAplicada,
+    DateTime? fechaReservaAprobada,
     Sede? sede,
     String? clienteId,
     String? campamento,
@@ -338,6 +348,8 @@ const TicketEntity({
       urlFactura:urlFactura ?? this.urlFactura, 
       urlGuiaRemision: urlGuiaRemision ?? this.urlGuiaRemision,
       trabajoIniciado: trabajoIniciado ?? this.trabajoIniciado,
+      reservaAprobadaAplicada: reservaAprobadaAplicada ?? this.reservaAprobadaAplicada,
+      fechaReservaAprobada: fechaReservaAprobada ?? this.fechaReservaAprobada,
       noRequiereCompras: noRequiereCompras ?? this.noRequiereCompras,
       motivoNoRequiereCompras: motivoNoRequiereCompras ?? this.motivoNoRequiereCompras,
       supervisorNoRequiereCompras: supervisorNoRequiereCompras ?? this.supervisorNoRequiereCompras,
@@ -415,6 +427,8 @@ const TicketEntity({
         urlFactura,
         urlGuiaRemision,
         trabajoIniciado,
+        reservaAprobadaAplicada,
+        fechaReservaAprobada,
         noRequiereCompras,
         motivoNoRequiereCompras,
         supervisorNoRequiereCompras,

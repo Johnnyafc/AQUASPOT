@@ -59,6 +59,11 @@ class BorradorMantenimientoService {
         for (final a in lista) _agregarUno(archivos, grupo, a),
       ];
 
+  /// Agrega el archivo al mapa del borrador y devuelve su id (para otros borradores de
+  /// archivos, p. ej. Proceso de Trabajo).
+  static String agregarArchivo(Map<String, ArchivoAdjunto> archivos, String grupo, ArchivoAdjunto a) =>
+      _agregarUno(archivos, grupo, a);
+
   static String _agregarUno(Map<String, ArchivoAdjunto> archivos, String grupo, ArchivoAdjunto a) {
     var id = idArchivo(grupo, a);
     // Dos archivos distintos con el mismo nombre y tamaño: se numeran.

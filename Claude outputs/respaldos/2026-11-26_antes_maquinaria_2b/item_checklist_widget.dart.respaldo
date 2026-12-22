@@ -1,0 +1,244 @@
+// lib/features/maquinaria/presentation/widgets/item_checklist_widget.dart
+//
+// Ítem del checklist (blueprint 1c, sección 3). Firma del widget:
+// - item: definición del ítem (nombre, obligatorio, conCantidad).
+// - respuesta: respuesta actual; null si no hay.
+// - onEstado: al tocar Buen estado / Mal estado / No operativo.
+// - onCantidad: campo numérico; solo aparece si conCantidad y hay estado.
+// - onComentario: campo de comentario; solo si el estado es hallazgo.
+// - onEvidencia / onQuitarEvidencia: fotos y videos opcionales de un hallazgo.
+// Keys: item_<id>_buen, item_<id>_mal, item_<id>_no, item_<id>_cantidad,
+// item_<id>_comentario.
+// Los botones van en una fila de Expanded: a 360 px cada uno ocupa un tercio y el texto
+// baja de línea dentro de su botón.
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/definicion_item.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/estado_item.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/respuesta_item.dart';
+import 'package:aquaspot_postventa/features/maquinaria/presentation/widgets/selector_archivo_widget.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/entities/archivo_adjunto.dart';
+
+class ItemChecklistWidget extends StatelessWidget {
+  const ItemChecklistWidget({
+    super.key,
+    required this.item,
+    this.respuesta,
+    required this.onEstado,
+    required this.onCantidad,
+    required this.onComentario,
+    required this.onEvidencia,
+    required this.onQuitarEvidencia,
+  });
+
+  final DefinicionItem item;
+  final RespuestaItem? respuesta;
+  final ValueChanged<EstadoItem> onEstado;
+  final ValueChanged<int?> onCantidad;
+  final ValueChanged<String> onComentario;
+  final ValueChanged<ArchivoAdjunto> onEvidencia;
+  final ValueChanged<int> onQuitarEvidencia;
+
+  @override
+  Widget build(BuildContext context) {
+    final id = item.id;
+    final estado = respuesta?.estado;
+    final hallazgo = estado != null && estado.esHallazgo;
+    final evidencias = respuesta?.evidencias ?? const <ArchivoAdjunto>[];
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _Encabezado(nombre: item.nombre, obligatorio: item.obligatorio),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: _BotonEstado(
+                    key: Key('item_${id}_buen'),
+                    texto: 'Buen estado',
+                    color: Colors.green.shade700,
+                    seleccionado: estado == EstadoItem.buenEstado,
+                    onPressed: () => onEstado(EstadoItem.buenEstado),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: _BotonEstado(
+                    key: Key('item_${id}_mal'),
+                    texto: 'Mal estado',
+                    color: Colors.amber.shade800,
+                    seleccionado: estado == EstadoItem.malEstadoOperativo,
+                    onPressed: () => onEstado(EstadoItem.malEstadoOperativo),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: _BotonEstado(
+                    key: Key('item_${id}_no'),
+                    texto: 'No operativo',
+                    color: Colors.red.shade700,
+                    seleccionado: estado == EstadoItem.noOperativo,
+                    onPressed: () => onEstado(EstadoItem.noOperativo),
+                  ),
+                ),
+              ],
+            ),
+            if (item.conCantidad && estado != null) ...[
+              const SizedBox(height: 10),
+              TextFormField(
+                key: Key('item_${id}_cantidad'),
+                initialValue: respuesta?.cantidad?.toString(),
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: const InputDecoration(labelText: 'Cantidad', isDense: true),
+                onChanged: (texto) => onCantidad(int.tryParse(texto)),
+              ),
+            ],
+            if (hallazgo) ...[
+              const SizedBox(height: 10),
+              TextFormField(
+                key: Key('item_${id}_comentario'),
+                initialValue: respuesta?.comentario,
+                minLines: 1,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'Comentario del hallazgo',
+                  isDense: true,
+                ),
+                onChanged: onComentario,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  SelectorArchivoWidget(
+                    false,
+                    (archivo, _) => onEvidencia(archivo),
+                    etiqueta: 'Foto (opcional)',
+                  ),
+                  SelectorArchivoWidget(
+                    true,
+                    (archivo, _) => onEvidencia(archivo),
+                    etiqueta: 'Video (opcional)',
+                  ),
+                ],
+              ),
+              if (evidencias.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text('Evidencias adjuntas: ${evidencias.length}'),
+                for (final entrada in evidencias.asMap().entries)
+                  _FilaEvidencia(
+                    nombre: entrada.value.nombre,
+                    onQuitar: () => onQuitarEvidencia(entrada.key),
+                  ),
+              ],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Nombre del ítem y la marca de obligatorio.
+class _Encabezado extends StatelessWidget {
+  const _Encabezado({required this.nombre, required this.obligatorio});
+
+  final String nombre;
+  final bool obligatorio;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Text(nombre, style: const TextStyle(fontWeight: FontWeight.w600)),
+        ),
+        if (obligatorio) ...[
+          const SizedBox(width: 8),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: Colors.red.shade50,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: Colors.red.shade300),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              child: Text(
+                'Obligatorio',
+                style: TextStyle(color: Colors.red.shade700, fontSize: 12),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Uno de los tres botones de estado: relleno si es el estado elegido.
+class _BotonEstado extends StatelessWidget {
+  const _BotonEstado({
+    super.key,
+    required this.texto,
+    required this.color,
+    required this.seleccionado,
+    required this.onPressed,
+  });
+
+  final String texto;
+  final Color color;
+  final bool seleccionado;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        foregroundColor: seleccionado ? Colors.white : color,
+        backgroundColor: seleccionado ? color : null,
+        side: BorderSide(color: color),
+      ),
+      child: Text(
+        texto,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}
+
+/// Una evidencia ya elegida: nombre y botón para quitarla.
+class _FilaEvidencia extends StatelessWidget {
+  const _FilaEvidencia({required this.nombre, required this.onQuitar});
+
+  final String nombre;
+  final VoidCallback onQuitar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const Icon(Icons.attach_file, size: 18),
+        const SizedBox(width: 6),
+        Expanded(child: Text(nombre, overflow: TextOverflow.ellipsis)),
+        IconButton(
+          tooltip: 'Quitar',
+          icon: const Icon(Icons.close),
+          onPressed: onQuitar,
+        ),
+      ],
+    );
+  }
+}

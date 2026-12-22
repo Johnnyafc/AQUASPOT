@@ -17,6 +17,7 @@ import '../../../../core/enum/proceso_auditoria.dart';
 import '../../../../core/enum/segmento_operativo.dart';
 import 'package:file_picker/file_picker.dart';
 import '../../domain/entities/actividad_evaluacion_seleccionada.dart';
+import '../../../asistencia_sitio/domain/entities/asistencia_sitio_evaluacion_entity.dart';
 import '../../../fallas/domain/entities/metrica_falla_entity.dart';
 
 abstract class TicketEvent extends Equatable {
@@ -393,6 +394,7 @@ class ProcesarEvaluacionDocumentalEvent extends TicketEvent {
   final bool noRequiereCompras; // 🛑 Check de si necesita compras o no
   final String? motivoNoRequiereCompras;
   final List<ActividadEvaluacionSeleccionada>? actividadesSeleccionadas; // 🚀 Actividades del Plan Maestro y Repuestos
+  final AsistenciaSitioEvaluacion? asistenciaSitio;
 
   const ProcesarEvaluacionDocumentalEvent({
     required this.ticket,
@@ -407,6 +409,7 @@ class ProcesarEvaluacionDocumentalEvent extends TicketEvent {
     this.noRequiereCompras = false,
     this.motivoNoRequiereCompras,
     this.actividadesSeleccionadas,
+    this.asistenciaSitio,
   });
 
 @override
@@ -423,6 +426,7 @@ class ProcesarEvaluacionDocumentalEvent extends TicketEvent {
         noRequiereCompras,
         motivoNoRequiereCompras,
         actividadesSeleccionadas,
+        asistenciaSitio,
       ];
 }
 

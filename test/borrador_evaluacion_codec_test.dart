@@ -50,7 +50,10 @@ void main() {
     );
     expect(restaurada.horasHombre, 6.5);
     expect(restaurada.observacion, 'Eje desgastado');
-    expect(restaurada.itemsInternos.single.props, ['MEC000003', 'ABRAZADERA', 'UNIDAD', 5.0]);
+    expect(restaurada.itemsInternos.single.codigo, 'MEC000003');
+    expect(restaurada.itemsInternos.single.descripcion, 'ABRAZADERA');
+    expect(restaurada.itemsInternos.single.unidad, 'UNIDAD');
+    expect(restaurada.itemsInternos.single.cantidad, 5.0);
     expect(restaurada.itemsComerciales.single.cantidad, 5);
     expect(restaurada.fotos, isEmpty); // las fotos las agrega la página
     expect(BorradorEvaluacionCodec.fotosDeJson(json), fotos);

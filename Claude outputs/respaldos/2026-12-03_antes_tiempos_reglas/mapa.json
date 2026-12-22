@@ -1,0 +1,9 @@
+{
+  "tema": "tiempos_reglas",
+  "archivos": {
+    "lib/features/tickets/domain/services/tiempos_por_proceso_service.dart": "tiempos_por_proceso_service.dart.respaldo",
+    "lib/features/tickets/presentation/pages/dashboard_tickets_page.dart": "dashboard_tickets_page.dart.respaldo",
+    "test/tiempos_por_proceso_test.dart": "tiempos_por_proceso_test.dart.respaldo"
+  },
+  "nuevos": []
+}

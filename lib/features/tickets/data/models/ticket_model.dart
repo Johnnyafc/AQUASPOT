@@ -61,6 +61,8 @@ class TicketModel extends TicketEntity {
     super.urlFactura,
     super.urlGuiaRemision,
     super.trabajoIniciado,
+    super.reservaAprobadaAplicada,
+    super.fechaReservaAprobada,
     super.noRequiereCompras = false,
     super.motivoNoRequiereCompras,
     super.supervisorNoRequiereCompras,
@@ -115,10 +117,7 @@ class TicketModel extends TicketEntity {
       telefonoContacto: json['telefonoContacto'] ?? '',
       emailContacto: json['emailContacto'] ?? '',
       equipoDetalle: json['equipoDetalle'] as String?,
-      equipo: TipoEquipo.values.firstWhere(
-        (e) => e.name == json['equipo'],
-        orElse: () => TipoEquipo.Cosechadora,
-      ),
+      equipo: TipoEquipoExtension.fromString(json['equipo']),
       accesoriosRecibidos: json['accesoriosRecibidos'] != null 
           ? Map<String, bool>.from(json['accesoriosRecibidos'] as Map)
           : null,
@@ -164,6 +163,9 @@ class TicketModel extends TicketEntity {
       isCostosCompletado: json['isCostosCompletado'] as bool? ?? false,
       isComprasCompletado: json['isComprasCompletado'] as bool? ?? false,
       trabajoIniciado: json['trabajoIniciado'] as bool? ?? false,
+      // Solo lectura: lo escriben las transacciones de reserva (ver toJson).
+      reservaAprobadaAplicada: json['reservaAprobadaAplicada'] as bool? ?? false,
+      fechaReservaAprobada: _fechaOpcional(json['fechaReservaAprobada']),
       numeroOrdenVenta: json['numeroOrdenVenta'],
       gestionCompras: json['gestionCompras'] != null 
           ? GestionComprasModel.fromJson(json['gestionCompras'] as Map<String, dynamic>) 
@@ -292,6 +294,8 @@ class TicketModel extends TicketEntity {
       fueModificado: entity.fueModificado,
       isComprasCompletado: entity.isComprasCompletado,
       trabajoIniciado: entity.trabajoIniciado,
+      reservaAprobadaAplicada: entity.reservaAprobadaAplicada,
+      fechaReservaAprobada: entity.fechaReservaAprobada,
       numeroOrdenVenta: entity.numeroOrdenVenta,
       gestionCompras: entity.gestionCompras != null
           ? GestionComprasModel.fromEntity(entity.gestionCompras!)
@@ -387,6 +391,9 @@ class TicketModel extends TicketEntity {
       'isComprasCompletado': isComprasCompletado,
       'fueModificado': fueModificado,
       'trabajoIniciado': trabajoIniciado,
+      // A propósito NO van 'reservaAprobadaAplicada' ni 'fechaReservaAprobada':
+      // una escritura completa con una copia vieja del ticket los pisaría y
+      // la reserva oficial se contaría dos veces (igual que reservaPendienteLiberada).
        'numeroOrdenVenta': numeroOrdenVenta,
        'horometro': horometro,
        'urlsEvidenciasGarantia':urlsEvidenciasGarantia,

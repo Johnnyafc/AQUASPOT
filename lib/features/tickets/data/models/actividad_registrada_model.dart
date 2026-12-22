@@ -1,5 +1,6 @@
 // lib/features/tickets/data/models/actividad_registrada_model.dart
 import '../../domain/entities/actividad_registrada_entity.dart';
+import 'repuesto_registrado_model.dart';
 
 class ActividadRegistradaModel extends ActividadRegistradaEntity {
   const ActividadRegistradaModel({
@@ -9,6 +10,7 @@ class ActividadRegistradaModel extends ActividadRegistradaEntity {
     required super.observacion,
     super.fotosUrls = const [],
     super.incluye,
+    super.repuestos = const [],
   });
 
   factory ActividadRegistradaModel.fromJson(Map<String, dynamic> json) {
@@ -19,8 +21,15 @@ class ActividadRegistradaModel extends ActividadRegistradaEntity {
       observacion: json['observacion'] as String? ?? '',
       fotosUrls: List<String>.from(json['fotosUrls'] ?? []),
       incluye: json['incluye'] as String?,
+      repuestos: (json['repuestos'] as List<dynamic>?)
+              ?.map((e) => RepuestoRegistradoModel.fromMap(Map<String, dynamic>.from(e as Map)))
+              .toList() ??
+          const [],
     );
   }
+
+  factory ActividadRegistradaModel.fromMap(Map<String, dynamic> map) =>
+      ActividadRegistradaModel.fromJson(map);
 
   factory ActividadRegistradaModel.fromEntity(ActividadRegistradaEntity entity) {
     return ActividadRegistradaModel(
@@ -30,6 +39,7 @@ class ActividadRegistradaModel extends ActividadRegistradaEntity {
       observacion: entity.observacion,
       fotosUrls: entity.fotosUrls,
       incluye: entity.incluye,
+      repuestos: entity.repuestos,
     );
   }
 
@@ -41,6 +51,11 @@ class ActividadRegistradaModel extends ActividadRegistradaEntity {
       'observacion': observacion,
       'fotosUrls': fotosUrls,
       'incluye': incluye,
+      'repuestos': repuestos
+          .map((r) => RepuestoRegistradoModel.fromEntity(r).toMap())
+          .toList(),
     };
   }
+
+  Map<String, dynamic> toMap() => toJson();
 }

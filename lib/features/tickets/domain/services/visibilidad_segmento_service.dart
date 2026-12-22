@@ -27,6 +27,7 @@ class VisibilidadSegmentoService {
       return switch (t.equipo) {
         TipoEquipo.Caracol => {SegmentoOperativo.caracol},
         TipoEquipo.Cosechadora => {SegmentoOperativo.cosechadora},
+        TipoEquipo.BombaTransferencia => {SegmentoOperativo.cosechadora},
         TipoEquipo.Contador => {SegmentoOperativo.contador},
         _ => const {},
       };
@@ -46,7 +47,7 @@ class VisibilidadSegmentoService {
   /// Para la consulta: equipos de los requerimientos del segmento.
   static List<TipoEquipo> equiposDe(SegmentoOperativo s) => switch (s) {
         SegmentoOperativo.caracol => [TipoEquipo.Caracol],
-        SegmentoOperativo.cosechadora => [TipoEquipo.Cosechadora],
+        SegmentoOperativo.cosechadora => [TipoEquipo.Cosechadora, TipoEquipo.BombaTransferencia],
         SegmentoOperativo.contador => [TipoEquipo.Contador],
         _ => const [],
       };

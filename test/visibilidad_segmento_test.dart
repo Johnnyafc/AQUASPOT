@@ -71,7 +71,7 @@ void main() {
     expect(V.consultaMantenimientos(S.cosechadora), isFalse);
     expect(V.consultaMantenimientos(S.contador), isFalse);
     expect(V.equiposDe(S.caracol), [TipoEquipo.Caracol]);
-    expect(V.equiposDe(S.cosechadora), [TipoEquipo.Cosechadora]);
+    expect(V.equiposDe(S.cosechadora), [TipoEquipo.Cosechadora, TipoEquipo.BombaTransferencia]);
     expect(V.equiposDe(S.contador), [TipoEquipo.Contador]);
   });
 

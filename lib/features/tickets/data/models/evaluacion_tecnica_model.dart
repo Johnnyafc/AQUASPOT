@@ -1,4 +1,5 @@
 import '../../domain/entities/evaluacion_tecnica_entity.dart';
+import 'package:aquaspot_postventa/features/asistencia_sitio/data/models/asistencia_sitio_evaluacion_model.dart';
 import 'actividad_registrada_model.dart';
 import 'repuesto_registrado_model.dart';
 
@@ -14,6 +15,7 @@ class EvaluacionTecnicaModel extends EvaluacionTecnicaEntity {
     super.actividades = const [],
     super.repuestosTaller = const [],
     super.repuestosComercial = const [],
+    super.asistenciaSitio,
   });
 
   factory EvaluacionTecnicaModel.fromJson(Map<String, dynamic> json) {
@@ -40,6 +42,7 @@ class EvaluacionTecnicaModel extends EvaluacionTecnicaEntity {
       repuestosTaller: rawTaller
           .map((e) => RepuestoRegistradoModel.fromJson(Map<String, dynamic>.from(e as Map)))
           .toList(),
+      asistenciaSitio: AsistenciaSitioEvaluacionModel.fromMap(json['asistenciaSitio']),
       repuestosComercial: rawComercial
           .map((e) => RepuestoRegistradoModel.fromJson(Map<String, dynamic>.from(e as Map)))
           .toList(),
@@ -57,6 +60,7 @@ class EvaluacionTecnicaModel extends EvaluacionTecnicaEntity {
       totalHorasHombre: entity.totalHorasHombre,
       actividades: entity.actividades,
       repuestosTaller: entity.repuestosTaller,
+      asistenciaSitio: entity.asistenciaSitio,
       repuestosComercial: entity.repuestosComercial,
     );
   }
@@ -69,6 +73,7 @@ class EvaluacionTecnicaModel extends EvaluacionTecnicaEntity {
       'numeroOVGarantia': numeroOVGarantia,
       'urlsAdjuntosPdfGarantia': urlsAdjuntosPdfGarantia,
       'urlPdfRevisionTecnicaAntigua': urlPdfRevisionTecnicaAntigua,
+      if (asistenciaSitio != null) 'asistenciaSitio': AsistenciaSitioEvaluacionModel.toMap(asistenciaSitio!),
       'totalHorasHombre': totalHorasHombre,
       'actividades': actividades
           .map((e) => ActividadRegistradaModel.fromEntity(e).toJson())

@@ -1,0 +1,12 @@
+{
+  "tema": "dashboard_filtros_flotantes",
+  "archivos": {
+    "lib/features/tickets/domain/entities/filtro_dashboard_entity.dart": "filtro_dashboard_entity.dart.respaldo",
+    "lib/features/tickets/presentation/pages/dashboard_tickets_page.dart": "dashboard_tickets_page.dart.respaldo",
+    "test/features/tickets/filtro_dashboard_service_test.dart": "filtro_dashboard_service_test.dart.respaldo"
+  },
+  "nuevos": [
+    "lib/features/tickets/presentation/widgets/filtros_flotantes_widget.dart",
+    "test/features/tickets/filtros_flotantes_widget_test.dart"
+  ]
+}

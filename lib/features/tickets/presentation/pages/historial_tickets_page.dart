@@ -2,6 +2,7 @@
 
 import 'package:aquaspot_postventa/core/enum/segmento_operativo.dart';
 import '../widgets/resumen_mantenimiento_widget.dart';
+import '../widgets/repuestos_solicitados_historial_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/ticket_bloc.dart';
@@ -341,6 +342,7 @@ class _HistorialTicketsPageState extends State<HistorialTicketsPage> {
     final int totalAprobadas = tickets.where((t) => _perteneceAGrupo(t, _grupoAprobadas)).length;
     final int totalCaracol = tickets.where((t) => t.equipo == TipoEquipo.Caracol).length;
     final int totalCosechadora = tickets.where((t) => t.equipo == TipoEquipo.Cosechadora).length;
+    final int totalBomba = tickets.where((t) => t.equipo == TipoEquipo.BombaTransferencia).length;
     final int totalContador = tickets.where((t) => t.equipo == TipoEquipo.Contador).length;
 
     return Container(
@@ -394,6 +396,7 @@ class _HistorialTicketsPageState extends State<HistorialTicketsPage> {
                   descripcion: 'Reclamos cuya garantía fue APROBADA por ingeniería en la revisión de garantía. No incluye los rechazados (pasan a facturación al cliente) ni los que aún no tienen dictamen.'),
               _buildChipResumen('Caracol', totalCaracol, Colors.brown, Icons.rotate_right, grupo: TipoEquipo.Caracol.name),
               _buildChipResumen('Cosechadora', totalCosechadora, Colors.green.shade700, Icons.agriculture, grupo: TipoEquipo.Cosechadora.name),
+              _buildChipResumen('Bomba de transferencia', totalBomba, Colors.teal.shade700, Icons.water_drop_outlined, grupo: TipoEquipo.BombaTransferencia.name),
               _buildChipResumen('Contador', totalContador, Colors.blueGrey, Icons.speed, grupo: TipoEquipo.Contador.name),
             ],
           ),
@@ -780,6 +783,10 @@ class _HistorialTicketsPageState extends State<HistorialTicketsPage> {
                                 ],
                               ),
                             ],
+
+                            // 📜 Repuestos que se están solicitando (Venta de Repuesto y
+                            // OT); sin costos. En el resto no dibuja nada.
+                            RepuestosSolicitadosTarjetaWidget(ticket: ticket),
 
                             // 🆕 TIEMPO EN EL ESTADO ACTUAL, EN VIVO — sube solo mientras la
                             // tarjeta está en pantalla (ver TiempoEnCursoWidget). No es un

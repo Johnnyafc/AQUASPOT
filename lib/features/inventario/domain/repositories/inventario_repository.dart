@@ -8,4 +8,8 @@ abstract class InventarioRepository {
   Future<Either<Failure, List<ItemInventarioEntity>>> obtenerStockInventario();
   Future<Either<Failure, Map<String, double>>> consultarStockItems(
       List<String> codigos);
+
+  /// Inventario en tiempo real: emite la lista completa cada vez que cambia
+  /// (p. ej. tras una carga masiva desde otra sesión).
+  Stream<Either<Failure, List<ItemInventarioEntity>>> escucharStockInventario();
 }

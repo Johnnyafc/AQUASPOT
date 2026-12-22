@@ -1,5 +1,6 @@
 // lib/features/tickets/data/repositories/ticket_repository_impl.dart
 
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dartz/dartz.dart';
 import 'package:file_picker/file_picker.dart';
@@ -9,6 +10,8 @@ import '../../../../core/errors/failures.dart';
 import '../../../../core/network/network_info.dart';
 import '../../domain/entities/archivo_adjunto.dart';
 import '../../domain/entities/cliente_entity.dart';
+import '../../domain/entities/evento_auditoria_entity.dart';
+import '../../domain/entities/origen_inspeccion.dart';
 import '../../domain/entities/ticket_entity.dart';
 import '../../domain/repositories/ticket_repository.dart';
 import '../datasources/webhook_remote_datasource.dart';
@@ -279,6 +282,19 @@ Future<Either<Failure, String>> subirOrdenCompra(XFile file, String ticketId) as
   }
 
   @override
+  Future<Either<Failure, TicketEntity>> obtenerTicketPorId(String ticketId) async {
+    if (await networkInfo.isConnected) {
+      try {
+        return Right(await firebaseDataSource.obtenerTicketPorId(ticketId));
+      } catch (e) {
+        return Left(ServerFailure('No se pudo leer el ticket: $e'));
+      }
+    } else {
+      return const Left(NetworkFailure('No hay señal de red.'));
+    }
+  }
+
+  @override
   Future<Either<Failure, TicketEntity>> actualizarCampos(String ticketId, Map<String, dynamic> campos) async {
     if (await networkInfo.isConnected) {
       try {
@@ -443,6 +459,7 @@ Future<Either<Failure, String>> subirOrdenCompra(XFile file, String ticketId) as
                 'descripcion': r.descripcion,
                 'stockDisponible': 0.0,
                 'stockReservado': 0.0,
+                'stockReservadoAprobado': 0.0,
                 'unidad': r.unidad,
                 'ubicacion': null,
                 'fechaActualizacion': ahora,
@@ -493,6 +510,7 @@ Future<Either<Failure, String>> subirOrdenCompra(XFile file, String ticketId) as
                 'descripcion': r.descripcion,
                 'stockDisponible': 0.0,
                 'stockReservado': 0.0,
+                'stockReservadoAprobado': 0.0,
                 'unidad': r.unidad,
                 'ubicacion': null,
                 'fechaActualizacion': ahora,
@@ -548,6 +566,85 @@ Future<Either<Failure, String>> subirOrdenCompra(XFile file, String ticketId) as
       } catch (e) {
         print("🚨 ERROR CRUDO EN REPOSITORIO (ANULACION CON LIBERACION DE RESERVA): ${e.toString()}");
         return Left(ServerFailure('No se pudo anular el ticket con liberacion de reserva: $e'));
+      }
+    } else {
+      return const Left(NetworkFailure('Operacion abortada: No hay senal de red.'));
+    }
+  }
+
+  @override
+  Stream<Either<Failure, List<TicketEntity>>> escucharTicketsActivos() {
+    return firebaseDataSource.escucharTicketsActivos().transform(
+          StreamTransformer.fromHandlers(
+            handleData: (tickets, sink) => sink.add(Right<Failure, List<TicketEntity>>(tickets)),
+            handleError: (error, _, sink) =>
+                sink.add(Left<Failure, List<TicketEntity>>(ServerFailure('Error al escuchar tickets activos: $error'))),
+          ),
+        );
+  }
+
+  @override
+  Future<Either<Failure, void>> liberarReservaPendiente({required String ticketId}) async {
+    if (await networkInfo.isConnected) {
+      try {
+        await firebaseDataSource.liberarReservaPendiente(ticketId: ticketId);
+        return const Right(null);
+      } catch (e) {
+        return Left(ServerFailure('No se pudo liberar la reserva pendiente: $e'));
+      }
+    } else {
+      return const Left(NetworkFailure('Operacion abortada: No hay senal de red.'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> aplicarReservaAprobada({required String ticketId}) async {
+    if (await networkInfo.isConnected) {
+      try {
+        await firebaseDataSource.aplicarReservaAprobada(ticketId: ticketId);
+        return const Right(null);
+      } catch (e) {
+        return Left(ServerFailure('No se pudo aplicar la reserva aprobada: $e'));
+      }
+    } else {
+      return const Left(NetworkFailure('Operacion abortada: No hay senal de red.'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, TicketEntity?>> buscarOtAbiertaPorSerie(String serie) async {
+    if (await networkInfo.isConnected) {
+      try {
+        final ticket = await firebaseDataSource.buscarOtAbiertaPorSerie(serie);
+        return Right<Failure, TicketEntity?>(ticket);
+      } catch (e) {
+        return Left(ServerFailure('No se pudo buscar la OT de la serie $serie: $e'));
+      }
+    } else {
+      return const Left(NetworkFailure('Operacion abortada: No hay senal de red.'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> actualizarOrigenInspeccion(
+    String ticketId,
+    OrigenInspeccion origen,
+    EventoAuditoriaEntity evento, {
+    List<String> fotosUrls = const [],
+    List<String> videosUrls = const [],
+  }) async {
+    if (await networkInfo.isConnected) {
+      try {
+        await firebaseDataSource.actualizarOrigenInspeccion(
+          ticketId: ticketId,
+          origen: origen,
+          evento: evento,
+          fotosUrls: fotosUrls,
+          videosUrls: videosUrls,
+        );
+        return const Right(null);
+      } catch (e) {
+        return Left(ServerFailure('No se pudo guardar el origen de la inspección: $e'));
       }
     } else {
       return const Left(NetworkFailure('Operacion abortada: No hay senal de red.'));

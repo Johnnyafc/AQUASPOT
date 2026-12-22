@@ -1,0 +1,330 @@
+// test/features/tickets/horas_hombre_dashboard_service_test.dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:aquaspot_postventa/core/enum/ticket_enums.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/entities/horas_hombre_dashboard_entity.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/services/horas_hombre_dashboard_service.dart';
+
+void main() {
+  group('HorasHombreDashboardService', () {
+    group('etapaDe', () {
+      test('etapaDe: estados fijos', () {
+        // Arrange
+        final estadosAntesDeCostos = [
+          EstadoTicket.creado,
+          EstadoTicket.enCamino,
+          EstadoTicket.recepcionFisica,
+          EstadoTicket.revisionGarantia,
+          EstadoTicket.cotizandoRepuesto,
+          EstadoTicket.comercial,
+          EstadoTicket.cotizado,
+        ];
+        final estadosTerminado = [
+          EstadoTicket.validacionFacturacion,
+          EstadoTicket.entrega,
+          EstadoTicket.finalizado,
+        ];
+
+        // Act & Assert
+        for (final estado in estadosAntesDeCostos) {
+          expect(HorasHombreDashboardService.etapaDe(estado, false), EtapaTrabajo.antesDeCostos);
+          expect(HorasHombreDashboardService.etapaDe(estado, true), EtapaTrabajo.antesDeCostos);
+        }
+        for (final estado in estadosTerminado) {
+          expect(HorasHombreDashboardService.etapaDe(estado, false), EtapaTrabajo.terminado);
+          expect(HorasHombreDashboardService.etapaDe(estado, true), EtapaTrabajo.terminado);
+        }
+        expect(HorasHombreDashboardService.etapaDe(EstadoTicket.procesoTrabajo, false), EtapaTrabajo.enTaller);
+        expect(HorasHombreDashboardService.etapaDe(EstadoTicket.procesoTrabajo, true), EtapaTrabajo.enTaller);
+        expect(HorasHombreDashboardService.etapaDe(EstadoTicket.anulado, false), isNull);
+        expect(HorasHombreDashboardService.etapaDe(EstadoTicket.anulado, true), isNull);
+      });
+
+      test('etapaDe: trabajo iniciado', () {
+        // Arrange
+        final estados = [
+          EstadoTicket.costos,
+          EstadoTicket.compras,
+          EstadoTicket.bodega,
+        ];
+
+        // Act & Assert
+        for (final estado in estados) {
+          expect(HorasHombreDashboardService.etapaDe(estado, true), EtapaTrabajo.enTaller);
+          expect(HorasHombreDashboardService.etapaDe(estado, false), EtapaTrabajo.costosABodega);
+        }
+      });
+    });
+
+    group('calcular', () {
+      test('calcular: excluye lo que no cuenta', () {
+        // Arrange
+        final filtradas = [
+          _fila(id: 'T1', esVenta: true, horasHombre: 10.0, evaluado: true),
+          _fila(id: 'T2', estado: EstadoTicket.anulado, horasHombre: 10.0, evaluado: true),
+          _fila(id: 'T3', horasHombre: null, evaluado: true),
+          _fila(id: 'T4', horasHombre: 0.0, evaluado: true),
+          _fila(id: 'T5', horasHombre: 10.0, evaluado: false),
+        ];
+
+        // Act
+        final resultado = HorasHombreDashboardService.calcular(
+          filtradas: filtradas,
+          todas: filtradas,
+        );
+
+        // Assert
+        expect(resultado.totalHoras, closeTo(0.0, 0.0001));
+        expect(resultado.totalRequerimientos, 0);
+        expect(resultado.valorTotal, closeTo(0.0, 0.0001));
+      });
+
+      test('calcular: totales y valor', () {
+        // Arrange
+        final filtradas = [
+          _fila(id: 'T1', horasHombre: 10.0),
+          _fila(id: 'T2', horasHombre: 5.0),
+          _fila(id: 'T3', horasHombre: 4.0, esMantenimientoInterno: true),
+        ];
+
+        // Act
+        final resultado = HorasHombreDashboardService.calcular(
+          filtradas: filtradas,
+          todas: filtradas,
+        );
+
+        // Assert
+        expect(resultado.totalHoras, closeTo(19.0, 0.0001));
+        expect(resultado.totalRequerimientos, 3);
+        expect(resultado.valorTotal, closeTo(375.0, 0.0001));
+      });
+
+      test('calcular: etapas', () {
+        // Arrange
+        final filtradas = [
+          _fila(id: 'T1', estado: EstadoTicket.creado, horasHombre: 2.0),
+          _fila(id: 'T2', estado: EstadoTicket.costos, trabajoIniciado: false, horasHombre: 3.0),
+          _fila(id: 'T3', estado: EstadoTicket.procesoTrabajo, horasHombre: 4.0),
+          _fila(id: 'T4', estado: EstadoTicket.finalizado, horasHombre: 5.0),
+        ];
+
+        // Act
+        final resultado = HorasHombreDashboardService.calcular(
+          filtradas: filtradas,
+          todas: filtradas,
+        );
+
+        // Assert
+        expect(resultado.etapas[EtapaTrabajo.antesDeCostos]?.requerimientos, 1);
+        expect(resultado.etapas[EtapaTrabajo.antesDeCostos]?.horas, closeTo(2.0, 0.0001));
+        expect(resultado.etapas[EtapaTrabajo.costosABodega]?.requerimientos, 1);
+        expect(resultado.etapas[EtapaTrabajo.costosABodega]?.horas, closeTo(3.0, 0.0001));
+        expect(resultado.etapas[EtapaTrabajo.enTaller]?.requerimientos, 1);
+        expect(resultado.etapas[EtapaTrabajo.enTaller]?.horas, closeTo(4.0, 0.0001));
+        expect(resultado.etapas[EtapaTrabajo.terminado]?.requerimientos, 1);
+        expect(resultado.etapas[EtapaTrabajo.terminado]?.horas, closeTo(5.0, 0.0001));
+        expect(resultado.porHacer.requerimientos, 2);
+        expect(resultado.porHacer.horas, closeTo(5.0, 0.0001));
+        expect(resultado.porHacer.valor, closeTo(125.0, 0.0001));
+      });
+
+      test('calcular: por equipo', () {
+        // Arrange
+        final filtradas = [
+          _fila(id: 'T1', equipo: 'Caracol', horasHombre: 12.0),
+          _fila(id: 'T2', equipo: 'Caracol', horasHombre: 8.0),
+          _fila(id: 'T3', equipo: 'Contador', horasHombre: 6.0),
+        ];
+
+        // Act
+        final resultado = HorasHombreDashboardService.calcular(
+          filtradas: filtradas,
+          todas: filtradas,
+        );
+
+        // Assert
+        expect(resultado.equipos.length, 2);
+        expect(resultado.equipos[0].equipo, 'Caracol');
+        expect(resultado.equipos[0].horas, closeTo(20.0, 0.0001));
+        expect(resultado.equipos[0].requerimientos, 2);
+        expect(resultado.equipos[1].equipo, 'Contador');
+        expect(resultado.equipos[1].horas, closeTo(6.0, 0.0001));
+        expect(resultado.equipos[1].requerimientos, 1);
+      });
+
+      test('calcular: ranking de actividades', () {
+        // Arrange
+        final filtradas = [
+          _fila(
+            id: 'T1',
+            actividades: const [
+              ActividadHoras('Cambio de serpentín', 2.5),
+              ActividadHoras('Soldadura', 20.0),
+              ActividadHoras('Actividad 3', 15.0),
+              ActividadHoras('Actividad 4', 14.0),
+            ],
+          ),
+          _fila(
+            id: 'T2',
+            actividades: const [
+              ActividadHoras('Cambio de serpentín', 2.5),
+              ActividadHoras('Actividad 5', 13.0),
+              ActividadHoras('Actividad 6', 12.0),
+            ],
+          ),
+          _fila(
+            id: 'T3',
+            actividades: const [
+              ActividadHoras('cambio de serpentín', 3.0),
+              ActividadHoras('Actividad 7', 11.0),
+              ActividadHoras('Actividad 8', 10.0),
+              ActividadHoras('Actividad 9', 2.0),
+              ActividadHoras('Actividad 10', 1.0),
+            ],
+          ),
+        ];
+
+        // Act
+        final resultado = HorasHombreDashboardService.calcular(
+          filtradas: filtradas,
+          todas: filtradas,
+        );
+
+        // Assert
+        expect(resultado.actividades.length, 8);
+        expect(resultado.actividades[0].nombre, 'Soldadura');
+        expect(resultado.actividades[0].horas, closeTo(20.0, 0.0001));
+        expect(resultado.actividades[7].nombre, 'Cambio de serpentín');
+        expect(resultado.actividades[7].horas, closeTo(8.0, 0.0001));
+        expect(resultado.actividades[7].requerimientos, 3);
+      });
+
+      test('calcular: aviso de cobertura', () {
+        // Arrange
+        final ticketConHoras = _fila(
+          id: 'REQ-00200',
+          equipo: 'Contador',
+          evaluado: true,
+          horasHombre: 5.0,
+          fechaEvaluacion: DateTime(2026, 11, 1),
+        );
+        final ticketSinHoras = _fila(
+          id: 'REQ-00201',
+          equipo: 'Contador',
+          evaluado: true,
+          horasHombre: null,
+          fechaEvaluacion: DateTime(2026, 11, 2),
+        );
+        final ticketAntiguoConHoras = _fila(
+          id: 'REQ-00109',
+          equipo: 'Contador',
+          evaluado: true,
+          horasHombre: 6.0,
+          fechaEvaluacion: DateTime(2026, 10, 29),
+        );
+
+        final filtradas = [ticketConHoras, ticketSinHoras];
+        final todas = [ticketConHoras, ticketSinHoras, ticketAntiguoConHoras];
+
+        // Act
+        final resultado = HorasHombreDashboardService.calcular(
+          filtradas: filtradas,
+          todas: todas,
+        );
+
+        // Assert
+        expect(resultado.avisos.length, 1);
+        final aviso = resultado.avisos.first;
+        expect(aviso.equipo, 'Contador');
+        expect(aviso.desdeTicketId, 'REQ-00109');
+        expect(aviso.conHoras, 1);
+        expect(aviso.evaluados, 2);
+        expect(
+          resultado.textoAvisos,
+          'Contador: solo suma desde REQ-00109 (1 de 2 evaluados)',
+        );
+      });
+
+      test('calcular: sin aviso', () {
+        // Arrange
+        final filtradas = [
+          _fila(id: 'T1', equipo: 'Contador', evaluado: true, horasHombre: 5.0),
+          _fila(id: 'T2', equipo: 'Contador', evaluado: true, horasHombre: 3.0),
+        ];
+
+        // Act
+        final resultado = HorasHombreDashboardService.calcular(
+          filtradas: filtradas,
+          todas: filtradas,
+        );
+
+        // Assert
+        expect(resultado.avisos, isEmpty);
+        expect(resultado.textoAvisos, isNull);
+      });
+
+      test('calcular: desde sin fecha', () {
+        // Arrange
+        final t50 = _fila(
+          id: 'REQ-00050',
+          equipo: 'Contador',
+          evaluado: true,
+          horasHombre: 5.0,
+          fechaEvaluacion: null,
+        );
+        final t49 = _fila(
+          id: 'REQ-00049',
+          equipo: 'Contador',
+          evaluado: true,
+          horasHombre: 5.0,
+          fechaEvaluacion: null,
+        );
+        final tSinHoras = _fila(
+          id: 'REQ-00100',
+          equipo: 'Contador',
+          evaluado: true,
+          horasHombre: null,
+          fechaEvaluacion: null,
+        );
+
+        final filtradas = [t50, tSinHoras];
+        final todas = [t50, t49, tSinHoras];
+
+        // Act
+        final resultado = HorasHombreDashboardService.calcular(
+          filtradas: filtradas,
+          todas: todas,
+        );
+
+        // Assert
+        expect(resultado.avisos.length, 1);
+        expect(resultado.avisos.first.desdeTicketId, 'REQ-00049');
+      });
+    });
+  });
+}
+
+FilaHorasHombre _fila({
+  String id = 'REQ-001',
+  String equipo = 'Caracol',
+  EstadoTicket estado = EstadoTicket.creado,
+  bool trabajoIniciado = false,
+  bool esMantenimientoInterno = false,
+  bool esVenta = false,
+  bool evaluado = true,
+  double? horasHombre = 10.0,
+  DateTime? fechaEvaluacion,
+  List<ActividadHoras> actividades = const [],
+}) {
+  return FilaHorasHombre(
+    id: id,
+    equipo: equipo,
+    estado: estado,
+    trabajoIniciado: trabajoIniciado,
+    esMantenimientoInterno: esMantenimientoInterno,
+    esVenta: esVenta,
+    evaluado: evaluado,
+    horasHombre: horasHombre,
+    fechaEvaluacion: fechaEvaluacion,
+    actividades: actividades,
+  );
+}

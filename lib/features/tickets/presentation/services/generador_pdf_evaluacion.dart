@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import '../../../../core/enum/ticket_enums.dart';
 import '../../domain/services/flujo_reportes_automaticos_service.dart';
 import '../../domain/entities/ticket_entity.dart';
 import '../../domain/entities/actividad_evaluacion_seleccionada.dart';
@@ -27,6 +28,53 @@ class GeneradorPdfEvaluacion {
   static String _conPrefijoIng(String nombre) {
     final sinPrefijo = nombre.trim().replaceFirst(RegExp(r'^ing(\.\s*|\s+)', caseSensitive: false), '');
     return 'Ing. $sinPrefijo';
+  }
+
+  /// Horómetro del informe de Cosechadora: "1250 HRS" o "S/R" si no se registró.
+  static String textoHorometro(double? horometro) {
+    if (horometro == null) return 'S/R';
+    final v = horometro % 1 == 0 ? horometro.toInt().toString() : horometro.toString();
+    return '$v HRS';
+  }
+
+  /// Título de la sección de actividades:
+  /// Si la atención fue en campo -> 'ACTIVIDADES REALIZADAS'.
+  /// En cualquier otro caso -> 'ACTIVIDADES A REALIZAR'.
+  static String tituloSeccionActividades(TicketEntity ticket) {
+    if (ticket.lugarAtencion == LugarAtencion.campo) {
+      return 'ACTIVIDADES REALIZADAS';
+    }
+    return 'ACTIVIDADES A REALIZAR';
+  }
+
+  /// Texto del campo ACTIVIDAD en la cabecera del informe:
+  /// Para Contador, Cosechadora y Bomba de transferencia:
+  /// - Si es mantenimiento interno -> 'MANTENIMIENTO'.
+  /// - De lo contrario (reparación o reclamo de garantía) -> 'REPARACIÓN'.
+  /// Para Caracol u otros equipos -> 'MANTENIMIENTO'.
+  static String textoActividadCabecera(TicketEntity ticket) {
+    if (ticket.esMantenimientoInterno ||
+        ticket.tipoRequerimiento == TipoRequerimiento.mantenimientoInterno) {
+      return 'MANTENIMIENTO';
+    }
+    if (ticket.equipo.esTipoCosechadora || ticket.equipo == TipoEquipo.Contador) {
+      return 'REPARACIÓN';
+    }
+    return 'MANTENIMIENTO';
+  }
+
+  /// Texto del campo GARANTÍA en la cabecera:
+  /// Aplica a Contador, Cosechadora y Bomba de transferencia cuando es garantía.
+  /// Si no es garantía (o es otro equipo) retorna null y no se muestra en el PDF.
+  static String? textoGarantiaCabecera(TicketEntity ticket) {
+    final aplica = ticket.equipo.esTipoCosechadora || ticket.equipo == TipoEquipo.Contador;
+    if (!aplica) return null;
+
+    if (ticket.tipoRequerimiento == TipoRequerimiento.reclamoGarantia ||
+        ticket.esGarantia == true) {
+      return 'GARANTÍA';
+    }
+    return null;
   }
 
   static const String _notaDaniosOcultos =
@@ -63,6 +111,7 @@ class GeneradorPdfEvaluacion {
     }
 
     final fechaStr = _fechaEspanol(DateTime.now());
+    final esTipoCosechadora = ticket.equipo.esTipoCosechadora;
 
     // =========================================================================
     // 📄 PÁGINA 1: CABECERA Y PRIMEROS HALLAZGOS
@@ -112,10 +161,13 @@ class GeneradorPdfEvaluacion {
                 _buildFilaDato('FECHA:', fechaStr),
                 _buildFilaDato('INGRESO:', ticket.id),
                 _buildFilaDato('CLIENTE:', ticket.clienteId.isNotEmpty ? ticket.clienteId : 'NO REGISTRADO'),
-                _buildFilaDato('ACTIVIDAD:', 'MANTENIMIENTO'),
-                _buildFilaDato('EQUIPO:', ticket.equipo.name.toUpperCase()),
+                _buildFilaDato('ACTIVIDAD:', textoActividadCabecera(ticket)),
+                if (textoGarantiaCabecera(ticket) != null)
+                  _buildFilaDato('GARANTÍA:', textoGarantiaCabecera(ticket)!),
+                _buildFilaDato('EQUIPO:', ticket.equipo.nombreMayusculas),
                 _buildFilaDato('MARCA:', ticket.marca.isNotEmpty ? ticket.marca : 'IOSA'),
                 _buildFilaDato('N° SERIE:', ticket.numeroSerie ?? 'S/N'),
+                if (esTipoCosechadora) _buildFilaDato('HORÓMETRO:', textoHorometro(ticket.horometro)),
               ],
             ),
           ),
@@ -181,9 +233,9 @@ class GeneradorPdfEvaluacion {
           pw.Divider(thickness: 1, color: PdfColors.grey400),
           pw.SizedBox(height: 8),
 
-          // Sección ACTIVIDADES A REALIZAR
+          // Sección ACTIVIDADES A REALIZAR / ACTIVIDADES REALIZADAS
           pw.Text(
-            'ACTIVIDADES A REALIZAR',
+            tituloSeccionActividades(ticket),
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14, color: PdfColors.blue900),
           ),
           pw.SizedBox(height: 10),
@@ -218,10 +270,11 @@ class GeneradorPdfEvaluacion {
 
           pw.SizedBox(height: 20),
 
-          // Nota de daños ocultos
-          pw.Text(_notaDaniosOcultos, style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11)),
-
-          pw.SizedBox(height: 20),
+          // Nota de daños ocultos (Cosechadora y Bomba de transferencia no la llevan)
+          if (!esTipoCosechadora) ...[
+            pw.Text(_notaDaniosOcultos, style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11)),
+            pw.SizedBox(height: 20),
+          ],
 
           // Firma de Cierre
           pw.Column(

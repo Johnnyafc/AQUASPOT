@@ -13,10 +13,15 @@ class CambioMaterialEntity extends Equatable {
   static const String agrego = 'agrego';
   static const String quito = 'quito';
   static const String cambioCantidad = 'cambioCantidad';
+  static const String cambioPrecio = 'cambioPrecio';
+  static const String cambioHoras = 'cambioHoras';
+  static const String agregoActividad = 'agregoActividad';
+  static const String quitoActividad = 'quitoActividad';
 
   static const String listaTaller = 'taller';
   static const String listaComercial = 'comercial';
   static const String listaVenta = 'venta'; // repuestos de una Venta de Repuesto
+  static const String listaActividad = 'actividad'; // actividades de la proforma editable
 
   static const String primeraCotizacion = 'primeraCotizacion';
   static const String regresoComercial = 'regresoComercial';
@@ -32,6 +37,7 @@ class CambioMaterialEntity extends Equatable {
   final double? cantidadDespues; // null si se quitó
   final String lista; // taller | comercial | venta
   final String momento; // primeraCotizacion | regresoComercial
+  final String? detalle; // opcional (registros antiguos no lo tienen)
 
   const CambioMaterialEntity({
     required this.fecha,
@@ -45,17 +51,23 @@ class CambioMaterialEntity extends Equatable {
     this.cantidadDespues,
     required this.lista,
     required this.momento,
+    this.detalle,
   });
 
   String get accionTexto => switch (accion) {
         agrego => 'Agregó',
         quito => 'Quitó',
+        cambioPrecio => 'Cambió precio',
+        cambioHoras => 'Cambió horas',
+        agregoActividad => 'Agregó actividad',
+        quitoActividad => 'Quitó actividad',
         _ => 'Cambió cantidad',
       };
 
   String get listaTexto => switch (lista) {
         listaTaller => 'Materiales de taller',
         listaVenta => 'Repuestos de la venta',
+        listaActividad => 'Actividades',
         _ => 'Repuestos comerciales',
       };
 
@@ -73,6 +85,7 @@ class CambioMaterialEntity extends Equatable {
         'cantidadDespues': cantidadDespues,
         'lista': lista,
         'momento': momento,
+        if (detalle != null) 'detalle': detalle,
       };
 
   static CambioMaterialEntity? fromJson(dynamic json) {
@@ -99,6 +112,7 @@ class CambioMaterialEntity extends Equatable {
       cantidadDespues: (m['cantidadDespues'] as num?)?.toDouble(),
       lista: m['lista'] as String? ?? listaTaller,
       momento: m['momento'] as String? ?? primeraCotizacion,
+      detalle: m['detalle'] as String?,
     );
   }
 
@@ -172,5 +186,6 @@ class CambioMaterialEntity extends Equatable {
         cantidadDespues,
         lista,
         momento,
+        detalle,
       ];
 }

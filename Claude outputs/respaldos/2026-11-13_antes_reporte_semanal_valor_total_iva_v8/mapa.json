@@ -1,0 +1,9 @@
+{
+  "tema": "reporte_semanal_valor_total_iva_v8",
+  "archivos": {
+    "lib/features/reportes/domain/services/reporte_semanal_service.dart": "reporte_semanal_service.dart.respaldo",
+    "lib/features/reportes/presentation/services/generador_pdf_reporte_semanal.dart": "generador_pdf_reporte_semanal.dart.respaldo",
+    "lib/features/reportes/presentation/widgets/tabla_pendientes_facturar_widget.dart": "tabla_pendientes_facturar_widget.dart.respaldo"
+  },
+  "nuevos": []
+}

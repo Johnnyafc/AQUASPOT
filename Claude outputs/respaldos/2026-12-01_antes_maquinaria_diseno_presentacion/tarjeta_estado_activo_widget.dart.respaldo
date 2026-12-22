@@ -1,0 +1,74 @@
+// lib/features/maquinaria/presentation/widgets/tarjeta_estado_activo_widget.dart
+//
+// Tarjeta de un activo en la pantalla de estado inicial (blueprint 2b, sección 3): serie,
+// estado (Sin registrar en gris, En taller o En <camaronera>) y horómetro si existe.
+// Mientras se guarda muestra un indicador.
+
+import 'package:flutter/material.dart';
+
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/estado_activo.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/fila_estado_activo.dart';
+
+class TarjetaEstadoActivoWidget extends StatelessWidget {
+  const TarjetaEstadoActivoWidget(this.fila, this.guardando, this.onTap, {super.key});
+
+  final FilaEstadoActivo fila;
+  final bool guardando;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final estado = fila.estado;
+    final horometro = estado?.ultimoHorometro;
+    final colorEstado = estado == null
+        ? Theme.of(context).colorScheme.outline
+        : (estado.ubicacion == UbicacionActivo.camaronera
+            ? Colors.teal.shade700
+            : Colors.blueGrey.shade700);
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: ListTile(
+        onTap: onTap,
+        leading: Icon(_iconoDe(estado), color: colorEstado),
+        title: Text(fila.serie, style: const TextStyle(fontWeight: FontWeight.w600)),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(_textoEstado(estado), style: TextStyle(color: colorEstado)),
+            if (horometro != null) Text('Horómetro: ${_textoNumero(horometro)}'),
+          ],
+        ),
+        trailing: guardando
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.edit_outlined),
+      ),
+    );
+  }
+}
+
+/// Icono según dónde está el activo; sin estado, un signo de interrogación.
+IconData _iconoDe(EstadoActivo? estado) {
+  if (estado == null) return Icons.help_outline;
+  return estado.ubicacion == UbicacionActivo.camaronera
+      ? Icons.location_on_outlined
+      : Icons.build_outlined;
+}
+
+/// Texto del estado: 'Sin registrar', 'En taller' o `En <camaronera>`.
+String _textoEstado(EstadoActivo? estado) {
+  if (estado == null) return 'Sin registrar';
+  if (estado.ubicacion == UbicacionActivo.taller) return 'En taller';
+  final lugar = estado.camaronera?.trim() ?? '';
+  return lugar.isEmpty ? 'En camaronera' : 'En $lugar';
+}
+
+/// Entero sin decimales (2618) o decimal con coma (2618,5).
+String _textoNumero(double valor) {
+  final texto = valor == valor.truncateToDouble() ? valor.toInt().toString() : valor.toString();
+  return texto.replaceAll('.', ',');
+}

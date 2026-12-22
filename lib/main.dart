@@ -13,6 +13,7 @@ import 'features/tickets/presentation/bloc/ticket_bloc.dart';
 import 'features/catalogo/presentation/bloc/catalogo_bloc.dart';
 import 'features/inventario/presentation/bloc/inventario_bloc.dart';
 import 'features/inventario/presentation/bloc/inventario_event.dart';
+import 'features/tickets/presentation/bloc/reservas_stock_cubit.dart';
 import 'features/auth/presentation/pages/login_page.dart';
 import 'features/auth/presentation/pages/main_menu_page.dart';
 import 'features/tickets/presentation/pages/recepcion_externa_page.dart';
@@ -59,6 +60,8 @@ class AquaspotApp extends StatelessWidget {
         BlocProvider(
           create: (_) => di.sl<InventarioBloc>()..add(const CargarInventarioEvent()),
         ),
+        // Quién apartó qué: se arranca solo cuando una pantalla de stock lo pide.
+        BlocProvider(create: (_) => di.sl<ReservasStockCubit>()),
       ],
       child: MaterialApp(
         title: 'Aquaspot Postventa',

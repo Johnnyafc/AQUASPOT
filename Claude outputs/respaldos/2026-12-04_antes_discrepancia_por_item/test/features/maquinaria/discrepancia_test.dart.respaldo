@@ -1,0 +1,181 @@
+import 'package:dartz/dartz.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:aquaspot_postventa/core/errors/failures.dart';
+import 'package:aquaspot_postventa/features/maquinaria/data/models/movimiento_maquinaria_model.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/activos_viaje.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/confirmacion_recepcion.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/discrepancia_movimiento.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/movimiento_maquinaria.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/persona_movimiento.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/tipo_movimiento.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/repositories/maquinaria_repository.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/services/discrepancia_service.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/services/resumen_inspeccion_service.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/usecases/anular_ot_discrepancia_usecase.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/usecases/resolver_discrepancia_usecase.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/usecases/listar_discrepancias_pendientes_usecase.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/repositories/ticket_repository.dart';
+
+DiscrepanciaMovimiento _disc({EstadoDiscrepancia estado = EstadoDiscrepancia.pendiente}) =>
+    DiscrepanciaMovimiento(
+      observacion: 'Falta una tapa',
+      fotosUrls: const ['https://x/1.jpg'],
+      activoTipo: 'maquina',
+      serie: 'AQ1',
+      ticketId: 'OT-00001',
+      porUid: 'op1',
+      porNombre: 'Operador Uno',
+      fecha: DateTime(2026, 12, 3, 10),
+      estado: estado,
+    );
+
+MovimientoMaquinaria _mov({bool confirmada = false, DiscrepanciaMovimiento? disc}) =>
+    MovimientoMaquinaria(
+      id: 'm1',
+      codigo: 'MOV-0001',
+      tipo: TipoMovimiento.salida,
+      fecha: DateTime(2026, 12, 3),
+      activos: const ActivosViaje(serieMaquina: 'AQ1'),
+      camaronera: 'VITAPRO',
+      reporta: const PersonaMovimiento(uid: 't1', nombre: 'Técnico', rol: 'tecnico'),
+      recibe: const PersonaMovimiento(uid: 'op1', nombre: 'Operador Uno', rol: 'operador'),
+      secciones: const [],
+      resumen: const ResumenInspeccion(buenos: 0, malos: 0, noOperativos: 0, sinRevisar: 0),
+      confirmacion: ConfirmacionRecepcion(confirmada: confirmada),
+      creadoEn: DateTime(2026, 12, 3),
+      discrepancia: disc,
+    );
+
+class _RepoMaquinaria implements IMaquinariaRepository {
+  EstadoDiscrepancia? estadoGuardado;
+  String? nota;
+  int llamadas = 0;
+
+  @override
+  Future<Either<Failure, void>> resolverDiscrepancia({
+    required String movimientoId,
+    required EstadoDiscrepancia estado,
+    required String porNombre,
+    required String nota,
+  }) async {
+    llamadas++;
+    estadoGuardado = estado;
+    this.nota = nota;
+    return const Right(null);
+  }
+
+  @override
+  Future<Either<Failure, List<MovimientoMaquinaria>>> discrepanciasPendientes() async =>
+      Right([_mov(disc: _disc())]);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _RepoTickets implements ITicketRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+void main() {
+  group('DiscrepanciaService', () {
+    test('Se reporta una sola vez y solo sin confirmar', () {
+      expect(DiscrepanciaService.puedeReportar(_mov()), isTrue);
+      expect(DiscrepanciaService.puedeReportar(_mov(confirmada: true)), isFalse);
+      expect(DiscrepanciaService.puedeReportar(_mov(disc: _disc())), isFalse);
+    });
+
+    test('Pendiente bloquea la confirmación; resuelta ya no', () {
+      expect(DiscrepanciaService.bloqueaConfirmacion(_mov(disc: _disc())), isTrue);
+      expect(
+        DiscrepanciaService.bloqueaConfirmacion(
+            _mov(disc: _disc(estado: EstadoDiscrepancia.validada))),
+        isFalse,
+      );
+      expect(DiscrepanciaService.bloqueaConfirmacion(_mov()), isFalse);
+    });
+
+    test('Solo supervisor y admin resuelven', () {
+      expect(DiscrepanciaService.puedeResolver('supervisor'), isTrue);
+      expect(DiscrepanciaService.puedeResolver('admin'), isTrue);
+      expect(DiscrepanciaService.puedeResolver('operador'), isFalse);
+      expect(DiscrepanciaService.puedeResolver('tecnico'), isFalse);
+    });
+
+    test('El reporte exige observación y al menos una foto', () {
+      expect(DiscrepanciaService.validarReporte(observacion: ' ', cantidadFotos: 0), hasLength(2));
+      expect(DiscrepanciaService.validarReporte(observacion: 'ok', cantidadFotos: 1), isEmpty);
+    });
+
+    test('El detalle de la OT lleva el movimiento, quién reporta y la observación', () {
+      final t = DiscrepanciaService.detalleOt(
+        codigoMovimiento: 'MOV-0001',
+        observacion: ' Falta una tapa ',
+        porNombre: 'Operador Uno',
+      );
+      expect(t, contains('MOV-0001'));
+      expect(t, contains('Operador Uno'));
+      expect(t, contains('Falta una tapa'));
+    });
+  });
+
+  group('Modelo de la discrepancia', () {
+    test('Ida y vuelta a Firestore conserva los datos', () {
+      final mapa = MovimientoMaquinariaModel.discrepanciaAFirestore(_disc());
+      expect(mapa['estado'], 'pendiente');
+      expect(mapa['ticketId'], 'OT-00001');
+      expect(mapa['fotosUrls'], ['https://x/1.jpg']);
+    });
+
+    test('Un estado desconocido se lee como pendiente', () {
+      expect(EstadoDiscrepancia.desdeTexto('raro'), EstadoDiscrepancia.pendiente);
+      expect(EstadoDiscrepancia.desdeTexto('rechazada'), EstadoDiscrepancia.rechazada);
+    });
+  });
+
+  group('ResolverDiscrepanciaUseCase', () {
+    test('Un operador no puede resolver', () async {
+      final repo = _RepoMaquinaria();
+      final r = await ResolverDiscrepanciaUseCase(maquinaria: repo, anularOt: AnularOtDiscrepanciaUseCase(_RepoTickets()))(
+        _mov(disc: _disc()),
+        validar: true,
+        usuarioNombre: 'Op',
+        rol: 'operador',
+      );
+      expect(r.isLeft(), isTrue);
+      expect(repo.llamadas, 0);
+    });
+
+    test('Sin discrepancia pendiente no hace nada', () async {
+      final repo = _RepoMaquinaria();
+      final r = await ResolverDiscrepanciaUseCase(maquinaria: repo, anularOt: AnularOtDiscrepanciaUseCase(_RepoTickets()))(
+        _mov(disc: _disc(estado: EstadoDiscrepancia.validada)),
+        validar: true,
+        usuarioNombre: 'Sup',
+        rol: 'supervisor',
+      );
+      expect(r.isLeft(), isTrue);
+      expect(repo.llamadas, 0);
+    });
+
+    test('Validar la deja validada, con la nota recortada', () async {
+      final repo = _RepoMaquinaria();
+      final r = await ResolverDiscrepanciaUseCase(maquinaria: repo, anularOt: AnularOtDiscrepanciaUseCase(_RepoTickets()))(
+        _mov(disc: _disc()),
+        validar: true,
+        nota: '  ok  ',
+        usuarioNombre: 'Sup',
+        rol: 'supervisor',
+      );
+      expect(r.isRight(), isTrue);
+      expect(repo.estadoGuardado, EstadoDiscrepancia.validada);
+      expect(repo.nota, 'ok');
+    });
+
+    test('Listar devuelve las pendientes del repositorio', () async {
+      final r = await ListarDiscrepanciasPendientesUseCase(_RepoMaquinaria())();
+      expect(r.getOrElse(() => const []), hasLength(1));
+    });
+  });
+}

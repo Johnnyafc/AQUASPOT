@@ -60,6 +60,8 @@ dependencies:
   xml: ^7.0.1
   shared_preferences: ^2.5.5
   syncfusion_officechart: ^34.2.9
+  flutter_map: ^8.1.1
+  latlong2: ^0.9.1
 
 dev_dependencies:
   flutter_test:
@@ -80,6 +82,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/logo.png
+    - assets/images/plano_caracol.webp
 
   # Roboto incluida en la app (copiada del SDK de Flutter, licencia Apache 2.0
   # en assets/fonts/LICENSE-Roboto.txt). En web, sin esto la fuente se

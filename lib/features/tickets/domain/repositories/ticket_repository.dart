@@ -6,6 +6,8 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../core/errors/failures.dart';
 import '../entities/archivo_adjunto.dart';
 import '../entities/cliente_entity.dart';
+import '../entities/evento_auditoria_entity.dart';
+import '../entities/origen_inspeccion.dart';
 import '../entities/ticket_entity.dart';
 import '../entities/cambio_venta_repuesto.dart';
 import '../entities/cambio_mantenimiento_interno.dart';
@@ -20,6 +22,8 @@ abstract class ITicketRepository {
   
   // ✅ EL ÚNICO CONDUCTO DE ACTUALIZACIÓN PERMITIDO
   Future<Either<Failure, TicketEntity>> actualizarTicket(TicketEntity ticket);
+  // Lee UN ticket tal como está hoy en el servidor (no la copia en memoria del bloc).
+  Future<Either<Failure, TicketEntity>> obtenerTicketPorId(String ticketId);
   // NUEVO: escritura parcial por campos (ver ITicketRepository / datasource).
   Future<Either<Failure, TicketEntity>> actualizarCampos(String ticketId, Map<String, dynamic> campos);
   // NUEVO: escritura parcial con candado de estado (ver datasource).
@@ -71,6 +75,18 @@ abstract class ITicketRepository {
     required TicketEntity ticket,
   });
 
+  /// Al cerrar Proceso de Trabajo: libera de la reserva lo que quedó apartado
+  /// sin despachar. Idempotente (nunca libera dos veces).
+  Future<Either<Failure, void>> liberarReservaPendiente({required String ticketId});
+
+  /// Reserva OFICIAL: suma lo pendiente del ticket a `stockReservadoAprobado`
+  /// y lo marca (`reservaAprobadaAplicada` + fecha). Idempotente (nunca suma
+  /// dos veces). Quién y cuándo lo decide `ReservaAprobadaService`.
+  Future<Either<Failure, void>> aplicarReservaAprobada({required String ticketId});
+
+  /// Tickets activos (no anulados ni finalizados) en tiempo real.
+  Stream<Either<Failure, List<TicketEntity>>> escucharTicketsActivos();
+
   
   Future<Either<Failure, TicketEntity>> notificarYGenerarActa(TicketEntity ticket);
   // Añade esta línea dentro de tu abstract class TicketRepository:
@@ -110,5 +126,19 @@ Future<Either<Failure, String>> subirActaPdfStorage(String ticketId, Uint8List p
   Future<Either<Failure, TicketEntity>> actualizarMantenimientoEnTransaccion({
     required String ticketId,
     required CambioMantenimientoInterno Function(TicketEntity actual) aplicar,
+  });
+
+  // 🛠️ Maquinaria 3a: OT abierta (no anulada ni finalizada) de correctivo con
+  // origen de inspección, de esa serie; la de id mayor. Null si no hay ninguna.
+  Future<Either<Failure, TicketEntity?>> buscarOtAbiertaPorSerie(String serie);
+
+  // 🛠️ Maquinaria 3a: guarda el origen de inspección de la OT, el evento de
+  // auditoría y las URLs de evidencia en una sola escritura.
+  Future<Either<Failure, void>> actualizarOrigenInspeccion(
+    String ticketId,
+    OrigenInspeccion origen,
+    EventoAuditoriaEntity evento, {
+    List<String> fotosUrls = const [],
+    List<String> videosUrls = const [],
   });
 }

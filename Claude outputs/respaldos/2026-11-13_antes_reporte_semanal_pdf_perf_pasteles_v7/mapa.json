@@ -1,0 +1,10 @@
+{
+  "tema": "reporte_semanal_pdf_perf_pasteles_v7",
+  "archivos": {
+    "lib/features/reportes/presentation/services/generador_pdf_reporte_semanal.dart": "generador_pdf_reporte_semanal.dart.respaldo",
+    "lib/features/reportes/presentation/bloc/reporte_semanal_cubit.dart": "reporte_semanal_cubit.dart.respaldo",
+    "lib/features/reportes/presentation/pages/reporte_semanal_page.dart": "reporte_semanal_page.dart.respaldo",
+    "lib/features/reportes/presentation/widgets/pasteles_estado_reporte_widget.dart": "pasteles_estado_reporte_widget.dart.respaldo"
+  },
+  "nuevos": []
+}

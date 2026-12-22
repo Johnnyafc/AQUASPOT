@@ -7,6 +7,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../domain/entities/mantenimiento_interno_entity.dart';
 import '../../domain/entities/repuesto_por_codificar_entity.dart';
 import 'ficha_creacion_repuesto_model.dart';
+import 'origen_inspeccion_model.dart';
 
 class MantenimientoInternoModel {
   static Map<String, dynamic> toJson(MantenimientoInternoEntity e) => {
@@ -20,6 +21,7 @@ class MantenimientoInternoModel {
         if (e.especificacion.isNotEmpty) 'especificacion': e.especificacion,
         if (e.repuestosPorCodificar.isNotEmpty)
           'repuestosPorCodificar': [for (final r in e.repuestosPorCodificar) _porCodificarAJson(r)],
+        if (e.origenInspeccion != null) 'origenInspeccion': OrigenInspeccionModel.toJson(e.origenInspeccion!),
       };
 
   static Map<String, dynamic> _porCodificarAJson(RepuestoPorCodificarEntity r) => {
@@ -71,6 +73,9 @@ class MantenimientoInternoModel {
       repuestosPorCodificar: [
         for (final r in (json['repuestosPorCodificar'] as List?) ?? const []) ?_porCodificarDesdeJson(r),
       ],
+      origenInspeccion: json['origenInspeccion'] is Map
+          ? OrigenInspeccionModel.fromJson(Map<String, dynamic>.from(json['origenInspeccion'] as Map))
+          : null,
     );
   }
 }

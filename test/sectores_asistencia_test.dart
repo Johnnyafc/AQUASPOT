@@ -1,8 +1,8 @@
 // test/sectores_asistencia_test.dart
 //
-// Sectores y viáticos: reglas (id, validación, horas sugeridas, orden),
+// Sectores y viáticos: reglas (id, validación, horas sugeridas, orden, comidas),
 // modelos Firestore (solo campos editables, se leen los cargados desde el
-// Excel), use cases (permisos) y el Cubit en TIEMPO REAL (la lista cambia
+// Excel, coordenadas de camaroneras), use cases (permisos) y el Cubit en TIEMPO REAL (la lista cambia
 // sola cuando el repositorio emite, cambio de equipo y cierre).
 
 import 'dart:async';
@@ -139,6 +139,76 @@ void main() {
               equipo: 'Contador', rubros: {RubroAsistencia.peaje: TarifaRubro(costo: -1, pvp: 2)})),
           isNotEmpty);
     });
+
+    test('alCambiarCheckComida sincroniza booleanos y cantidades por defecto', () {
+      const inicial = ComidasPorDefecto(desayuno: false, almuerzo: true, merienda: false);
+
+      // Al marcar en true: si era 0 o null pasa a 1.0
+      final r1 = S.alCambiarCheckComida(
+        comidasActuales: inicial,
+        tipo: 'desayuno',
+        marcado: true,
+        cantidadActual: null,
+      );
+      expect(r1.comidas.desayuno, isTrue);
+      expect(r1.cantidad, 1.0);
+
+      final r2 = S.alCambiarCheckComida(
+        comidasActuales: inicial,
+        tipo: 'desayuno',
+        marcado: true,
+        cantidadActual: 0.0,
+      );
+      expect(r2.comidas.desayuno, isTrue);
+      expect(r2.cantidad, 1.0);
+
+      // Al marcar en true: si ya era 2.0 conserva 2.0
+      final r3 = S.alCambiarCheckComida(
+        comidasActuales: inicial,
+        tipo: 'almuerzo',
+        marcado: true,
+        cantidadActual: 2.0,
+      );
+      expect(r3.comidas.almuerzo, isTrue);
+      expect(r3.cantidad, 2.0);
+
+      // Al desmarcar en false: pasa a 0.0 y booleano false
+      final r4 = S.alCambiarCheckComida(
+        comidasActuales: inicial,
+        tipo: 'almuerzo',
+        marcado: false,
+        cantidadActual: 2.0,
+      );
+      expect(r4.comidas.almuerzo, isFalse);
+      expect(r4.cantidad, 0.0);
+    });
+
+    test('alCambiarCantidadComida activa o desactiva booleano según valor ingresado', () {
+      const inicial = ComidasPorDefecto(desayuno: false, almuerzo: true, merienda: false);
+
+      // Al escribir > 0 marca en true
+      final c1 = S.alCambiarCantidadComida(
+        comidasActuales: inicial,
+        tipo: 'desayunos',
+        nuevaCantidad: 1.5,
+      );
+      expect(c1.desayuno, isTrue);
+
+      // Al escribir 0 o null desmarca en false
+      final c2 = S.alCambiarCantidadComida(
+        comidasActuales: inicial,
+        tipo: 'almuerzo',
+        nuevaCantidad: 0.0,
+      );
+      expect(c2.almuerzo, isFalse);
+
+      final c3 = S.alCambiarCantidadComida(
+        comidasActuales: inicial,
+        tipo: 'almuerzo',
+        nuevaCantidad: null,
+      );
+      expect(c3.almuerzo, isFalse);
+    });
   });
 
   group('Modelos Firestore', () {
@@ -183,6 +253,33 @@ void main() {
       final j = TarifasAsistenciaModel.toJson(t);
       expect((j['horaHombre'] as Map)['costo'], 6.25);
       expect(j.keys, containsAll(RubroAsistencia.values.map((r) => r.name)));
+    });
+
+    test('serialización round-trip de latitud y longitud en CamaroneraAsistencia', () {
+      const camaronera = CamaroneraAsistencia(
+        nombre: 'SAN PEDRO',
+        kmIdaVuelta: 120.0,
+        minutosIdaVuelta: 90.0,
+        peajes: 4.0,
+        latitud: -2.2339,
+        longitud: -80.0881,
+        activa: true,
+      );
+      expect(camaronera.tieneCoordenadas, isTrue);
+
+      const sector = SectorAsistencia(
+        id: 'cosechadora_sector_test',
+        equipo: 'Cosechadora',
+        nombre: 'SECTOR TEST',
+        camaroneras: [camaronera],
+      );
+
+      final jsonSector = SectorAsistenciaModel.toJson(sector);
+      final restaurado = SectorAsistenciaModel.fromJson(jsonSector, sector.id);
+
+      expect(restaurado.camaroneras.single.latitud, -2.2339);
+      expect(restaurado.camaroneras.single.longitud, -80.0881);
+      expect(restaurado.camaroneras.single.tieneCoordenadas, isTrue);
     });
   });
 

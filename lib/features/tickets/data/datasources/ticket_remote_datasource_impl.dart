@@ -16,6 +16,12 @@ import 'dart:typed_data'; // <-- Ruta de tu nuevo Enum       // <-- Ruta de tu E
 import '../datasources/ticket_remote_datasource.dart';
 import '../../domain/services/codigo_requerimiento_service.dart';
 import '../../domain/services/visibilidad_segmento_service.dart';
+import '../../domain/services/costo_desde_inventario_service.dart';
+import '../../domain/entities/evento_auditoria_entity.dart';
+import '../../domain/entities/mantenimiento_interno_entity.dart';
+import '../../domain/entities/origen_inspeccion.dart';
+import '../models/evento_auditoria_model.dart';
+import '../models/origen_inspeccion_model.dart';
 
 class TicketRemoteDataSourceImpl implements TicketRemoteDataSource {
   final FirebaseFirestore firestore;
@@ -267,6 +273,24 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
     }
   }
 
+  // Lee UN ticket directo del servidor (no de la caché local): así se ven los cambios que
+  // hizo otra pestaña u otro usuario.
+  @override
+  Future<TicketModel> obtenerTicketPorId(String ticketId) async {
+    try {
+      final snapshot = await firestore
+          .collection('tickets')
+          .doc(ticketId)
+          .get(const GetOptions(source: Source.server));
+      final data = snapshot.data();
+      if (data == null) throw ServerException('El ticket $ticketId no existe.');
+      data['id'] = snapshot.id;
+      return TicketModel.fromJson(data);
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
+  }
+
   // NUEVO: escritura parcial por campos. Cada handler del bloc decide
   // explicitamente que campos manda -- nada mas se toca en el documento.
   // Se usa sobre todo para los flujos que pueden operar con una copia
@@ -291,6 +315,61 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
       return TicketModel.fromJson(data);
     } catch (e) {
       print("🚨 ERROR CRUDO DE FIREBASE (ACTUALIZACION PARCIAL): $e");
+      throw ServerException(e.toString());
+    }
+  }
+
+  // 🛠️ Maquinaria 3a: lee las OT de correctivo de esa serie (dos igualdades,
+  // sin orderBy para no pedir índice) y filtra en memoria: no anuladas ni
+  // finalizadas, que sigan en Evaluación Técnica (si ya pasó a otra área, el hallazgo
+  // nuevo va en una OT distinta), con origen de inspección. Devuelve la de id mayor.
+  @override
+  Future<TicketModel?> buscarOtAbiertaPorSerie(String serie) async {
+    try {
+      final snapshot = await firestore
+          .collection('tickets')
+          .where('tipoRequerimiento', isEqualTo: TipoRequerimiento.mantenimientoInterno.name)
+          .where('numeroSerie', isEqualTo: serie)
+          .get();
+      TicketModel? abierta;
+      for (final doc in snapshot.docs) {
+        final data = doc.data();
+        data['id'] = doc.id;
+        final ticket = TicketModel.fromJson(data);
+        final mantenimiento = ticket.mantenimientoInterno;
+        final cerrada = ticket.estadoActual != EstadoTicket.recepcionFisica;
+        final correctivoDeInspeccion =
+            mantenimiento?.tipoMantenimiento == TipoMantenimiento.correctivo &&
+                mantenimiento?.origenInspeccion != null;
+        if (cerrada || !correctivoDeInspeccion) continue;
+        if (abierta == null || ticket.id.compareTo(abierta.id) > 0) abierta = ticket;
+      }
+      return abierta;
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
+  }
+
+  // 🛠️ Maquinaria 3a: escribe solo el origen de inspección, el evento de
+  // auditoría y las URLs de evidencia (arrayUnion); el resto del ticket no se toca.
+  @override
+  Future<void> actualizarOrigenInspeccion({
+    required String ticketId,
+    required OrigenInspeccion origen,
+    required EventoAuditoriaEntity evento,
+    List<String> fotosUrls = const [],
+    List<String> videosUrls = const [],
+  }) async {
+    try {
+      await firestore.collection('tickets').doc(ticketId).update({
+        'mantenimientoInterno.origenInspeccion': OrigenInspeccionModel.toJson(origen),
+        'historialEventos':
+            FieldValue.arrayUnion([EventoAuditoriaModel.fromEntity(evento).toJson()]),
+        if (fotosUrls.isNotEmpty) 'fotosUrls': FieldValue.arrayUnion(fotosUrls),
+        if (videosUrls.isNotEmpty)
+          'mantenimientoInterno.videosUrls': FieldValue.arrayUnion(videosUrls),
+      });
+    } catch (e) {
       throw ServerException(e.toString());
     }
   }
@@ -360,14 +439,20 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
           final invSnap = await tx.get(ref);
           if (!invSnap.exists) nuevos[ref] = inv; // nunca se pisa uno existente
         }
-        // Reservas (Caracol): se suman al stockReservado del código.
+        // Reservas (Caracol): se suman al stockReservado del código (y al
+        // oficial si la reserva del ticket ya está aprobada).
+        final bool sumaAprobado = data['reservaAprobadaAplicada'] == true;
         final reservasExistentes = <DocumentReference<Map<String, dynamic>>, double>{};
         for (final e in r.reservas.entries) {
           final docId = _idInventarioDesdeCodigo(e.key);
           if (docId.isEmpty || e.value <= 0) continue;
           final ref = firestore.collection('inventario_bodega').doc(docId);
           if (nuevos.containsKey(ref)) {
-            nuevos[ref] = {...nuevos[ref]!, 'stockReservado': e.value};
+            nuevos[ref] = {
+              ...nuevos[ref]!,
+              'stockReservado': e.value,
+              if (sumaAprobado) 'stockReservadoAprobado': e.value,
+            };
             continue;
           }
           final invSnap = await tx.get(ref);
@@ -376,7 +461,10 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
 
         if (r.campos.isNotEmpty) tx.update(docRef, r.campos); // nada que cambiar: no escribe
         nuevos.forEach((ref, inv) => tx.set(ref, inv));
-        reservasExistentes.forEach((ref, cantidad) => tx.update(ref, {'stockReservado': FieldValue.increment(cantidad)}));
+        reservasExistentes.forEach((ref, cantidad) => tx.update(ref, {
+              'stockReservado': FieldValue.increment(cantidad),
+              if (sumaAprobado) 'stockReservadoAprobado': FieldValue.increment(cantidad),
+            }));
       });
     } on FirebaseException catch (e) {
       throw ServerException(e.toString());
@@ -515,9 +603,11 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
               'stockDisponible': nuevoStock < 0 ? 0.0 : nuevoStock,
             };
             if (liberarReserva) {
-              final reservadoActual = (snap.data()?['stockReservado'] as num?)?.toDouble() ?? 0.0;
-              final nuevoReservado = reservadoActual - cantidad;
-              ajusteInventario['stockReservado'] = nuevoReservado < 0 ? 0.0 : nuevoReservado;
+              ajusteInventario.addAll(_restaReservas(
+                snap.data(),
+                cantidad,
+                aprobadoTambien: ticketSnap.data()?['reservaAprobadaAplicada'] == true,
+              ));
             }
             tx.update(snap.reference, ajusteInventario);
           }
@@ -559,9 +649,11 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
     TicketModel Function(Map<String, double> stockNeto)? ajustarConStock,
   }) async {
     var aGuardar = ticket;
+    final Map<DocumentReference<Map<String, dynamic>>, double> pendientesCosto = {};
     try {
       final ticketRef = firestore.collection('tickets').doc(ticket.id);
       await firestore.runTransaction((tx) async {
+        pendientesCosto.clear();
         aGuardar = ticket;
         final ticketSnap = await tx.get(ticketRef);
         if (!ticketSnap.exists) {
@@ -595,26 +687,40 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
             final snap = inventarioSnaps[_idInventarioDesdeCodigo(codigo)];
             if (codigo.isEmpty || snap == null || !snap.exists) continue;
             final disponible = (snap.data()?['stockDisponible'] as num?)?.toDouble() ?? 0.0;
-            final reservado = (snap.data()?['stockReservado'] as num?)?.toDouble() ?? 0.0;
+            // Disponibilidad OFICIAL: solo resta lo reservado por
+            // requerimientos aprobados (lo demás es guía de compra).
+            final reservado = (snap.data()?['stockReservadoAprobado'] as num?)?.toDouble() ?? 0.0;
             stockNeto[codigo.toUpperCase()] = disponible - reservado;
           }
           aGuardar = ajustarConStock(stockNeto);
         }
 
         // 2. Reserva (solo la primera vez que este ticket guarda su
-        // evaluacion tecnica).
+        // evaluacion tecnica) y deteccion de actualizacion de costo.
         if (!yaTeniaEvaluacion) {
+          final bool aplicaEquipo = CostoDesdeInventarioService.aplica(ticket.equipo.name);
           for (final item in itemsAReservar) {
             final codigo = (item['codigo'] as String?)?.trim() ?? '';
             final cantidad = (item['cantidad'] as num?)?.toDouble() ?? 0.0;
             final docId = _idInventarioDesdeCodigo(codigo);
-            if (docId.isEmpty || cantidad <= 0) continue;
+            if (docId.isEmpty) continue;
             final snap = inventarioSnaps[docId];
             if (snap == null || !snap.exists) {
               // Sin documento de inventario para este codigo: no hay
               // nada que apartar, se omite (no frena el guardado).
               continue;
             }
+
+            // Anotar costo pendiente si aplica (fuera de la tx, la cantidad no lo frena)
+            if (aplicaEquipo) {
+              final costoEval = (item['costoUnitario'] as num?)?.toDouble();
+              final costoInv = (snap.data()?['costoUnitario'] as num?)?.toDouble();
+              if (CostoDesdeInventarioService.debeActualizarInventario(costoInventario: costoInv, costoEvaluacion: costoEval)) {
+                pendientesCosto[snap.reference] = costoEval!;
+              }
+            }
+
+            if (cantidad <= 0) continue;
             final reservadoActual = (snap.data()?['stockReservado'] as num?)?.toDouble() ?? 0.0;
             tx.update(snap.reference, {
               'stockReservado': reservadoActual + cantidad,
@@ -630,6 +736,17 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
         }
         tx.update(ticketRef, json);
       });
+
+      // 4. Escritura de costoUnitario FUERA de la transaccion (seguridad y desacople)
+      if (pendientesCosto.isNotEmpty) {
+        for (final entry in pendientesCosto.entries) {
+          try {
+            await entry.key.update({'costoUnitario': entry.value});
+          } catch (e) {
+            debugPrint('⚠️ costoUnitario no actualizado ${entry.key.id}: $e');
+          }
+        }
+      }
     } catch (e) {
       print("🚨 ERROR CRUDO DE FIREBASE (RESERVA EVALUACION TECNICA): $e");
       if (e is ServerException) rethrow;
@@ -708,19 +825,16 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
           inventarioSnaps[docId] = await tx.get(ref);
         }
 
-        // 5. Aplica los ajustes de stockReservado.
+        // 5. Aplica los ajustes de stockReservado (y del oficial si la
+        // reserva del ticket ya está aprobada). Tope en cero como red de
+        // seguridad -- no deberia activarse nunca porque el candado de estado
+        // ya impide editar una vez que bodega empezo a despachar.
+        final bool ajustaAprobado = ticketSnap.data()?['reservaAprobadaAplicada'] == true;
         deltasPorCodigo.forEach((cod, delta) {
           final docId = _idInventarioDesdeCodigo(cod);
           final snap = inventarioSnaps[docId];
           if (snap == null || !snap.exists) return; // nada que ajustar
-          final reservadoActual = (snap.data()?['stockReservado'] as num?)?.toDouble() ?? 0.0;
-          final nuevoReservado = reservadoActual + delta;
-          tx.update(snap.reference, {
-            // Tope en cero como red de seguridad -- no deberia activarse
-            // nunca porque el candado de estado ya impide editar una vez
-            // que bodega empezo a despachar.
-            'stockReservado': nuevoReservado < 0 ? 0.0 : nuevoReservado,
-          });
+          tx.update(snap.reference, _restaReservas(snap.data(), -delta, aprobadoTambien: ajustaAprobado));
         });
 
         // 6. Escritura del ticket (igual que actualizarCamposConGuardaEstado).
@@ -737,6 +851,163 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
   // stockReservado (repuestosTaller actual del servidor menos lo ya
   // despachado, leido fresco dentro de la transaccion) -- solo se llama
   // para tickets Caracol desde el bloc.
+  // Pendiente por codigo = repuestosTaller del servidor menos lo ya
+  // despachado (itemsDespachoBodega). Nunca negativo.
+  Map<String, double> _pendientePorCodigo(Map<String, dynamic>? data) {
+    final Map<String, double> reservado = {};
+    final eval = data?['evaluacionTecnica'] as Map<String, dynamic>?;
+    for (final r in (eval?['repuestosTaller'] as List<dynamic>? ?? const [])) {
+      if (r is! Map) continue;
+      final cod = (r['codigo'] as String?)?.trim() ?? '';
+      if (cod.isEmpty) continue;
+      reservado[cod] = (reservado[cod] ?? 0.0) + ((r['cantidad'] as num?)?.toDouble() ?? 0.0);
+    }
+    final Map<String, double> despachado = {};
+    for (final it in (data?['itemsDespachoBodega'] as List<dynamic>? ?? const [])) {
+      if (it is! Map) continue;
+      final cod = (it['codigo'] as String?)?.trim() ?? '';
+      if (cod.isEmpty) continue;
+      despachado[cod] = (despachado[cod] ?? 0.0) + ((it['cantidadDespachada'] as num?)?.toDouble() ?? 0.0);
+    }
+    final Map<String, double> pendiente = {};
+    reservado.forEach((cod, cant) {
+      final p = cant - (despachado[cod] ?? 0.0);
+      if (p > 0) pendiente[cod] = p;
+    });
+    return pendiente;
+  }
+
+  // NUEVO (2026-11-17): tickets activos (no anulados ni finalizados) en
+  // tiempo real, para repartir el stock apartado por orden de llegada.
+  // Un documento que no se pueda leer se omite (no corta la escucha).
+  @override
+  Stream<List<TicketModel>> escucharTicketsActivos() {
+    return firestore
+        .collection('tickets')
+        .where('estadoActual', whereNotIn: const ['anulado', 'finalizado'])
+        .snapshots()
+        .map((snap) {
+      final List<TicketModel> tickets = [];
+      for (final d in snap.docs) {
+        try {
+          final data = d.data();
+          data['id'] = d.id;
+          tickets.add(TicketModel.fromJson(data));
+        } catch (e) {
+          debugPrint('⚠️ Ticket ${d.id} omitido al escuchar activos: $e');
+        }
+      }
+      return tickets;
+    });
+  }
+
+  // NUEVO (2026-11-17): al cerrar Proceso de Trabajo, libera de stockReservado
+  // lo que quedo apartado sin despachar. Idempotente: marca el ticket con
+  // reservaPendienteLiberada=true en la MISMA transaccion y, si ya estaba
+  // marcado, no hace nada (nunca libera dos veces).
+  @override
+  Future<void> liberarReservaPendiente({required String ticketId}) async {
+    try {
+      final ticketRef = firestore.collection('tickets').doc(ticketId);
+      await firestore.runTransaction((tx) async {
+        final ticketSnap = await tx.get(ticketRef);
+        if (!ticketSnap.exists) {
+          throw ServerException('El ticket $ticketId no existe.');
+        }
+        final data = ticketSnap.data();
+        if (data?['reservaPendienteLiberada'] == true) return;
+
+        final pendientePorCodigo = _pendientePorCodigo(data);
+
+        // Todas las lecturas de inventario antes de cualquier escritura.
+        final Map<String, DocumentSnapshot<Map<String, dynamic>>> inventarioSnaps = {};
+        for (final cod in pendientePorCodigo.keys) {
+          final docId = _idInventarioDesdeCodigo(cod);
+          if (docId.isEmpty || inventarioSnaps.containsKey(docId)) continue;
+          inventarioSnaps[docId] = await tx.get(firestore.collection('inventario_bodega').doc(docId));
+        }
+
+        final bool liberaAprobado = data?['reservaAprobadaAplicada'] == true;
+        pendientePorCodigo.forEach((cod, pendiente) {
+          final snap = inventarioSnaps[_idInventarioDesdeCodigo(cod)];
+          if (snap == null || !snap.exists) return;
+          tx.update(snap.reference, _restaReservas(snap.data(), pendiente, aprobadoTambien: liberaAprobado));
+        });
+
+        tx.update(ticketRef, {'reservaPendienteLiberada': true});
+      });
+    } catch (e) {
+      debugPrint("🚨 ERROR CRUDO DE FIREBASE (LIBERACION DE RESERVA PENDIENTE): $e");
+      if (e is ServerException) rethrow;
+      throw ServerException(e.toString());
+    }
+  }
+
+  // NUEVO (2026-11-19): reserva OFICIAL. Suma lo pendiente del ticket
+  // (repuestosTaller del servidor menos lo despachado) a
+  // stockReservadoAprobado y marca el ticket en la MISMA transaccion. Si ya
+  // estaba marcado, o su reserva ya se libero, no hace nada (nunca suma dos
+  // veces). Quien decide cuando corresponde es ReservaAprobadaService.
+  @override
+  Future<void> aplicarReservaAprobada({required String ticketId}) async {
+    try {
+      final ticketRef = firestore.collection('tickets').doc(ticketId);
+      await firestore.runTransaction((tx) async {
+        final ticketSnap = await tx.get(ticketRef);
+        if (!ticketSnap.exists) {
+          throw ServerException('El ticket $ticketId no existe.');
+        }
+        final data = ticketSnap.data();
+        if (data?['reservaAprobadaAplicada'] == true || data?['reservaPendienteLiberada'] == true) return;
+
+        final pendientePorCodigo = _pendientePorCodigo(data);
+
+        // Todas las lecturas de inventario antes de cualquier escritura.
+        final Map<String, DocumentSnapshot<Map<String, dynamic>>> inventarioSnaps = {};
+        for (final cod in pendientePorCodigo.keys) {
+          final docId = _idInventarioDesdeCodigo(cod);
+          if (docId.isEmpty || inventarioSnaps.containsKey(docId)) continue;
+          inventarioSnaps[docId] = await tx.get(firestore.collection('inventario_bodega').doc(docId));
+        }
+
+        pendientePorCodigo.forEach((cod, pendiente) {
+          final snap = inventarioSnaps[_idInventarioDesdeCodigo(cod)];
+          if (snap == null || !snap.exists) return;
+          tx.update(snap.reference, {'stockReservadoAprobado': FieldValue.increment(pendiente)});
+        });
+
+        tx.update(ticketRef, {
+          'reservaAprobadaAplicada': true,
+          'fechaReservaAprobada': Timestamp.now(),
+        });
+      });
+    } catch (e) {
+      debugPrint("🚨 ERROR CRUDO DE FIREBASE (RESERVA APROBADA): $e");
+      if (e is ServerException) rethrow;
+      throw ServerException(e.toString());
+    }
+  }
+
+  // Resta [cantidad] de stockReservado (y de stockReservadoAprobado si
+  // [aprobadoTambien]) a partir del documento de inventario leido. Tope en
+  // cero. Con cantidad negativa suma (ajuste por delta).
+  Map<String, dynamic> _restaReservas(
+    Map<String, dynamic>? inventario,
+    double cantidad, {
+    required bool aprobadoTambien,
+  }) {
+    double restar(String campo) {
+      final actual = (inventario?[campo] as num?)?.toDouble() ?? 0.0;
+      final nuevo = actual - cantidad;
+      return nuevo < 0 ? 0.0 : nuevo;
+    }
+
+    return {
+      'stockReservado': restar('stockReservado'),
+      if (aprobadoTambien) 'stockReservadoAprobado': restar('stockReservadoAprobado'),
+    };
+  }
+
   @override
   Future<void> anularTicketConLiberacionReserva({
     required TicketModel ticket,
@@ -792,17 +1063,18 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
           inventarioSnaps[docId] = await tx.get(ref);
         }
 
-        // 5. Libera stockReservado.
-        pendientePorCodigo.forEach((cod, pendiente) {
-          final docId = _idInventarioDesdeCodigo(cod);
-          final snap = inventarioSnaps[docId];
-          if (snap == null || !snap.exists) return;
-          final reservadoActual = (snap.data()?['stockReservado'] as num?)?.toDouble() ?? 0.0;
-          final nuevoReservado = reservadoActual - pendiente;
-          tx.update(snap.reference, {
-            'stockReservado': nuevoReservado < 0 ? 0.0 : nuevoReservado,
+        // 5. Libera stockReservado (y el oficial si estaba aprobada). Si
+        // ya se habia liberado (fin de Proceso de Trabajo), no se repite.
+        final bool yaLiberada = ticketSnap.data()?['reservaPendienteLiberada'] == true;
+        final bool liberaAprobado = ticketSnap.data()?['reservaAprobadaAplicada'] == true;
+        if (!yaLiberada) {
+          pendientePorCodigo.forEach((cod, pendiente) {
+            final docId = _idInventarioDesdeCodigo(cod);
+            final snap = inventarioSnaps[docId];
+            if (snap == null || !snap.exists) return;
+            tx.update(snap.reference, _restaReservas(snap.data(), pendiente, aprobadoTambien: liberaAprobado));
           });
-        });
+        }
 
         // 6. Escritura del ticket como anulado (mismo criterio que
         // actualizarTicket).
@@ -810,6 +1082,8 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
         if (ticket.codigoProyecto == null || ticket.codigoProyecto!.trim().isEmpty) {
           json.remove('codigoProyecto');
         }
+        // Marca la reserva como liberada: ninguna otra via la vuelve a soltar.
+        json['reservaPendienteLiberada'] = true;
         tx.update(ticketRef, json);
       });
     } catch (e) {

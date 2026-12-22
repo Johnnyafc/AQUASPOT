@@ -9,6 +9,8 @@
 import '../../../catalogo/data/models/actividad_catalogo_model.dart';
 import '../../../catalogo/data/models/item_catalogo_model.dart';
 import '../entities/actividad_evaluacion_seleccionada.dart';
+import '../../../asistencia_sitio/data/models/asistencia_sitio_evaluacion_model.dart';
+import '../../../asistencia_sitio/domain/entities/asistencia_sitio_evaluacion_entity.dart';
 
 class BorradorEvaluacionCodec {
   static Map<String, dynamic> actividadToJson(
@@ -57,5 +59,15 @@ class BorradorEvaluacionCodec {
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
         .toList();
+  }
+
+  static Map<String, dynamic>? asistenciaSitioToJson(AsistenciaSitioEvaluacion? a) {
+    if (a == null) return null;
+    return AsistenciaSitioEvaluacionModel.toMap(a);
+  }
+
+  static AsistenciaSitioEvaluacion? asistenciaSitioFromJson(dynamic raw) {
+    if (raw == null) return null;
+    return AsistenciaSitioEvaluacionModel.fromMap(raw);
   }
 }

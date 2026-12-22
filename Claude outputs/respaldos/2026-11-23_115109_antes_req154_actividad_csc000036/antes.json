@@ -1,0 +1,2392 @@
+{
+ "ticket": {
+  "name": "projects/aquaspot-postventa/databases/(default)/documents/tickets/REQ-00154",
+  "fields": {
+   "urlsEvidenciasGarantia": {
+    "arrayValue": {}
+   },
+   "usaFlujoReportesAutomaticos": {
+    "booleanValue": true
+   },
+   "lugarAtencion": {
+    "stringValue": "campo"
+   },
+   "nombreContacto": {
+    "stringValue": "RODRIGO CAZA"
+   },
+   "fotosUrls": {
+    "arrayValue": {}
+   },
+   "procesoTrabajoUrls": {
+    "arrayValue": {}
+   },
+   "codigoOrdenVenta": {
+    "arrayValue": {}
+   },
+   "fechaValidacionMaterialesTaller": {
+    "nullValue": null
+   },
+   "campamento": {
+    "stringValue": "CAMASIERRA"
+   },
+   "numeroSerie": {
+    "stringValue": "CAST-1085"
+   },
+   "codigoProyecto": {
+    "nullValue": null
+   },
+   "responsableFacturacion": {
+    "stringValue": "cliente"
+   },
+   "trabajoIniciado": {
+    "booleanValue": false
+   },
+   "urlGuiaRemision": {
+    "nullValue": null
+   },
+   "urlFactura": {
+    "nullValue": null
+   },
+   "tipoGarantia": {
+    "stringValue": "pendiente"
+   },
+   "marca": {
+    "stringValue": "AQUASPOT"
+   },
+   "motivoNoRequiereCompras": {
+    "nullValue": null
+   },
+   "diagnosticoFallas": {
+    "arrayValue": {}
+   },
+   "fallaReportada": {
+    "stringValue": "Cliente requiere separar estructura superior de la estructura inferior"
+   },
+   "supervisorNoRequiereCompras": {
+    "nullValue": null
+   },
+   "evaluacionTecnica": {
+    "mapValue": {
+     "fields": {
+      "repuestosComercial": {
+       "arrayValue": {}
+      },
+      "urlsAdjuntosPdfGarantia": {
+       "arrayValue": {}
+      },
+      "actividades": {
+       "arrayValue": {
+        "values": [
+         {
+          "mapValue": {
+           "fields": {
+            "observacion": {
+             "stringValue": "Se desea separar la estructura superior, desconectando mangueras hidráulicas y dejando conectores para los cables de las luces. Se debe colocar manguera hidráulica nueva. "
+            },
+            "incluye": {
+             "stringValue": "Incluye: 2 TERMINAL AZUL TIPO HEMBRA (5120B), 2 TERMINAL AZUL TIPO MACHO  (5120A), 1 CINTA AISLANTE (20YDS), 1 TEFLON AMARILLO, 1 MANGUERA R2 3/4\" X 1.05 M (12FJX - 12FJX), 2 DISCO DE CORTE 4.5\" X 1MM (ACERO INOX.), 2 LUBRICANTE BS40."
+            },
+            "fotosUrls": {
+             "arrayValue": {}
+            },
+            "repuestos": {
+             "arrayValue": {
+              "values": [
+               {
+                "mapValue": {
+                 "fields": {
+                  "pvpUnitario": {
+                   "doubleValue": 0.1
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "factorPvp": {
+                   "doubleValue": 0.5
+                  },
+                  "costoUnitario": {
+                   "doubleValue": 0.052059
+                  },
+                  "cantidad": {
+                   "integerValue": "2"
+                  },
+                  "codigo": {
+                   "stringValue": "ELC000086"
+                  },
+                  "descripcion": {
+                   "stringValue": "TERMINAL AZUL TIPO HEMBRA (5120B)"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "cantidad": {
+                   "integerValue": "2"
+                  },
+                  "descripcion": {
+                   "stringValue": "TERMINAL AZUL TIPO MACHO  (5120A)"
+                  },
+                  "pvpUnitario": {
+                   "doubleValue": 0.14
+                  },
+                  "factorPvp": {
+                   "doubleValue": 0.5
+                  },
+                  "costoUnitario": {
+                   "doubleValue": 0.07075
+                  },
+                  "codigo": {
+                   "stringValue": "ELC000087"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "pvpUnitario": {
+                   "doubleValue": 2.06
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "costoUnitario": {
+                   "doubleValue": 1.0302
+                  },
+                  "codigo": {
+                   "stringValue": "INS000035"
+                  },
+                  "factorPvp": {
+                   "doubleValue": 0.5
+                  },
+                  "descripcion": {
+                   "stringValue": "CINTA AISLANTE (20YDS)"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "costoUnitario": {
+                   "doubleValue": 0.428003
+                  },
+                  "factorPvp": {
+                   "doubleValue": 0.5
+                  },
+                  "pvpUnitario": {
+                   "doubleValue": 0.86
+                  },
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "descripcion": {
+                   "stringValue": "TEFLON AMARILLO"
+                  },
+                  "codigo": {
+                   "stringValue": "INS000145"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "factorPvp": {
+                   "doubleValue": 0.5
+                  },
+                  "costoUnitario": {
+                   "doubleValue": 30.42
+                  },
+                  "codigo": {
+                   "stringValue": "HID00142"
+                  },
+                  "descripcion": {
+                   "stringValue": "MANGUERA R2 3/4\" X 1.05 M (12FJX - 12FJX)"
+                  },
+                  "pvpUnitario": {
+                   "doubleValue": 60.84
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "cantidad": {
+                   "integerValue": "1"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "codigo": {
+                   "stringValue": "INS000065"
+                  },
+                  "descripcion": {
+                   "stringValue": "DISCO DE CORTE 4.5\" X 1MM (ACERO INOX.)"
+                  },
+                  "factorPvp": {
+                   "doubleValue": 0.5
+                  },
+                  "cantidad": {
+                   "integerValue": "2"
+                  },
+                  "pvpUnitario": {
+                   "doubleValue": 2.58
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "costoUnitario": {
+                   "doubleValue": 1.292195
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "pvpUnitario": {
+                   "doubleValue": 6.36
+                  },
+                  "factorPvp": {
+                   "doubleValue": 0.5
+                  },
+                  "codigo": {
+                   "stringValue": "INS000158"
+                  },
+                  "cantidad": {
+                   "integerValue": "2"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "costoUnitario": {
+                   "doubleValue": 3.179804
+                  },
+                  "descripcion": {
+                   "stringValue": "LUBRICANTE BS40"
+                  }
+                 }
+                }
+               }
+              ]
+             }
+            },
+            "horasHombre": {
+             "integerValue": "16"
+            },
+            "nombre": {
+             "stringValue": "SEPARACION DE TOLVA Y ESTRUCTURA SUPERIOR"
+            },
+            "codigo": {
+             "stringValue": "CSC00031"
+            }
+           }
+          }
+         }
+        ]
+       }
+      },
+      "observacion": {
+       "stringValue": "Evaluación técnica generada automáticamente a partir del Plan Maestro de COSECHADORA."
+      },
+      "numeroOVGarantia": {
+       "stringValue": ""
+      },
+      "repuestosTaller": {
+       "arrayValue": {
+        "values": [
+         {
+          "mapValue": {
+           "fields": {
+            "factorPvp": {
+             "doubleValue": 0.5
+            },
+            "descripcion": {
+             "stringValue": "TERMINAL AZUL TIPO HEMBRA (5120B)"
+            },
+            "pvpUnitario": {
+             "doubleValue": 0.1
+            },
+            "codigo": {
+             "stringValue": "ELC000086"
+            },
+            "cantidad": {
+             "integerValue": "2"
+            },
+            "costoUnitario": {
+             "doubleValue": 0.052059
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "factorPvp": {
+             "doubleValue": 0.5
+            },
+            "cantidad": {
+             "integerValue": "2"
+            },
+            "codigo": {
+             "stringValue": "ELC000087"
+            },
+            "descripcion": {
+             "stringValue": "TERMINAL AZUL TIPO MACHO  (5120A)"
+            },
+            "pvpUnitario": {
+             "doubleValue": 0.14
+            },
+            "costoUnitario": {
+             "doubleValue": 0.07075
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "costoUnitario": {
+             "doubleValue": 1.0302
+            },
+            "pvpUnitario": {
+             "doubleValue": 2.06
+            },
+            "codigo": {
+             "stringValue": "INS000035"
+            },
+            "factorPvp": {
+             "doubleValue": 0.5
+            },
+            "descripcion": {
+             "stringValue": "CINTA AISLANTE (20YDS)"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "factorPvp": {
+             "doubleValue": 0.5
+            },
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "descripcion": {
+             "stringValue": "TEFLON AMARILLO"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "costoUnitario": {
+             "doubleValue": 0.428003
+            },
+            "pvpUnitario": {
+             "doubleValue": 0.86
+            },
+            "codigo": {
+             "stringValue": "INS000145"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "costoUnitario": {
+             "doubleValue": 30.42
+            },
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "codigo": {
+             "stringValue": "HID00142"
+            },
+            "descripcion": {
+             "stringValue": "MANGUERA R2 3/4\" X 1.05 M (12FJX - 12FJX)"
+            },
+            "pvpUnitario": {
+             "doubleValue": 60.84
+            },
+            "factorPvp": {
+             "doubleValue": 0.5
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "codigo": {
+             "stringValue": "INS000065"
+            },
+            "factorPvp": {
+             "doubleValue": 0.5
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "cantidad": {
+             "integerValue": "2"
+            },
+            "descripcion": {
+             "stringValue": "DISCO DE CORTE 4.5\" X 1MM (ACERO INOX.)"
+            },
+            "costoUnitario": {
+             "doubleValue": 1.292195
+            },
+            "pvpUnitario": {
+             "doubleValue": 2.58
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "factorPvp": {
+             "doubleValue": 0.5
+            },
+            "codigo": {
+             "stringValue": "INS000158"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "pvpUnitario": {
+             "doubleValue": 6.36
+            },
+            "cantidad": {
+             "integerValue": "2"
+            },
+            "costoUnitario": {
+             "doubleValue": 3.179804
+            },
+            "descripcion": {
+             "stringValue": "LUBRICANTE BS40"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "cantidad": {
+             "integerValue": "2"
+            },
+            "codigo": {
+             "stringValue": "ELC000007"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "descripcion": {
+             "stringValue": "BORNE PARA BATERIA"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "descripcion": {
+             "stringValue": "FUSIBLE 10 AMP"
+            },
+            "cantidad": {
+             "integerValue": "2"
+            },
+            "codigo": {
+             "stringValue": "ELC000043"
+            },
+            "unidad": {
+             "stringValue": "UND"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "cantidad": {
+             "integerValue": "2"
+            },
+            "descripcion": {
+             "stringValue": "FUSIBLE DE 5 AMPERIOS"
+            },
+            "codigo": {
+             "stringValue": "ELC000048"
+            },
+            "unidad": {
+             "stringValue": "UND"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "descripcion": {
+             "stringValue": "RELAY 12V - 30AMP BOSCH"
+            },
+            "codigo": {
+             "stringValue": "ELC000062"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "descripcion": {
+             "stringValue": "SWITCH OJO DE CANGREJO"
+            },
+            "codigo": {
+             "stringValue": "ELC000071"
+            },
+            "unidad": {
+             "stringValue": "UND"
+            },
+            "cantidad": {
+             "integerValue": "3"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "descripcion": {
+             "stringValue": "PORTAFUSIBLE"
+            },
+            "unidad": {
+             "stringValue": "UND"
+            },
+            "cantidad": {
+             "integerValue": "4"
+            },
+            "codigo": {
+             "stringValue": "ELC000059"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "codigo": {
+             "stringValue": "ELC000019"
+            },
+            "unidad": {
+             "stringValue": "METRO"
+            },
+            "descripcion": {
+             "stringValue": "CABLE FLEXIBLE No. 10 ROJO"
+            },
+            "cantidad": {
+             "integerValue": "10"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "METRO"
+            },
+            "descripcion": {
+             "stringValue": "CABLE FLEXIBLE # 10 NEGRO"
+            },
+            "codigo": {
+             "stringValue": "ELC000019"
+            },
+            "cantidad": {
+             "integerValue": "9"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "cantidad": {
+             "integerValue": "6"
+            },
+            "codigo": {
+             "stringValue": "ELC000021"
+            },
+            "unidad": {
+             "stringValue": "METRO"
+            },
+            "descripcion": {
+             "stringValue": "CABLE FLEXIBLE #12 ROJO"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "UND"
+            },
+            "descripcion": {
+             "stringValue": "TERMINAL AMARILLO TIPO OJO DE 8.4MM"
+            },
+            "cantidad": {
+             "integerValue": "4"
+            },
+            "codigo": {
+             "stringValue": "ELC000084"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "descripcion": {
+             "stringValue": "MANGUERA CORRUGADA NORMAL DE 3/8"
+            },
+            "cantidad": {
+             "integerValue": "12"
+            },
+            "unidad": {
+             "stringValue": "METRO"
+            },
+            "codigo": {
+             "stringValue": "OTR000027"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "cantidad": {
+             "integerValue": "6"
+            },
+            "codigo": {
+             "stringValue": "PER000066"
+            },
+            "unidad": {
+             "stringValue": "UND"
+            },
+            "descripcion": {
+             "stringValue": "PERNO INOX 1/4 X 3"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "descripcion": {
+             "stringValue": "TUERCA DE SEGURIDAD INOX. 1/4"
+            },
+            "cantidad": {
+             "integerValue": "6"
+            },
+            "codigo": {
+             "stringValue": "PER000121"
+            },
+            "unidad": {
+             "stringValue": "UND"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "UND"
+            },
+            "descripcion": {
+             "stringValue": "FOCO LED 12 V"
+            },
+            "cantidad": {
+             "integerValue": "4"
+            },
+            "codigo": {
+             "stringValue": "ELC000041"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "descripcion": {
+             "stringValue": "CAJA PVC PASO 220 X 170 X 120 LISA IP65JSL"
+            },
+            "codigo": {
+             "stringValue": "OTR000012"
+            },
+            "unidad": {
+             "stringValue": "UND"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "cantidad": {
+             "integerValue": "4"
+            },
+            "codigo": {
+             "stringValue": "OTR000050"
+            },
+            "unidad": {
+             "stringValue": "UND"
+            },
+            "descripcion": {
+             "stringValue": "PRENSA ESTOPA CONICA PG21"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "descripcion": {
+             "stringValue": "SELECTOR METALICO NEGRO 22MM"
+            },
+            "codigo": {
+             "stringValue": "ELC000064"
+            },
+            "unidad": {
+             "stringValue": "UND"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "codigo": {
+             "stringValue": "INS000131"
+            },
+            "unidad": {
+             "stringValue": "UND"
+            },
+            "descripcion": {
+             "stringValue": "SILICON NEGRO RTV 3OZ PERMATEX"
+            }
+           }
+          }
+         }
+        ]
+       }
+      },
+      "totalHorasHombre": {
+       "integerValue": "16"
+      },
+      "urlPdfRevisionTecnicaAntigua": {
+       "nullValue": null
+      },
+      "urlProformaExcel": {
+       "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00154%2Fevaluaciones%2Fproformas%2F1794947946240_Solicitud_Materiales_REQ_00154.xlsx?alt=media&token=d61283e2-bcba-4c71-82e2-b0057907c5a5"
+      },
+      "asistenciaSitio": {
+       "mapValue": {
+        "fields": {
+         "numeroTecnicos": {
+          "integerValue": "2"
+         },
+         "sectorNombre": {
+          "stringValue": "POSORJA"
+         },
+         "comidasPorDefectoSnapshot": {
+          "mapValue": {
+           "fields": {
+            "almuerzo": {
+             "booleanValue": false
+            },
+            "desayuno": {
+             "booleanValue": false
+            },
+            "merienda": {
+             "booleanValue": false
+            }
+           }
+          }
+         },
+         "totalCosto": {
+          "doubleValue": 219.88
+         },
+         "camaroneraNombre": {
+          "stringValue": "CAMASIERRA"
+         },
+         "equipo": {
+          "stringValue": "Cosechadora"
+         },
+         "totalPvp": {
+          "doubleValue": 439.76
+         },
+         "peajes": {
+          "integerValue": "2"
+         },
+         "incluyeMerienda": {
+          "booleanValue": true
+         },
+         "incluyeAlmuerzo": {
+          "booleanValue": true
+         },
+         "sectorId": {
+          "stringValue": "cosechadora_posorja"
+         },
+         "numeroDias": {
+          "integerValue": "1"
+         },
+         "incluyeDesayuno": {
+          "booleanValue": true
+         },
+         "km": {
+          "integerValue": "266"
+         },
+         "camaroneraSnapshot": {
+          "mapValue": {
+           "fields": {
+            "activa": {
+             "booleanValue": true
+            },
+            "latitud": {
+             "nullValue": null
+            },
+            "nombre": {
+             "stringValue": "CAMASIERRA"
+            },
+            "kmIdaVuelta": {
+             "integerValue": "532"
+            },
+            "minutosIdaVuelta": {
+             "integerValue": "600"
+            },
+            "peajes": {
+             "integerValue": "4"
+            },
+            "longitud": {
+             "nullValue": null
+            }
+           }
+          }
+         },
+         "horasViaje": {
+          "integerValue": "6"
+         },
+         "tarifasSnapshot": {
+          "mapValue": {
+           "fields": {
+            "horaHombre": {
+             "mapValue": {
+              "fields": {
+               "descripcion": {
+                "stringValue": "MANO DE OBRA: TIEMPO DE VIAJE IDA Y VUELTA"
+               },
+               "unidad": {
+                "stringValue": "HORA/HOMBRE"
+               },
+               "pvp": {
+                "doubleValue": 12.5
+               },
+               "costo": {
+                "doubleValue": 6.25
+               }
+              }
+             }
+            },
+            "desayuno": {
+             "mapValue": {
+              "fields": {
+               "unidad": {
+                "stringValue": "UNIDAD"
+               },
+               "pvp": {
+                "integerValue": "6"
+               },
+               "descripcion": {
+                "stringValue": "VIATICOS: DESAYUNO"
+               },
+               "costo": {
+                "integerValue": "3"
+               }
+              }
+             }
+            },
+            "merienda": {
+             "mapValue": {
+              "fields": {
+               "costo": {
+                "doubleValue": 4.5
+               },
+               "unidad": {
+                "stringValue": "UNIDAD"
+               },
+               "descripcion": {
+                "stringValue": "VIATICOS: MERIENDA"
+               },
+               "pvp": {
+                "integerValue": "9"
+               }
+              }
+             }
+            },
+            "vehiculoDia": {
+             "mapValue": {
+              "fields": {
+               "pvp": {
+                "doubleValue": 114.08
+               },
+               "unidad": {
+                "stringValue": "DIA"
+               },
+               "costo": {
+                "doubleValue": 57.04
+               },
+               "descripcion": {
+                "stringValue": "COSTO DEL VEHÍCULO POR DIA: CAMIONETA"
+               }
+              }
+             }
+            },
+            "almuerzo": {
+             "mapValue": {
+              "fields": {
+               "pvp": {
+                "integerValue": "7"
+               },
+               "costo": {
+                "doubleValue": 3.5
+               },
+               "unidad": {
+                "stringValue": "UNIDAD"
+               },
+               "descripcion": {
+                "stringValue": "VIATICOS: ALMUERZO"
+               }
+              }
+             }
+            },
+            "vehiculoKm": {
+             "mapValue": {
+              "fields": {
+               "unidad": {
+                "stringValue": "KM"
+               },
+               "descripcion": {
+                "stringValue": "COSTO DEL VEHÍCULO POR KM: CAMIONETA"
+               },
+               "pvp": {
+                "doubleValue": 0.48
+               },
+               "costo": {
+                "doubleValue": 0.24
+               }
+              }
+             }
+            },
+            "peaje": {
+             "mapValue": {
+              "fields": {
+               "unidad": {
+                "stringValue": "UNIDAD"
+               },
+               "descripcion": {
+                "stringValue": "VIATICOS: PEAJES"
+               },
+               "pvp": {
+                "integerValue": "2"
+               },
+               "costo": {
+                "integerValue": "1"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "urlsAdjuntosPdf": {
+       "arrayValue": {
+        "values": [
+         {
+          "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00154%2Fevaluaciones%2Fgenerales%2F1794947947271_Informe_Tecnico_REQ_00154.pdf?alt=media&token=23cf588d-e7d3-4507-9951-08a0af52ce66"
+         }
+        ]
+       }
+      }
+     }
+    }
+   },
+   "necesitaAsistenciaTecnica": {
+    "booleanValue": false
+   },
+   "materialesValidadosEnTaller": {
+    "booleanValue": false
+   },
+   "tecnicosAsignados": {
+    "arrayValue": {}
+   },
+   "ordenesRecepcion": {
+    "arrayValue": {}
+   },
+   "numeroOrdenVenta": {
+    "nullValue": null
+   },
+   "evidenciaTrabajo": {
+    "nullValue": null
+   },
+   "esGarantia": {
+    "booleanValue": false
+   },
+   "telefonoContacto": {
+    "stringValue": "0992833748"
+   },
+   "urlsCotizacionCompras": {
+    "arrayValue": {}
+   },
+   "fueModificado": {
+    "booleanValue": true
+   },
+   "medioContacto": {
+    "nullValue": null
+   },
+   "fechaNoRequiereCompras": {
+    "nullValue": null
+   },
+   "tipoRequerimiento": {
+    "stringValue": "reparacion"
+   },
+   "historialCambiosMateriales": {
+    "arrayValue": {
+     "values": [
+      {
+       "mapValue": {
+        "fields": {
+         "fecha": {
+          "stringValue": "2026-11-23T09:10:14.621"
+         },
+         "usuarioNombre": {
+          "stringValue": "Carolina Fiores"
+         },
+         "usuarioRol": {
+          "stringValue": "COMERCIAL"
+         },
+         "accion": {
+          "stringValue": "agrego"
+         },
+         "codigo": {
+          "stringValue": "ELC000007"
+         },
+         "descripcion": {
+          "stringValue": "BORNE PARA BATERIA"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "cantidadAntes": {
+          "nullValue": null
+         },
+         "cantidadDespues": {
+          "integerValue": "2"
+         },
+         "lista": {
+          "stringValue": "taller"
+         },
+         "momento": {
+          "stringValue": "regresoComercial"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fecha": {
+          "stringValue": "2026-11-23T09:12:00.878"
+         },
+         "usuarioNombre": {
+          "stringValue": "Carolina Fiores"
+         },
+         "usuarioRol": {
+          "stringValue": "COMERCIAL"
+         },
+         "accion": {
+          "stringValue": "agrego"
+         },
+         "codigo": {
+          "stringValue": "ELC000043"
+         },
+         "descripcion": {
+          "stringValue": "FUSIBLE 10 AMP"
+         },
+         "unidad": {
+          "stringValue": "UND"
+         },
+         "cantidadAntes": {
+          "nullValue": null
+         },
+         "cantidadDespues": {
+          "integerValue": "2"
+         },
+         "lista": {
+          "stringValue": "taller"
+         },
+         "momento": {
+          "stringValue": "regresoComercial"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fecha": {
+          "stringValue": "2026-11-23T09:12:29.674"
+         },
+         "usuarioNombre": {
+          "stringValue": "Carolina Fiores"
+         },
+         "usuarioRol": {
+          "stringValue": "COMERCIAL"
+         },
+         "accion": {
+          "stringValue": "agrego"
+         },
+         "codigo": {
+          "stringValue": "ELC000048"
+         },
+         "descripcion": {
+          "stringValue": "FUSIBLE DE 5 AMPERIOS"
+         },
+         "unidad": {
+          "stringValue": "UND"
+         },
+         "cantidadAntes": {
+          "nullValue": null
+         },
+         "cantidadDespues": {
+          "integerValue": "2"
+         },
+         "lista": {
+          "stringValue": "taller"
+         },
+         "momento": {
+          "stringValue": "regresoComercial"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fecha": {
+          "stringValue": "2026-11-23T09:12:57.797"
+         },
+         "usuarioNombre": {
+          "stringValue": "Carolina Fiores"
+         },
+         "usuarioRol": {
+          "stringValue": "COMERCIAL"
+         },
+         "accion": {
+          "stringValue": "agrego"
+         },
+         "codigo": {
+          "stringValue": "ELC000062"
+         },
+         "descripcion": {
+          "stringValue": "RELAY 12V - 30AMP BOSCH"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "cantidadAntes": {
+          "nullValue": null
+         },
+         "cantidadDespues": {
+          "integerValue": "1"
+         },
+         "lista": {
+          "stringValue": "taller"
+         },
+         "momento": {
+          "stringValue": "regresoComercial"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fecha": {
+          "stringValue": "2026-11-23T09:13:31.494"
+         },
+         "usuarioNombre": {
+          "stringValue": "Carolina Fiores"
+         },
+         "usuarioRol": {
+          "stringValue": "COMERCIAL"
+         },
+         "accion": {
+          "stringValue": "agrego"
+         },
+         "codigo": {
+          "stringValue": "ELC000071"
+         },
+         "descripcion": {
+          "stringValue": "SWITCH OJO DE CANGREJO"
+         },
+         "unidad": {
+          "stringValue": "UND"
+         },
+         "cantidadAntes": {
+          "nullValue": null
+         },
+         "cantidadDespues": {
+          "integerValue": "3"
+         },
+         "lista": {
+          "stringValue": "taller"
+         },
+         "momento": {
+          "stringValue": "regresoComercial"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fecha": {
+          "stringValue": "2026-11-23T09:13:53.286"
+         },
+         "usuarioNombre": {
+          "stringValue": "Carolina Fiores"
+         },
+         "usuarioRol": {
+          "stringValue": "COMERCIAL"
+         },
+         "accion": {
+          "stringValue": "agrego"
+         },
+         "codigo": {
+          "stringValue": "ELC000059"
+         },
+         "descripcion": {
+          "stringValue": "PORTAFUSIBLE"
+         },
+         "unidad": {
+          "stringValue": "UND"
+         },
+         "cantidadAntes": {
+          "nullValue": null
+         },
+         "cantidadDespues": {
+          "integerValue": "4"
+         },
+         "lista": {
+          "stringValue": "taller"
+         },
+         "momento": {
+          "stringValue": "regresoComercial"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fecha": {
+          "stringValue": "2026-11-23T09:14:40.983"
+         },
+         "usuarioNombre": {
+          "stringValue": "Carolina Fiores"
+         },
+         "usuarioRol": {
+          "stringValue": "COMERCIAL"
+         },
+         "accion": {
+          "stringValue": "agrego"
+         },
+         "codigo": {
+          "stringValue": "ELC000019"
+         },
+         "descripcion": {
+          "stringValue": "CABLE FLEXIBLE No. 10 ROJO"
+         },
+         "unidad": {
+          "stringValue": "METRO"
+         },
+         "cantidadAntes": {
+          "nullValue": null
+         },
+         "cantidadDespues": {
+          "integerValue": "10"
+         },
+         "lista": {
+          "stringValue": "taller"
+         },
+         "momento": {
+          "stringValue": "regresoComercial"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fecha": {
+          "stringValue": "2026-11-23T09:15:22.884"
+         },
+         "usuarioNombre": {
+          "stringValue": "Carolina Fiores"
+         },
+         "usuarioRol": {
+          "stringValue": "COMERCIAL"
+         },
+         "accion": {
+          "stringValue": "cambioCantidad"
+         },
+         "codigo": {
+          "stringValue": "ELC000019"
+         },
+         "descripcion": {
+          "stringValue": "CABLE FLEXIBLE No. 10 ROJO"
+         },
+         "unidad": {
+          "stringValue": "METRO"
+         },
+         "cantidadAntes": {
+          "integerValue": "10"
+         },
+         "cantidadDespues": {
+          "integerValue": "19"
+         },
+         "lista": {
+          "stringValue": "taller"
+         },
+         "momento": {
+          "stringValue": "regresoComercial"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fecha": {
+          "stringValue": "2026-11-23T09:15:46.086"
+         },
+         "usuarioNombre": {
+          "stringValue": "Carolina Fiores"
+         },
+         "usuarioRol": {
+          "stringValue": "COMERCIAL"
+         },
+         "accion": {
+          "stringValue": "agrego"
+         },
+         "codigo": {
+          "stringValue": "ELC000021"
+         },
+         "descripcion": {
+          "stringValue": "CABLE FLEXIBLE #12 ROJO"
+         },
+         "unidad": {
+          "stringValue": "METRO"
+         },
+         "cantidadAntes": {
+          "nullValue": null
+         },
+         "cantidadDespues": {
+          "integerValue": "6"
+         },
+         "lista": {
+          "stringValue": "taller"
+         },
+         "momento": {
+          "stringValue": "regresoComercial"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fecha": {
+          "stringValue": "2026-11-23T09:17:29.825"
+         },
+         "usuarioNombre": {
+          "stringValue": "Carolina Fiores"
+         },
+         "usuarioRol": {
+          "stringValue": "COMERCIAL"
+         },
+         "accion": {
+          "stringValue": "agrego"
+         },
+         "codigo": {
+          "stringValue": "ELC000084"
+         },
+         "descripcion": {
+          "stringValue": "TERMINAL AMARILLO TIPO OJO DE 8.4MM"
+         },
+         "unidad": {
+          "stringValue": "UND"
+         },
+         "cantidadAntes": {
+          "nullValue": null
+         },
+         "cantidadDespues": {
+          "integerValue": "4"
+         },
+         "lista": {
+          "stringValue": "taller"
+         },
+         "momento": {
+          "stringValue": "regresoComercial"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fecha": {
+          "stringValue": "2026-11-23T09:19:13.865"
+         },
+         "usuarioNombre": {
+          "stringValue": "Carolina Fiores"
+         },
+         "usuarioRol": {
+          "stringValue": "COMERCIAL"
+         },
+         "accion": {
+          "stringValue": "agrego"
+         },
+         "codigo": {
+          "stringValue": "OTR000027"
+         },
+         "descripcion": {
+          "stringValue": "MANGUERA CORRUGADA NORMAL DE 3/8"
+         },
+         "unidad": {
+          "stringValue": "METRO"
+         },
+         "cantidadAntes": {
+          "nullValue": null
+         },
+         "cantidadDespues": {
+          "integerValue": "12"
+         },
+         "lista": {
+          "stringValue": "taller"
+         },
+         "momento": {
+          "stringValue": "regresoComercial"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fecha": {
+          "stringValue": "2026-11-23T09:19:47.521"
+         },
+         "usuarioNombre": {
+          "stringValue": "Carolina Fiores"
+         },
+         "usuarioRol": {
+          "stringValue": "COMERCIAL"
+         },
+         "accion": {
+          "stringValue": "agrego"
+         },
+         "codigo": {
+          "stringValue": "PER000066"
+         },
+         "descripcion": {
+          "stringValue": "PERNO INOX 1/4 X 3"
+         },
+         "unidad": {
+          "stringValue": "UND"
+         },
+         "cantidadAntes": {
+          "nullValue": null
+         },
+         "cantidadDespues": {
+          "integerValue": "6"
+         },
+         "lista": {
+          "stringValue": "taller"
+         },
+         "momento": {
+          "stringValue": "regresoComercial"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fecha": {
+          "stringValue": "2026-11-23T09:20:22.017"
+         },
+         "usuarioNombre": {
+          "stringValue": "Carolina Fiores"
+         },
+         "usuarioRol": {
+          "stringValue": "COMERCIAL"
+         },
+         "accion": {
+          "stringValue": "agrego"
+         },
+         "codigo": {
+          "stringValue": "PER000121"
+         },
+         "descripcion": {
+          "stringValue": "TUERCA DE SEGURIDAD INOX. 1/4"
+         },
+         "unidad": {
+          "stringValue": "UND"
+         },
+         "cantidadAntes": {
+          "nullValue": null
+         },
+         "cantidadDespues": {
+          "integerValue": "6"
+         },
+         "lista": {
+          "stringValue": "taller"
+         },
+         "momento": {
+          "stringValue": "regresoComercial"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fecha": {
+          "stringValue": "2026-11-23T09:21:04.570"
+         },
+         "usuarioNombre": {
+          "stringValue": "Carolina Fiores"
+         },
+         "usuarioRol": {
+          "stringValue": "COMERCIAL"
+         },
+         "accion": {
+          "stringValue": "agrego"
+         },
+         "codigo": {
+          "stringValue": "ELC000041"
+         },
+         "descripcion": {
+          "stringValue": "FOCO LED 12 V"
+         },
+         "unidad": {
+          "stringValue": "UND"
+         },
+         "cantidadAntes": {
+          "nullValue": null
+         },
+         "cantidadDespues": {
+          "integerValue": "4"
+         },
+         "lista": {
+          "stringValue": "taller"
+         },
+         "momento": {
+          "stringValue": "regresoComercial"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fecha": {
+          "stringValue": "2026-11-23T09:22:18.344"
+         },
+         "usuarioNombre": {
+          "stringValue": "Carolina Fiores"
+         },
+         "usuarioRol": {
+          "stringValue": "COMERCIAL"
+         },
+         "accion": {
+          "stringValue": "agrego"
+         },
+         "codigo": {
+          "stringValue": "OTR000012"
+         },
+         "descripcion": {
+          "stringValue": "CAJA PVC PASO 220 X 170 X 120 LISA IP65JSL"
+         },
+         "unidad": {
+          "stringValue": "UND"
+         },
+         "cantidadAntes": {
+          "nullValue": null
+         },
+         "cantidadDespues": {
+          "integerValue": "1"
+         },
+         "lista": {
+          "stringValue": "taller"
+         },
+         "momento": {
+          "stringValue": "regresoComercial"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fecha": {
+          "stringValue": "2026-11-23T09:22:55.980"
+         },
+         "usuarioNombre": {
+          "stringValue": "Carolina Fiores"
+         },
+         "usuarioRol": {
+          "stringValue": "COMERCIAL"
+         },
+         "accion": {
+          "stringValue": "agrego"
+         },
+         "codigo": {
+          "stringValue": "OTR000050"
+         },
+         "descripcion": {
+          "stringValue": "PRENSA ESTOPA CONICA PG21"
+         },
+         "unidad": {
+          "stringValue": "UND"
+         },
+         "cantidadAntes": {
+          "nullValue": null
+         },
+         "cantidadDespues": {
+          "integerValue": "4"
+         },
+         "lista": {
+          "stringValue": "taller"
+         },
+         "momento": {
+          "stringValue": "regresoComercial"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fecha": {
+          "stringValue": "2026-11-23T09:23:36.078"
+         },
+         "usuarioNombre": {
+          "stringValue": "Carolina Fiores"
+         },
+         "usuarioRol": {
+          "stringValue": "COMERCIAL"
+         },
+         "accion": {
+          "stringValue": "agrego"
+         },
+         "codigo": {
+          "stringValue": "ELC000064"
+         },
+         "descripcion": {
+          "stringValue": "SELECTOR METALICO NEGRO 22MM"
+         },
+         "unidad": {
+          "stringValue": "UND"
+         },
+         "cantidadAntes": {
+          "nullValue": null
+         },
+         "cantidadDespues": {
+          "integerValue": "1"
+         },
+         "lista": {
+          "stringValue": "taller"
+         },
+         "momento": {
+          "stringValue": "regresoComercial"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fecha": {
+          "stringValue": "2026-11-23T09:24:33.752"
+         },
+         "usuarioNombre": {
+          "stringValue": "Carolina Fiores"
+         },
+         "usuarioRol": {
+          "stringValue": "COMERCIAL"
+         },
+         "accion": {
+          "stringValue": "agrego"
+         },
+         "codigo": {
+          "stringValue": "INS000131"
+         },
+         "descripcion": {
+          "stringValue": "SILICON NEGRO RTV 3OZ PERMATEX"
+         },
+         "unidad": {
+          "stringValue": "UND"
+         },
+         "cantidadAntes": {
+          "nullValue": null
+         },
+         "cantidadDespues": {
+          "integerValue": "1"
+         },
+         "lista": {
+          "stringValue": "taller"
+         },
+         "momento": {
+          "stringValue": "regresoComercial"
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "urlInformeTecnico": {
+    "nullValue": null
+   },
+   "pdfActaUrl": {
+    "stringValue": ""
+   },
+   "codigoOrdenCompra": {
+    "arrayValue": {}
+   },
+   "notasRecepcion": {
+    "stringValue": ""
+   },
+   "isComprasCompletado": {
+    "booleanValue": false
+   },
+   "horometro": {
+    "nullValue": null
+   },
+   "accesoriosRecibidos": {
+    "nullValue": null
+   },
+   "itemsDespachoBodega": {
+    "arrayValue": {
+     "values": [
+      {
+       "mapValue": {
+        "fields": {
+         "codigo": {
+          "stringValue": "ELC000086"
+         },
+         "descripcion": {
+          "stringValue": "TERMINAL AZUL TIPO HEMBRA (5120B)"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "cantidadSolicitada": {
+          "integerValue": "2"
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "codigo": {
+          "stringValue": "ELC000087"
+         },
+         "descripcion": {
+          "stringValue": "TERMINAL AZUL TIPO MACHO  (5120A)"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "cantidadSolicitada": {
+          "integerValue": "2"
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "codigo": {
+          "stringValue": "INS000035"
+         },
+         "descripcion": {
+          "stringValue": "CINTA AISLANTE (20YDS)"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "codigo": {
+          "stringValue": "INS000145"
+         },
+         "descripcion": {
+          "stringValue": "TEFLON AMARILLO"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "codigo": {
+          "stringValue": "HID00142"
+         },
+         "descripcion": {
+          "stringValue": "MANGUERA R2 3/4\" X 1.05 M (12FJX - 12FJX)"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "codigo": {
+          "stringValue": "INS000065"
+         },
+         "descripcion": {
+          "stringValue": "DISCO DE CORTE 4.5\" X 1MM (ACERO INOX.)"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "cantidadSolicitada": {
+          "integerValue": "2"
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "codigo": {
+          "stringValue": "INS000158"
+         },
+         "descripcion": {
+          "stringValue": "LUBRICANTE BS40"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "cantidadSolicitada": {
+          "integerValue": "2"
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "equipo": {
+    "stringValue": "Cosechadora"
+   },
+   "isCostosCompletado": {
+    "booleanValue": false
+   },
+   "proforma": {
+    "mapValue": {
+     "fields": {
+      "observacion": {
+       "stringValue": ""
+      },
+      "pdfUrls": {
+       "arrayValue": {
+        "values": [
+         {
+          "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00154%2Fcomercial%2Fproforma_pdf_1795008276959_COT-SJ-01035.pdf?alt=media&token=188bf577-08d2-461a-8497-9405172f6e67"
+         }
+        ]
+       }
+      },
+      "excelUrls": {
+       "arrayValue": {}
+      }
+     }
+    }
+   },
+   "gestionCompras": {
+    "nullValue": null
+   },
+   "estadoActual": {
+    "stringValue": "comercial"
+   },
+   "noRequiereCompras": {
+    "booleanValue": false
+   },
+   "id": {
+    "stringValue": "REQ-00154"
+   },
+   "itemsCompra": {
+    "arrayValue": {}
+   },
+   "tiemposOperativos": {
+    "nullValue": null
+   },
+   "urlsAudiosAsistencia": {
+    "arrayValue": {}
+   },
+   "esRegistroCompleto": {
+    "booleanValue": true
+   },
+   "clienteId": {
+    "stringValue": "Antonio Sola"
+   },
+   "sede": {
+    "stringValue": "NINGUNO"
+   },
+   "historialDespachos": {
+    "arrayValue": {}
+   },
+   "lineasRepuestoVenta": {
+    "arrayValue": {}
+   },
+   "emailContacto": {
+    "stringValue": "rcaza@hotmail.com"
+   },
+   "equipoDetalle": {
+    "nullValue": null
+   },
+   "supervisorValidoMateriales": {
+    "nullValue": null
+   },
+   "historialEventos": {
+    "arrayValue": {
+     "values": [
+      {
+       "mapValue": {
+        "fields": {
+         "accion": {
+          "stringValue": "CREACIÓN DE REQUERIMIENTO"
+         },
+         "usuarioNombre": {
+          "stringValue": "Medardo Garces"
+         },
+         "usuarioRol": {
+          "stringValue": "SUPERVISOR"
+         },
+         "timestamp": {
+          "timestampValue": "2026-11-17T19:14:11.922Z"
+         },
+         "proceso": {
+          "stringValue": "recepcion"
+         },
+         "hito": {
+          "stringValue": "fin"
+         },
+         "habilita": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "evaluacion"
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "accion": {
+          "stringValue": "EVALUACIÓN TÉCNICA Y DOCUMENTAL REGISTRADA — USA FLUJO CON GENERACIÓN DE REPORTES AUTOMÁTICOS"
+         },
+         "usuarioNombre": {
+          "stringValue": "Medardo Garces"
+         },
+         "usuarioRol": {
+          "stringValue": "SUPERVISOR"
+         },
+         "timestamp": {
+          "timestampValue": "2026-11-17T20:39:07.901Z"
+         },
+         "proceso": {
+          "stringValue": "evaluacion"
+         },
+         "hito": {
+          "stringValue": "fin"
+         },
+         "habilita": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "comercial"
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "accion": {
+          "stringValue": "COTIZACIÓN GENERADA: Sin observaciones adicionales."
+         },
+         "usuarioNombre": {
+          "stringValue": "Carolina Fiores"
+         },
+         "usuarioRol": {
+          "stringValue": "COMERCIAL"
+         },
+         "timestamp": {
+          "timestampValue": "2026-11-18T13:24:38.162Z"
+         },
+         "proceso": {
+          "stringValue": "comercial"
+         },
+         "hito": {
+          "stringValue": "fin"
+         },
+         "habilita": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "aprobacionCliente"
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "accion": {
+          "stringValue": "SOLICITUD DE MODIFICACIÓN: SE CONVERSÓ CON EL CLIENTE Y REQUIERE TRABAJOS ADICIONALES"
+         },
+         "usuarioNombre": {
+          "stringValue": "Carolina Fiores"
+         },
+         "usuarioRol": {
+          "stringValue": "COMERCIAL"
+         },
+         "timestamp": {
+          "timestampValue": "2026-11-23T14:09:00.632Z"
+         },
+         "proceso": {
+          "stringValue": "aprobacionCliente"
+         },
+         "hito": {
+          "stringValue": "fin"
+         },
+         "habilita": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "comercial"
+            }
+           ]
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  "createTime": "2026-11-17T19:14:21.575935Z",
+  "updateTime": "2026-11-23T14:50:09.161199Z"
+ },
+ "catalogo": {
+  "name": "projects/aquaspot-postventa/databases/(default)/documents/catalogo_actividades/cosechadora_csc000036",
+  "fields": {
+   "esVariable": {
+    "booleanValue": false
+   },
+   "itemsInternos": {
+    "arrayValue": {}
+   },
+   "codigo": {
+    "stringValue": "CSC000036"
+   },
+   "activo": {
+    "booleanValue": true
+   },
+   "itemsComerciales": {
+    "arrayValue": {}
+   },
+   "id": {
+    "stringValue": "cosechadora_csc000036"
+   },
+   "incluye": {
+    "stringValue": ""
+   },
+   "nombre": {
+    "stringValue": "ADAPTACION DE LUCES PARA ESTRUCTURA INFERIOR"
+   },
+   "descripcionTrabajo": {
+    "stringValue": "ADAPTACION DE LUCES PARA ESTRUCTURA INFERIOR"
+   },
+   "horasHombre": {
+    "integerValue": "8"
+   },
+   "equipo": {
+    "stringValue": "cosechadora"
+   }
+  },
+  "createTime": "2026-11-23T14:41:05.798950Z",
+  "updateTime": "2026-11-23T14:41:05.798950Z"
+ }
+}

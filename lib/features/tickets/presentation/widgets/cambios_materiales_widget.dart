@@ -22,14 +22,29 @@ class CambiosMaterialesWidget extends StatelessWidget {
 
   Color _color(String accion) => switch (accion) {
         CambioMaterialEntity.agrego => const Color(0xFF2E7D32),
+        CambioMaterialEntity.agregoActividad => const Color(0xFF2E7D32),
         CambioMaterialEntity.quito => Colors.red.shade700,
+        CambioMaterialEntity.quitoActividad => Colors.red.shade700,
         _ => Colors.orange.shade800,
       };
 
   IconData _icono(String accion) => switch (accion) {
         CambioMaterialEntity.agrego => Icons.add_circle_outline,
+        CambioMaterialEntity.agregoActividad => Icons.add_circle_outline,
         CambioMaterialEntity.quito => Icons.remove_circle_outline,
+        CambioMaterialEntity.quitoActividad => Icons.remove_circle_outline,
         _ => Icons.swap_vert,
+      };
+
+  static String _resumen(CambioMaterialEntity c) => switch (c.accion) {
+        CambioMaterialEntity.cambioPrecio => c.detalle ?? 'Precio cambiado',
+        CambioMaterialEntity.cambioHoras => 'Horas ${_cantidad(c.cantidadAntes)} → ${_cantidad(c.cantidadDespues)} HH',
+        CambioMaterialEntity.agregoActividad ||
+        CambioMaterialEntity.quitoActividad =>
+          '${_cantidad(c.cantidadDespues ?? c.cantidadAntes)} HH',
+        CambioMaterialEntity.cambioCantidad =>
+          'Cantidad ${_cantidad(c.cantidadAntes)} → ${_cantidad(c.cantidadDespues)} ${c.unidad}',
+        _ => 'Cantidad ${_cantidad(c.cantidadDespues ?? c.cantidadAntes)} ${c.unidad}',
       };
 
   @override
@@ -67,7 +82,7 @@ class CambiosMaterialesWidget extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                   ),
                   subtitle: Text(
-                    '${c.accion == CambioMaterialEntity.cambioCantidad ? 'Cantidad ${_cantidad(c.cantidadAntes)} → ${_cantidad(c.cantidadDespues)}' : 'Cantidad ${_cantidad(c.cantidadDespues ?? c.cantidadAntes)}'} ${c.unidad}'
+                    '${_resumen(c)}'
                     ' · ${c.listaTexto} · ${c.momentoTexto}\n'
                     '${c.usuarioNombre} [${c.usuarioRol}] · ${_fecha(c.fecha)}',
                     style: const TextStyle(fontSize: 12),

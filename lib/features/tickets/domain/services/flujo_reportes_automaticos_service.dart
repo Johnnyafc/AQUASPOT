@@ -21,7 +21,12 @@ import '../entities/ticket_entity.dart';
 class FlujoReportesAutomaticosService {
   static const String etiqueta = 'Usa flujo con generación de reportes automáticos';
 
-  static const Set<TipoEquipo> equiposReparacion = {TipoEquipo.Caracol, TipoEquipo.Cosechadora, TipoEquipo.Contador};
+  static const Set<TipoEquipo> equiposReparacion = {
+    TipoEquipo.Caracol,
+    TipoEquipo.Cosechadora,
+    TipoEquipo.Contador,
+    TipoEquipo.BombaTransferencia,
+  };
 
   static bool _esVenta(TicketEntity t) => t.tipoRequerimiento == TipoRequerimiento.ventaRepuesto;
 
@@ -38,12 +43,12 @@ class FlujoReportesAutomaticosService {
     return t.usaFlujoReportesAutomaticos || t.equipo == TipoEquipo.Caracol;
   }
 
-  /// Reparación / garantía de Cosechadora o Contador con este flujo: no
+  /// Reparación / garantía de Cosechadora, Bomba de transferencia o Contador con este flujo: no
   /// tienen propuesta comercial (evaluación, informe, solicitud y Comercial
   /// trabajan con los repuestos Taller / Bodega).
   static bool sinPropuestaComercial(TicketEntity t) =>
       !t.esMantenimientoInterno &&
-      (t.equipo == TipoEquipo.Cosechadora || t.equipo == TipoEquipo.Contador) &&
+      (t.equipo.esTipoCosechadora || t.equipo == TipoEquipo.Contador) &&
       paraEvaluacion(t);
 
   /// Bodega (picking de lo que ya hay) y Taller pueden trabajar en paralelo
@@ -59,8 +64,23 @@ class FlujoReportesAutomaticosService {
         t.estadoActual != EstadoTicket.anulado;
   }
 
+  /// ¿El requerimiento está en proceso de trabajo según la regla unificada
+  /// de BandejaTrabajosPage y el Dashboard de Mano de Obra?
+  static bool estaEnProcesoDeTrabajo(TicketEntity t) =>
+      !const {
+        EstadoTicket.validacionFacturacion,
+        EstadoTicket.entrega,
+        EstadoTicket.finalizado,
+        EstadoTicket.anulado,
+      }.contains(t.estadoActual) &&
+      (t.estadoActual == EstadoTicket.procesoTrabajo ||
+          t.tieneAlMenosUnDespachoBodega ||
+          habilitadoEnParalelo(t));
+
   /// Equipo del Plan Maestro (catálogo) de una reparación con este flujo.
-  static String equipoPlanMaestro(TipoEquipo e) => e.name.toLowerCase();
+  /// Bomba de transferencia utiliza el Plan Maestro de Cosechadora.
+  static String equipoPlanMaestro(TipoEquipo e) =>
+      e == TipoEquipo.BombaTransferencia ? 'cosechadora' : e.name.toLowerCase();
 
   /// Para la pantalla y el guardado de la Evaluación Técnica: si aún no
   /// tiene evaluación decide la regla nueva; si ya la tiene (re-evaluación),

@@ -37,10 +37,20 @@ import '../services/generador_excel_indicadores_postventa.dart';
 import '../bloc/dashboard_bloc.dart';
 import '../bloc/dashboard_event.dart';
 import '../bloc/dashboard_state.dart';
+import '../bloc/filtro_dashboard_cubit.dart';
+import '../widgets/filtro_multiseleccion_widget.dart';
+import '../widgets/filtros_flotantes_widget.dart';
+import '../../domain/entities/filtro_dashboard_entity.dart';
+import '../../domain/services/filtro_dashboard_service.dart';
 import '../../domain/services/tiempos_por_proceso_service.dart';
 import '../../../../core/utils/constants.dart' show razonesProblemaEstandar;
 import '../../../../core/enum/rol_usuario.dart';
 import '../../../../core/enum/segmento_operativo.dart';
+import '../../../../core/enum/ticket_enums.dart';
+import '../../domain/entities/horas_hombre_dashboard_entity.dart';
+import '../../domain/services/horas_hombre_dashboard_service.dart';
+import '../../domain/services/permisos_costos_service.dart';
+import '../widgets/seccion_mano_de_obra_widget.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 
@@ -129,8 +139,15 @@ class DashboardTicketsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => DashboardBloc()..add(CargarDashboardEvent(tickets)),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => DashboardBloc()..add(CargarDashboardEvent(tickets)),
+        ),
+        BlocProvider(
+          create: (_) => FiltroDashboardCubit(),
+        ),
+      ],
       child: _DashboardView(tickets: tickets),
     );
   }
@@ -153,17 +170,15 @@ class _DashboardViewState extends State<_DashboardView> {
   // desplazar con gestos táctiles/trackpad, sin ninguna señal visual de
   // que había más columnas a la derecha).
   final ScrollController _tablaScrollController = ScrollController();
+  final ScrollController _scrollController = ScrollController();
+  final GlobalKey _claveFiltros = GlobalKey();
 
-  String? _marca;
-  String? _equipo;
-  // Filtro por tipo de requerimiento (ticket.tipoRequerimiento, etiqueta legible).
-  String? _tipoRequerimiento;
-  String? _sede;
-  String? _tipoGarantia;
-  // Filtro "Estado": uno de los estados del ticket (nombre legible).
-  String? _estado;
   DateTime? _fechaDesde;
   DateTime? _fechaHasta;
+  // Última modificación del ticket (su último evento) y "solo los que ya pasaron por Proceso de Trabajo".
+  DateTime? _modDesde;
+  DateTime? _modHasta;
+  bool _soloPosteriores = false;
   // 🔍 Categoría de falla seleccionada con clic en "Fallas por categoría".
   String? _categoriaSel;
   // 🧩 Parte seleccionada con clic en "Fallas por parte" (clave categoría|parte).
@@ -175,26 +190,26 @@ class _DashboardViewState extends State<_DashboardView> {
   // ⏱️ Procesos desplegados en "Tiempo promedio por proceso" (ver sus partes).
   final Set<String> _procesosExpandidos = {};
 
+  FiltroDashboard get _filtro => context.read<FiltroDashboardCubit>().state;
 
   String _sortKey = 'fecha_creacion';
   bool _sortAsc = false;
 
   @override
   void dispose() {
+    _scrollController.dispose();
     _tablaScrollController.dispose();
     super.dispose();
   }
 
   void _limpiarFiltros() {
+    context.read<FiltroDashboardCubit>().limpiar();
     setState(() {
-      _marca = null;
-      _equipo = null;
-      _tipoRequerimiento = null;
-      _sede = null;
-      _tipoGarantia = null;
-      _estado = null;
       _fechaDesde = null;
       _fechaHasta = null;
+      _modDesde = null;
+      _modHasta = null;
+      _soloPosteriores = false;
       _categoriaSel = null;
       _parteSel = null;
       _mesTendencia = null;
@@ -202,44 +217,68 @@ class _DashboardViewState extends State<_DashboardView> {
     });
   }
 
-  List<ResumenTicketDash> _filtrar(List<ResumenTicketDash> resumen) {
-    return resumen.where((r) {
-      if (_marca != null && r.marca != _marca) return false;
-      if (_equipo != null && r.equipo != _equipo) return false;
-      if (_tipoRequerimiento != null && r.tipoRequerimientoEtiqueta != _tipoRequerimiento) return false;
-      if (_sede != null && r.sede != _sede) return false;
-      if (_tipoGarantia != null && (r.tipoGarantia ?? '') != _tipoGarantia) return false;
-      if (_estado != null && r.estadoNombre != _estado) return false;
-      if (_fechaDesde != null) {
-        if (r.fechaCreacion == null) return false;
-        final dia = DateTime(r.fechaCreacion!.year, r.fechaCreacion!.month, r.fechaCreacion!.day);
-        if (dia.isBefore(_fechaDesde!)) return false;
-      }
-      if (_fechaHasta != null) {
-        if (r.fechaCreacion == null) return false;
-        final dia = DateTime(r.fechaCreacion!.year, r.fechaCreacion!.month, r.fechaCreacion!.day);
-        if (dia.isAfter(_fechaHasta!)) return false;
-      }
-      return true;
-    }).toList(growable: false);
+  ValoresFiltroDashboard _valores(ResumenTicketDash r) {
+    return ValoresFiltroDashboard(
+      marca: r.marca,
+      equipo: r.equipo,
+      requerimiento: r.tipoRequerimientoEtiqueta,
+      sede: r.sede,
+      garantia: r.tipoGarantia ?? '',
+      estado: r.estadoNombre,
+      fecha: r.fechaCreacion,
+      fechaModificacion: r.fechaActualizacion,
+      estadoCodigo: r.estadoCodigo,
+    );
   }
 
-  List<SegmentoTiempoDash> _segmentosDe(List<ResumenTicketDash> filtrados, List<SegmentoTiempoDash> todos) {
-    // 🚀 Si no hay ningún filtro activo, los segmentos de TODOS los
-    // tickets ya son los que corresponden — evita construir un Set y
-    // recorrer la lista completa de segmentos sin necesidad.
-    final sinFiltros = _marca == null &&
-        _equipo == null &&
-        _tipoRequerimiento == null &&
-        _sede == null &&
-        _tipoGarantia == null &&
-        _estado == null &&
-        _fechaDesde == null &&
-        _fechaHasta == null;
-    if (sinFiltros) return todos;
+  FilaHorasHombre? _filaHH(ResumenTicketDash r) {
+    try {
+      final estado = EstadoTicket.values.byName(r.estadoCodigo);
+      return FilaHorasHombre(
+        id: r.id,
+        equipo: r.equipo,
+        estado: estado,
+        enProcesoTrabajo: r.enProcesoTrabajo,
+        esMantenimientoInterno: r.esMantenimientoInterno,
+        esVenta: r.esVentaRepuesto,
+        evaluado: r.evaluado,
+        horasHombre: r.horasHombre,
+        fechaEvaluacion: r.fechaEvaluacion,
+        actividades: r.actividadesHH
+            .map((a) => ActividadHoras(a.nombre, a.horas))
+            .toList(),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
 
-    final ids = filtrados.map((r) => r.id).toSet();
-    return todos.where((s) => ids.contains(s.ticketId)).toList(growable: false);
+  List<ResumenTicketDash> _filtrar(List<ResumenTicketDash> resumen, FiltroDashboard filtro) {
+    return FiltroDashboardService.aplicar(
+      resumen,
+      filtro,
+      _valores,
+      desde: _fechaDesde,
+      hasta: _fechaHasta,
+      modificadoDesde: _modDesde,
+      modificadoHasta: _modHasta,
+      soloPosterioresATrabajo: _soloPosteriores,
+    );
+  }
+
+  List<SegmentoTiempoDash> _segmentosDe(
+    List<ResumenTicketDash> filtrados,
+    List<SegmentoTiempoDash> todos,
+    FiltroDashboard filtro,
+  ) {
+    if (filtro.sinFiltros && !_hayFiltroDeFechas) {
+      return todos;
+    }
+    return FiltroDashboardService.filtrarPorIds(
+      todos,
+      filtrados.map((r) => r.id).toSet(),
+      (s) => s.ticketId,
+    );
   }
 
   int _comparar(ResumenTicketDash a, ResumenTicketDash b, String key) {
@@ -397,40 +436,37 @@ class _DashboardViewState extends State<_DashboardView> {
     );
   }
 
-  Widget _dropdownFiltro(String etiqueta, String? valor, List<String> opciones, ValueChanged<String?> onChanged) {
-    return SizedBox(
-      width: 150,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(etiqueta, style: TextStyle(fontSize: 11, color: Colors.grey.shade600, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 4),
-          DropdownButtonFormField<String?>(
-            value: valor,
-            isExpanded: true,
-            decoration: InputDecoration(
-              isDense: true,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-            items: [
-              const DropdownMenuItem<String?>(value: null, child: Text('Todos')),
-              ...opciones.map((o) => DropdownMenuItem<String?>(value: o, child: Text(o, overflow: TextOverflow.ellipsis))),
-            ],
-            onChanged: onChanged,
-          ),
-        ],
-      ),
-    );
+  /// true si hay alguna fecha elegida o la casilla de "posteriores a Proceso de Trabajo".
+  bool get _hayFiltroDeFechas =>
+      _fechaDesde != null ||
+      _fechaHasta != null ||
+      _modDesde != null ||
+      _modHasta != null ||
+      _soloPosteriores;
+
+  /// Frase que dice, en palabras, qué fechas y qué etapa se están filtrando.
+  String? _resumenFechas() {
+    String rango(String que, DateTime? d, DateTime? h) {
+      if (d == null && h == null) return '';
+      if (d != null && h != null) return '$que entre el ${_fmtFecha(d)} y el ${_fmtFecha(h)}';
+      return d != null ? '$que desde el ${_fmtFecha(d)}' : '$que hasta el ${_fmtFecha(h!)}';
+    }
+
+    final partes = [
+      if (_soloPosteriores) 'que ya pasaron por Proceso de Trabajo',
+      rango('creados', _fechaDesde, _fechaHasta),
+      rango('modificados por última vez', _modDesde, _modHasta),
+    ].where((p) => p.isNotEmpty).toList();
+    return partes.isEmpty ? null : 'Tickets ${partes.join(', ')}.';
   }
 
-  Widget _campoFecha(String etiqueta, DateTime? valor, ValueChanged<DateTime?> onChanged) {
+  Widget _campoFecha(String etiqueta, DateTime? valor, ValueChanged<DateTime?> onChanged, {bool destacado = false}) {
     return SizedBox(
       width: 150,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(etiqueta, style: TextStyle(fontSize: 11, color: Colors.grey.shade600, fontWeight: FontWeight.w600)),
+          Text(etiqueta, style: TextStyle(fontSize: 11, color: destacado ? _teal : Colors.grey.shade600, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
           InkWell(
             borderRadius: BorderRadius.circular(8),
@@ -463,7 +499,8 @@ class _DashboardViewState extends State<_DashboardView> {
     );
   }
 
-  Widget _buildFiltros(DashboardDatos datos, int totalFiltrado) {
+  Widget _buildFiltros(DashboardDatos datos, int totalFiltrado, FiltroDashboard filtro) {
+    final cubit = context.read<FiltroDashboardCubit>();
     return Container(
       padding: const EdgeInsets.all(14),
       margin: const EdgeInsets.symmetric(vertical: 16),
@@ -477,19 +514,138 @@ class _DashboardViewState extends State<_DashboardView> {
         runSpacing: 10,
         crossAxisAlignment: WrapCrossAlignment.end,
         children: [
-          _dropdownFiltro('Marca', _marca, datos.marcas, (v) => setState(() => _marca = v)),
-          _dropdownFiltro('Equipo', _equipo, datos.equipos, (v) => setState(() => _equipo = v)),
-          _dropdownFiltro(
-            'Requerimiento',
-            _tipoRequerimiento,
-            (datos.resumen.map((r) => r.tipoRequerimientoEtiqueta).toSet().toList()..sort()),
-            (v) => setState(() => _tipoRequerimiento = v),
+          FiltroMultiseleccionWidget(
+            etiqueta: 'Marca',
+            opciones: FiltroDashboardService.opcionesDisponibles(
+              datos.resumen,
+              filtro,
+              CategoriaFiltroDashboard.marca,
+              _valores,
+              desde: _fechaDesde,
+              hasta: _fechaHasta,
+              modificadoDesde: _modDesde,
+              modificadoHasta: _modHasta,
+              soloPosterioresATrabajo: _soloPosteriores,
+            ),
+            seleccionados: filtro.valores(CategoriaFiltroDashboard.marca),
+            onCambio: (s) => cubit.establecer(CategoriaFiltroDashboard.marca, s),
           ),
-          _dropdownFiltro('Sede', _sede, datos.sedes, (v) => setState(() => _sede = v)),
-          _dropdownFiltro('Garantía', _tipoGarantia, datos.tiposGarantia, (v) => setState(() => _tipoGarantia = v)),
-          _dropdownFiltro('Estado', _estado, datos.estados, (v) => setState(() => _estado = v)),
-          _campoFecha('Fecha desde', _fechaDesde, (d) => setState(() => _fechaDesde = d)),
-          _campoFecha('Fecha hasta', _fechaHasta, (d) => setState(() => _fechaHasta = d)),
+          FiltroMultiseleccionWidget(
+            etiqueta: 'Equipo',
+            opciones: FiltroDashboardService.opcionesDisponibles(
+              datos.resumen,
+              filtro,
+              CategoriaFiltroDashboard.equipo,
+              _valores,
+              desde: _fechaDesde,
+              hasta: _fechaHasta,
+              modificadoDesde: _modDesde,
+              modificadoHasta: _modHasta,
+              soloPosterioresATrabajo: _soloPosteriores,
+            ),
+            seleccionados: filtro.valores(CategoriaFiltroDashboard.equipo),
+            onCambio: (s) => cubit.establecer(CategoriaFiltroDashboard.equipo, s),
+          ),
+          FiltroMultiseleccionWidget(
+            etiqueta: 'Requerimiento',
+            opciones: FiltroDashboardService.opcionesDisponibles(
+              datos.resumen,
+              filtro,
+              CategoriaFiltroDashboard.requerimiento,
+              _valores,
+              desde: _fechaDesde,
+              hasta: _fechaHasta,
+              modificadoDesde: _modDesde,
+              modificadoHasta: _modHasta,
+              soloPosterioresATrabajo: _soloPosteriores,
+            ),
+            seleccionados: filtro.valores(CategoriaFiltroDashboard.requerimiento),
+            onCambio: (s) => cubit.establecer(CategoriaFiltroDashboard.requerimiento, s),
+          ),
+          FiltroMultiseleccionWidget(
+            etiqueta: 'Sede',
+            opciones: FiltroDashboardService.opcionesDisponibles(
+              datos.resumen,
+              filtro,
+              CategoriaFiltroDashboard.sede,
+              _valores,
+              desde: _fechaDesde,
+              hasta: _fechaHasta,
+              modificadoDesde: _modDesde,
+              modificadoHasta: _modHasta,
+              soloPosterioresATrabajo: _soloPosteriores,
+            ),
+            seleccionados: filtro.valores(CategoriaFiltroDashboard.sede),
+            onCambio: (s) => cubit.establecer(CategoriaFiltroDashboard.sede, s),
+          ),
+          FiltroMultiseleccionWidget(
+            etiqueta: 'Garantía',
+            opciones: FiltroDashboardService.opcionesDisponibles(
+              datos.resumen,
+              filtro,
+              CategoriaFiltroDashboard.garantia,
+              _valores,
+              desde: _fechaDesde,
+              hasta: _fechaHasta,
+              modificadoDesde: _modDesde,
+              modificadoHasta: _modHasta,
+              soloPosterioresATrabajo: _soloPosteriores,
+              catalogoFijo: datos.tiposGarantia,
+            ),
+            seleccionados: filtro.valores(CategoriaFiltroDashboard.garantia),
+            onCambio: (s) => cubit.establecer(CategoriaFiltroDashboard.garantia, s),
+          ),
+          FiltroMultiseleccionWidget(
+            etiqueta: 'Estado',
+            opciones: FiltroDashboardService.opcionesDisponibles(
+              datos.resumen,
+              filtro,
+              CategoriaFiltroDashboard.estado,
+              _valores,
+              desde: _fechaDesde,
+              hasta: _fechaHasta,
+              modificadoDesde: _modDesde,
+              modificadoHasta: _modHasta,
+              soloPosterioresATrabajo: _soloPosteriores,
+              catalogoFijo: datos.estados,
+            ),
+            seleccionados: filtro.valores(CategoriaFiltroDashboard.estado),
+            onCambio: (s) => cubit.establecer(CategoriaFiltroDashboard.estado, s),
+          ),
+          _campoFecha('Creado desde', _fechaDesde, (d) => setState(() => _fechaDesde = d)),
+          _campoFecha('Creado hasta', _fechaHasta, (d) => setState(() => _fechaHasta = d)),
+          // Al elegir una fecha de última modificación se marca sola la casilla de "posteriores a
+          // Proceso de Trabajo" (se puede desmarcar).
+          _campoFecha('Modificado desde', _modDesde, (d) => setState(() {
+                _modDesde = d;
+                if (d != null) _soloPosteriores = true;
+              }), destacado: true),
+          _campoFecha('Modificado hasta', _modHasta, (d) => setState(() {
+                _modHasta = d;
+                if (d != null) _soloPosteriores = true;
+              }), destacado: true),
+          InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () => setState(() => _soloPosteriores = !_soloPosteriores),
+            child: Container(
+              padding: const EdgeInsets.only(right: 10),
+              decoration: BoxDecoration(
+                border: Border.all(color: _soloPosteriores ? _teal : Colors.grey.shade300),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Checkbox(
+                    value: _soloPosteriores,
+                    activeColor: _teal,
+                    onChanged: (v) => setState(() => _soloPosteriores = v ?? false),
+                  ),
+                  const Text('Solo posteriores a Proceso de Trabajo', style: TextStyle(fontSize: 13)),
+                ],
+              ),
+            ),
+          ),
           ElevatedButton(
             onPressed: _limpiarFiltros,
             style: ElevatedButton.styleFrom(backgroundColor: _teal, foregroundColor: Colors.white),
@@ -499,7 +655,13 @@ class _DashboardViewState extends State<_DashboardView> {
             alignment: Alignment.centerLeft,
             child: Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text('$totalFiltrado de ${datos.resumen.length} tickets', style: TextStyle(fontSize: 12.5, color: Colors.grey.shade600)),
+              child: Text(
+                [
+                  '$totalFiltrado de ${datos.resumen.length} tickets',
+                  if (_resumenFechas() != null) _resumenFechas()!,
+                ].join(' · '),
+                style: TextStyle(fontSize: 12.5, color: Colors.grey.shade600),
+              ),
             ),
           ),
         ],
@@ -759,7 +921,11 @@ class _DashboardViewState extends State<_DashboardView> {
   // =========================================================================
   // 📊 KPIs
   // =========================================================================
-  List<Widget> _construirKpis(List<ResumenTicketDash> data) {
+  List<Widget> _construirKpis(
+    List<ResumenTicketDash> data, {
+    ResumenHorasHombre? resumenHH,
+    bool verCostos = false,
+  }) {
     final total = data.length;
     var cerrados = 0;
     var anulados = 0;
@@ -789,6 +955,22 @@ class _DashboardViewState extends State<_DashboardView> {
           descripcion: 'Reclamos cuya garantía fue APROBADA por ingeniería en la revisión de garantía. No incluye los rechazados (pasan a facturación al cliente) ni los que aún no tienen dictamen.'),
       _kpiCard(avgDias.toStringAsFixed(1), 'Días promedio (ciclo)', _sand,
           descripcion: 'Promedio de días desde la creación hasta la finalización. Solo tickets finalizados.'),
+      if (resumenHH != null) ...[
+        _kpiCard(
+          '${resumenHH.totalHoras.toStringAsFixed(1)} h',
+          'Horas-hombre',
+          _tealLight,
+          descripcion:
+              '${HorasHombreDashboardService.textoHorasTotales(resumenHH)}${resumenHH.textoAvisos != null ? '\n${resumenHH.textoAvisos}' : ''}',
+        ),
+        if (verCostos)
+          _kpiCard(
+            '\$${resumenHH.valorTotal.toStringAsFixed(0)}',
+            'Valor mano de obra',
+            _tealLight,
+            descripcion: HorasHombreDashboardService.textoValor(resumenHH),
+          ),
+      ],
     ];
   }
 
@@ -1006,7 +1188,7 @@ class _DashboardViewState extends State<_DashboardView> {
   // del proceso.
   // 🔧 Desglose por USUARIO dentro de cada proceso, para ver qué persona
   // está tomando más tiempo en promedio dentro de esa etapa.
-  Widget _seccionDepartamentos(List<SegmentoTiempoDash> segmentos) {
+  Widget _seccionDepartamentos(List<SegmentoTiempoDash> segmentos, int totalTickets) {
     // Cada segmento es el total de un (ticket, proceso, parte, persona): los
     // promedios se dividen entre TICKETS distintos del proceso.
     final sumaPorProceso = <String, double>{};
@@ -1065,7 +1247,8 @@ class _DashboardViewState extends State<_DashboardView> {
     final procesoDeBarra = <String?>[]; // proceso a desplegar al hacer clic (null en las partes)
     for (final proceso in procesos) {
       final abierto = _procesosExpandidos.contains(proceso);
-      etiquetas.add(desplegable(proceso) ? '$proceso ${abierto ? '▾' : '▸'}' : proceso);
+      final nombreBarra = desplegable(proceso) ? '$proceso ${abierto ? '▾' : '▸'}' : proceso;
+      etiquetas.add('$nombreBarra\n${tickets(proceso)} de $totalTickets');
       valores.add(promedio(proceso));
       colores.add(_slate);
       procesoDeBarra.add(desplegable(proceso) ? proceso : null);
@@ -1088,7 +1271,7 @@ class _DashboardViewState extends State<_DashboardView> {
 
     return _card(
       titulo: 'Tiempo promedio por proceso',
-      nota: 'Tiempo promedio por ticket que cada etapa del flujo dedicó desde que recibió el trabajo hasta completarlo (las etapas en paralelo se miden por separado), desglosado por la persona que lo atendió (solo tickets finalizados). Clic en las barras con ▸ para ver sus partes: cada parte muestra su tiempo promedio entre los tickets que pasaron por ella.',
+      nota: 'Tiempo promedio por ticket que cada etapa del flujo dedicó desde que recibió el trabajo hasta completarlo (las etapas en paralelo se miden por separado), desglosado por la persona que lo atendió (solo tickets finalizados). Cada barra indica "n de N": los tickets que pasaron por esa etapa de los N finalizados. Despacho existe desde el 07/10: los tickets anteriores no pasan por él. Clic en las barras con ▸ para ver sus partes: cada parte muestra su tiempo promedio entre los tickets que pasaron por ella.',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1131,7 +1314,7 @@ class _DashboardViewState extends State<_DashboardView> {
                             Icon(abierto ? Icons.expand_more : Icons.chevron_right, size: 16, color: _slate),
                           Expanded(
                             child: Text(
-                              '$proceso (${tickets(proceso)} ${tickets(proceso) == 1 ? 'ticket' : 'tickets'})',
+                              '$proceso (${tickets(proceso)} de $totalTickets tickets)',
                               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -1244,6 +1427,7 @@ class _DashboardViewState extends State<_DashboardView> {
     }
     final total = data.length;
     final paleta = colores ?? _seriesColors;
+    final equiposSel = _filtro.valores(CategoriaFiltroDashboard.equipo);
     String pct(int v) => total == 0 ? '0' : (v / total * 100).toStringAsFixed(0);
     String top(Map<String, int> m, int n) =>
         (m.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).take(n).map((e) => '${e.key} ${e.value}').join(' · ');
@@ -1269,7 +1453,7 @@ class _DashboardViewState extends State<_DashboardView> {
               detalle: [
                 '${lista.length} ticket(s) · ${pct(lista.length)}% del total',
                 'Estado: ${top(estados, 3)}',
-                if (_equipo == null && !agrupaPorEquipo) 'Por equipo: ${top(equipos, 4)}',
+                if (equiposSel.length != 1 && !agrupaPorEquipo) 'Por equipo: ${top(equipos, 4)}',
                 if (clientes.isNotEmpty) 'Clientes principales: ${top(clientes, 3)}',
               ],
             );
@@ -1360,14 +1544,16 @@ class _DashboardViewState extends State<_DashboardView> {
     final fallas = _fallasDiagnosticadas(data);
 
     // Un pastel General (null) y uno por equipo en cada tarjeta. Con el
-    // filtro "Equipo" de arriba, solo el de ese equipo (el General sería igual).
-    final List<String?> pasteles = _equipo != null ? [_equipo] : [null, ...FallasPorParteService.equiposDe(fallas)];
+    // filtro "Equipo" de arriba, solo los equipos marcados (sin el General).
+    final equiposSel = _filtro.valores(CategoriaFiltroDashboard.equipo);
+    final equipos = FallasPorParteService.equiposDe(fallas);
+    final List<String?> pasteles = equiposSel.isNotEmpty ? (equiposSel.toList()..sort()) : [null, ...equipos];
 
     // En el pastel General el detalle desglosa los tickets afectados por
     // equipo, ej. "5 (Cosechadora 3 · Caracol 2)"; en el de un equipo, solo el total.
     String ticketsAfectados(Map<String, Set<String>> porEquipo, String? equipo) {
       final total = porEquipo.values.expand((s) => s).toSet().length;
-      if (equipo != null || _equipo != null) return '$total';
+      if (equipo != null || equiposSel.length == 1) return '$total';
       final partes = porEquipo.entries.toList()..sort((a, b) => b.value.length.compareTo(a.value.length));
       return '$total (${partes.map((e) => '${e.key} ${e.value.length}').join(' · ')})';
     }
@@ -1684,13 +1870,14 @@ class _DashboardViewState extends State<_DashboardView> {
         .toList()
       ..sort();
     final equiposGarantia = [...FallasPorParteService.equiposBase, ...otrosEquipos];
-    final List<String?> pasteles = _equipo != null ? [_equipo] : [null, ...equiposGarantia];
+    final equiposSel = _filtro.valores(CategoriaFiltroDashboard.equipo);
+    final List<String?> pasteles = equiposSel.isNotEmpty ? (equiposSel.toList()..sort()) : [null, ...equiposGarantia];
     int deEquipo(String e) => garantias.where((r) => r.equipo == e).length;
 
     var nota = etiquetaFalla == null
         ? '${garantias.length} de ${data.length} tickets (con los filtros actuales) son reclamos de garantía'
         : '${garantias.length} de ${data.length} tickets con falla en $etiquetaFalla son reclamos de garantía';
-    nota += _equipo == null && garantias.isNotEmpty
+    nota += equiposSel.length != 1 && garantias.isNotEmpty
         ? ' (${equiposGarantia.map((e) => '$e ${deEquipo(e)}').join(' · ')}).'
         : '.';
     if (garantias.isNotEmpty && garantias.length < 5) {
@@ -2101,6 +2288,7 @@ class _DashboardViewState extends State<_DashboardView> {
   // =========================================================================
   @override
   Widget build(BuildContext context) {
+    final filtro = context.watch<FiltroDashboardCubit>().state;
     return Scaffold(
       backgroundColor: const Color(0xFFF2F5F6),
       appBar: AppBar(
@@ -2143,15 +2331,30 @@ class _DashboardViewState extends State<_DashboardView> {
             return const Center(child: CircularProgressIndicator(color: _navy));
           }
 
-          final filtrados = _filtrar(datos.resumen);
+          final filtrados = _filtrar(datos.resumen, filtro);
           final ordenados = _ordenar(filtrados);
-          final segmentosFiltrados = _segmentosDe(filtrados, datos.segmentos);
+          final segmentosFiltrados = _segmentosDe(filtrados, datos.segmentos, filtro);
+
+          final auth = context.read<AuthBloc>().state;
+          final verCostos = auth is Authenticated
+              ? PermisosCostosService.puedeVerCostos(auth.usuario.rol)
+              : false;
+
+          final filasFiltradas =
+              filtrados.map(_filaHH).whereType<FilaHorasHombre>().toList();
+          final filasTodas =
+              datos.resumen.map(_filaHH).whereType<FilaHorasHombre>().toList();
+          final resumenHH = HorasHombreDashboardService.calcular(
+            filtradas: filasFiltradas,
+            todas: filasTodas,
+          );
 
           // 🔒 "Tiempo promedio por proceso" solo debe salir de tickets
           // FINALIZADOS (ver nota en _seccionEquipo): un ticket en curso
           // no tiene un tiempo cerrado todavía, y uno anulado no
           // representa el comportamiento normal del proceso.
-          final idsFinalizados = filtrados.where((r) => r.estadoBucket == 'Finalizado').map((r) => r.id).toSet();
+          final finalizadosDelFlujo = filtrados.where((r) => r.estadoBucket == 'Finalizado').toList();
+          final idsFinalizados = finalizadosDelFlujo.map((r) => r.id).toSet();
           final segmentosFinalizados = segmentosFiltrados.where((s) => idsFinalizados.contains(s.ticketId)).toList();
 
           // 🧩 Categoría / parte elegidas en "Diagnóstico de fallas": también
@@ -2175,45 +2378,68 @@ class _DashboardViewState extends State<_DashboardView> {
           final ordenadosDebajo =
               idsConFalla == null ? ordenados : ordenados.where((r) => idsConFalla.contains(r.id)).toList();
 
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _kpiRow(_construirKpis(filtrados)),
-                _buildFiltros(datos, filtrados.length),
-                _seccionTitulo('Volumen y tendencia'),
-                _seccionTendencia(filtrados),
-                _seccionTitulo('Por equipo'),
-                _seccionEquipo(filtrados),
-                _seccionTitulo('Tiempo por proceso'),
-                _seccionDepartamentos(segmentosFinalizados),
-                _seccionTitulo('Otras dimensiones'),
-                _seccionDimensiones(filtrados),
-                _seccionTitulo('Clientes'),
-                _seccionClientesFallas(filtrados),
-                _seccionTitulo('Diagnóstico de fallas'),
-                _seccionDiagnosticoFallas(filtrados),
-                _seccionTitulo('Análisis de garantías (reclamo de garantía)'),
-                if (etiquetaFalla != null) _avisoFiltroFalla(etiquetaFalla),
-                _seccionGarantias(debajo, etiquetaFalla: etiquetaFalla),
-                _seccionTitulo('Detalle de tickets'),
-                if (etiquetaFalla != null) _avisoFiltroFalla(etiquetaFalla),
-                _card(
-                  nota: etiquetaFalla == null
-                      ? 'Toca un encabezado para ordenar. Los filtros de arriba también aplican a esta tabla.'
-                      : 'Toca un encabezado para ordenar. Los filtros de arriba y la falla elegida en Diagnóstico de fallas también aplican a esta tabla.',
-                  child: _tablaDetalle(ordenadosDebajo),
-                ),
-                const SizedBox(height: 16),
-                Center(
-                  child: Text(
-                    "Panel generado con los datos ya cargados de la colección 'tickets' · ${datos.resumen.length} tickets",
-                    style: TextStyle(color: Colors.grey.shade500, fontSize: 11.5),
-                    textAlign: TextAlign.center,
+          return FiltrosFlotantesWidget(
+            controller: _scrollController,
+            claveOriginal: _claveFiltros,
+            filtros: _buildFiltros(datos, filtrados.length, filtro),
+            filtrosActivos: filtro.categoriasActivas +
+                (_fechaDesde != null ? 1 : 0) +
+                (_fechaHasta != null ? 1 : 0) +
+                (_modDesde != null ? 1 : 0) +
+                (_modHasta != null ? 1 : 0) +
+                (_soloPosteriores ? 1 : 0),
+            onLimpiar: _limpiarFiltros,
+            child: SingleChildScrollView(
+              controller: _scrollController,
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _kpiRow(_construirKpis(filtrados, resumenHH: resumenHH, verCostos: verCostos)),
+                  KeyedSubtree(
+                    key: _claveFiltros,
+                    child: _buildFiltros(datos, filtrados.length, filtro),
                   ),
-                ),
-              ],
+                  _seccionTitulo('Volumen y tendencia'),
+                  _seccionTendencia(filtrados),
+                  _seccionTitulo('Por equipo'),
+                  _seccionEquipo(filtrados),
+                  _seccionTitulo('Mano de obra'),
+                  _card(
+                    child: SeccionManoDeObraWidget(
+                      resumen: resumenHH,
+                      verCostos: verCostos,
+                    ),
+                  ),
+                  _seccionTitulo('Tiempo por proceso'),
+                  _seccionDepartamentos(segmentosFinalizados, finalizadosDelFlujo.length),
+                  _seccionTitulo('Otras dimensiones'),
+                  _seccionDimensiones(filtrados),
+                  _seccionTitulo('Clientes'),
+                  _seccionClientesFallas(filtrados),
+                  _seccionTitulo('Diagnóstico de fallas'),
+                  _seccionDiagnosticoFallas(filtrados),
+                  _seccionTitulo('Análisis de garantías (reclamo de garantía)'),
+                  if (etiquetaFalla != null) _avisoFiltroFalla(etiquetaFalla),
+                  _seccionGarantias(debajo, etiquetaFalla: etiquetaFalla),
+                  _seccionTitulo('Detalle de tickets'),
+                  if (etiquetaFalla != null) _avisoFiltroFalla(etiquetaFalla),
+                  _card(
+                    nota: etiquetaFalla == null
+                        ? 'Toca un encabezado para ordenar. Los filtros de arriba también aplican a esta tabla.'
+                        : 'Toca un encabezado para ordenar. Los filtros de arriba y la falla elegida en Diagnóstico de fallas también aplican a esta tabla.',
+                    child: _tablaDetalle(ordenadosDebajo),
+                  ),
+                  const SizedBox(height: 16),
+                  Center(
+                    child: Text(
+                      "Panel generado con los datos ya cargados de la colección 'tickets' · ${datos.resumen.length} tickets",
+                      style: TextStyle(color: Colors.grey.shade500, fontSize: 11.5),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         },

@@ -1,6 +1,7 @@
 // lib/features/tickets/presentation/pages/revision_evaluacion_tecnica_page.dart
 import 'dart:typed_data';
 import '../../domain/services/flujo_reportes_automaticos_service.dart';
+import '../../domain/services/servicio_pintura_service.dart';
 import 'package:flutter/material.dart';
 import '../widgets/tabla_desplazable_widget.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,6 +17,10 @@ import '../../../../features/auth/presentation/bloc/auth_state.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import '../widgets/copy_icon_button_widget.dart';
 import '../../../catalogo/domain/entities/item_catalogo_entity.dart';
+import '../../../asistencia_sitio/domain/entities/asistencia_sitio_evaluacion_entity.dart';
+import '../../../asistencia_sitio/domain/services/calculo_asistencia_sitio_service.dart';
+import '../widgets/panel_proforma_costos_evaluacion_widget.dart';
+import '../../../catalogo/domain/services/costo_repuesto_service.dart';
 
 class RevisionEvaluacionTecnicaPage extends StatefulWidget {
   final TicketEntity ticket;
@@ -26,6 +31,7 @@ class RevisionEvaluacionTecnicaPage extends StatefulWidget {
   final String? motivoNoRequiereCompras;
   final fp.PlatformFile? documentoOVGarantia;
   final fp.PlatformFile? documentoRevisionAntigua;
+  final AsistenciaSitioEvaluacion? asistenciaSitio;
 
   const RevisionEvaluacionTecnicaPage({
     super.key,
@@ -37,6 +43,7 @@ class RevisionEvaluacionTecnicaPage extends StatefulWidget {
     this.motivoNoRequiereCompras,
     this.documentoOVGarantia,
     this.documentoRevisionAntigua,
+    this.asistenciaSitio,
   });
 
   @override
@@ -100,6 +107,7 @@ class _RevisionEvaluacionTecnicaPageState extends State<RevisionEvaluacionTecnic
         noRequiereCompras: widget.noRequiereCompras,
         motivoNoRequiereCompras: widget.motivoNoRequiereCompras,
         actividadesSeleccionadas: widget.actividadesSeleccionadas,
+        asistenciaSitio: widget.asistenciaSitio,
       ),
     );
   }
@@ -222,6 +230,12 @@ class _RevisionEvaluacionTecnicaPageState extends State<RevisionEvaluacionTecnic
   /// Cosechadora / Contador: sin propuesta comercial (solo Taller / Bodega).
   bool get _sinPropuesta => FlujoReportesAutomaticosService.sinPropuestaComercial(widget.ticket);
 
+  String _formatoHH(double hh) => (hh % 1 == 0) ? hh.toInt().toString() : hh.toString();
+
+  /// Horas hombre de una actividad multiplicadas por el número de técnicos (1 si no aplica).
+  double _horasConTecnicos(double horasHombre) =>
+      CalculoAsistenciaSitioService.horasHombreConTecnicos(horasHombre, widget.asistenciaSitio);
+
   Widget _buildDetalleExcelTab() {
     // Consolidar ítems comerciales e internos
     final Map<String, ItemCatalogoEntity> mapaComerciales = {};
@@ -229,7 +243,7 @@ class _RevisionEvaluacionTecnicaPageState extends State<RevisionEvaluacionTecnic
     double totalHorasHombre = 0.0;
 
     for (final actSel in widget.actividadesSeleccionadas) {
-      totalHorasHombre += actSel.horasHombre;
+      totalHorasHombre += _horasConTecnicos(actSel.horasHombre);
       for (final it in actSel.itemsComerciales) {
         if (it.cantidad <= 0) continue;
         final cod = it.codigo.trim().toUpperCase();
@@ -254,10 +268,20 @@ class _RevisionEvaluacionTecnicaPageState extends State<RevisionEvaluacionTecnic
       }
     }
 
+    final bool esProforma10Col = CostoRepuestoService.aplicaParaEquipo(widget.ticket.equipo.name);
+
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: ListView(
         children: [
+          if (esProforma10Col) ...[
+            PanelProformaCostosEvaluacionWidget.desdeSeleccion(
+              actividades: widget.actividadesSeleccionadas,
+              asistenciaSitio: widget.asistenciaSitio,
+              onDescargarExcel: _descargarExcel,
+            ),
+            const SizedBox(height: 16),
+          ],
           Card(
             elevation: 2,
             child: Padding(
@@ -319,7 +343,7 @@ class _RevisionEvaluacionTecnicaPageState extends State<RevisionEvaluacionTecnic
                       style: const TextStyle(color: Colors.white, fontSize: 12),
                     ),
                   ),
-                  title: Text('${act.actividad.codigo} - ${act.actividad.nombre} (${(act.horasHombre % 1 == 0) ? act.horasHombre.toInt() : act.horasHombre} HH)'),
+                  title: Text('${act.actividad.codigo} - ${act.actividad.nombre} (${ServicioPinturaService.esServicioPintura(equipo: widget.ticket.equipo.name, codigo: act.actividad.codigo) ? ServicioPinturaService.textoValorFijo : '${_formatoHH(_horasConTecnicos(act.horasHombre))} HH'})'),
                   subtitle: Padding(
                     padding: const EdgeInsets.only(top: 4.0),
                     child: Column(
@@ -369,7 +393,26 @@ class _RevisionEvaluacionTecnicaPageState extends State<RevisionEvaluacionTecnic
                         ),
                         Row(
                           children: [
-                            if (mapaComerciales.isNotEmpty)
+                            if (mapaComerciales.isNotEmpty) ...[
+                              TextButton.icon(
+                                icon: const Icon(Icons.table_chart_outlined, size: 14),
+                                label: const Text('Copiar Tabla', style: TextStyle(fontSize: 11)),
+                                onPressed: () {
+                                  final buffer = StringBuffer();
+                                  buffer.writeln('Código\tDescripción\tCantidad\tUnidad');
+                                  for (final r in mapaComerciales.values) {
+                                    buffer.writeln('${r.codigo}\t${r.descripcion}\t${r.cantidad}\t${r.unidad}');
+                                  }
+                                  Clipboard.setData(ClipboardData(text: buffer.toString().trim()));
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Tabla comercial copiada en formato TSV para Excel.'),
+                                      backgroundColor: Colors.green,
+                                      duration: Duration(seconds: 2),
+                                    ),
+                                  );
+                                },
+                              ),
                               TextButton.icon(
                                 icon: const Icon(Icons.copy_all, size: 14),
                                 label: const Text('Copiar Nombres', style: TextStyle(fontSize: 11)),
@@ -388,6 +431,7 @@ class _RevisionEvaluacionTecnicaPageState extends State<RevisionEvaluacionTecnic
                                   );
                                 },
                               ),
+                            ],
                             const SizedBox(width: 6),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -517,7 +561,26 @@ class _RevisionEvaluacionTecnicaPageState extends State<RevisionEvaluacionTecnic
                           ),
                         ],
                       ),
-                      if (mapaTaller.isNotEmpty)
+                      if (mapaTaller.isNotEmpty) ...[
+                        TextButton.icon(
+                          icon: const Icon(Icons.table_chart_outlined, size: 14),
+                          label: const Text('Copiar Tabla', style: TextStyle(fontSize: 11)),
+                          onPressed: () {
+                            final buffer = StringBuffer();
+                            buffer.writeln('Código\tDescripción\tCantidad\tUnidad');
+                            for (final r in mapaTaller.values) {
+                              buffer.writeln('${r.codigo}\t${r.descripcion}\t${r.cantidad}\t${r.unidad}');
+                            }
+                            Clipboard.setData(ClipboardData(text: buffer.toString().trim()));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Tabla de taller copiada en formato TSV para Excel.'),
+                                backgroundColor: Colors.green,
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                          },
+                        ),
                         TextButton.icon(
                           icon: const Icon(Icons.copy_all, size: 14),
                           label: const Text('Copiar Nombres', style: TextStyle(fontSize: 11)),
@@ -536,6 +599,7 @@ class _RevisionEvaluacionTecnicaPageState extends State<RevisionEvaluacionTecnic
                             );
                           },
                         ),
+                      ],
                     ],
                   ),
                   const Divider(height: 16),

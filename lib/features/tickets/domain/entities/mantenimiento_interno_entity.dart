@@ -8,6 +8,7 @@
 // los videos de evidencia; y los repuestos SIN CÓDIGO que esperan a Costos.
 
 import 'package:equatable/equatable.dart';
+import 'origen_inspeccion.dart';
 import 'repuesto_por_codificar_entity.dart';
 
 enum TipoMantenimiento { correctivo, preventivo }
@@ -43,6 +44,7 @@ class MantenimientoInternoEntity extends Equatable {
   final List<String> videosUrls; // videos de evidencia
   final List<RepuestoPorCodificarEntity> repuestosPorCodificar; // sin código: Costos los crea
   final String especificacion; // especificación del equipo (la marca va en ticket.marca)
+  final OrigenInspeccion? origenInspeccion; // null = OT que no nace de una inspección de maquinaria
 
   const MantenimientoInternoEntity({
     required this.tipoMantenimiento,
@@ -54,12 +56,14 @@ class MantenimientoInternoEntity extends Equatable {
     this.videosUrls = const [],
     this.repuestosPorCodificar = const [],
     this.especificacion = '',
+    this.origenInspeccion,
   });
 
   MantenimientoInternoEntity copyWith({
     String? urlFotoLectura,
     List<String>? videosUrls,
     List<RepuestoPorCodificarEntity>? repuestosPorCodificar,
+    OrigenInspeccion? origenInspeccion,
   }) {
     return MantenimientoInternoEntity(
       tipoMantenimiento: tipoMantenimiento,
@@ -71,10 +75,11 @@ class MantenimientoInternoEntity extends Equatable {
       videosUrls: videosUrls ?? this.videosUrls,
       repuestosPorCodificar: repuestosPorCodificar ?? this.repuestosPorCodificar,
       especificacion: especificacion,
+      origenInspeccion: origenInspeccion ?? this.origenInspeccion,
     );
   }
 
   @override
   List<Object?> get props =>
-      [tipoMantenimiento, tipoActivo, placa, kilometraje, fechaHoraFalla, urlFotoLectura, videosUrls, repuestosPorCodificar, especificacion];
+      [tipoMantenimiento, tipoActivo, placa, kilometraje, fechaHoraFalla, urlFotoLectura, videosUrls, repuestosPorCodificar, especificacion, origenInspeccion];
 }

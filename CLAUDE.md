@@ -115,8 +115,7 @@ hasta el 27/10/2026 está **commiteado y subido**. Verificación al cierre:
 publica solo (GitHub Actions → canal `desarrollo` de Firebase Hosting; usa la
 base de datos REAL). `prueba-rapida` y producción son **intocables**.
 
-**Agentes** en `.claude/agents/`: `tester` → `revisor` después de cada cambio;
-`preparador-commit` solo cuando el usuario autoriza el commit.
+**Agentes** en `.claude/agents/`: `tester` → `revisor` después de cada cambio.
 
 **Leer antes de continuar, en este orden:**
 1. `Claude outputs/CONTEXTO_SESION_2026-10-05_al_07.md` — Venta de Repuesto

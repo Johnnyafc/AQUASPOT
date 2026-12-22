@@ -283,13 +283,26 @@ class _TablaMateriales extends StatelessWidget {
                     ),
                   ]),
                 ),
-                if (repuestos.isNotEmpty)
+                if (repuestos.isNotEmpty) ...[
+                  TextButton.icon(
+                    icon: const Icon(Icons.table_chart_outlined, size: 14),
+                    label: const Text('Copiar Tabla', style: TextStyle(fontSize: 11)),
+                    onPressed: () {
+                      final buffer = StringBuffer();
+                      buffer.writeln('Código\tDescripción\tCantidad\tUnidad');
+                      for (final r in repuestos) {
+                        buffer.writeln('${r.codigo}\t${r.descripcion}\t${r.cantidad}\t${r.unidad}');
+                      }
+                      _copiar(context, buffer.toString().trim(), 'Tabla copiada en formato TSV para Excel.');
+                    },
+                  ),
                   TextButton.icon(
                     icon: const Icon(Icons.copy_all, size: 14),
                     label: const Text('Copiar Nombres', style: TextStyle(fontSize: 11)),
                     onPressed: () => _copiar(context, repuestos.map((r) => r.descripcion).join('\n'),
                         'Nombres de materiales de taller copiados.'),
                   ),
+                ],
               ],
             ),
             const Divider(height: 16),

@@ -1,0 +1,15 @@
+{
+  "tema": "dashboard_filtros_casillas",
+  "archivos": {
+    "lib/features/tickets/presentation/pages/dashboard_tickets_page.dart": "dashboard_tickets_page.dart.respaldo"
+  },
+  "nuevos": [
+    "lib/features/tickets/domain/entities/filtro_dashboard_entity.dart",
+    "lib/features/tickets/domain/services/filtro_dashboard_service.dart",
+    "lib/features/tickets/presentation/bloc/filtro_dashboard_cubit.dart",
+    "lib/features/tickets/presentation/widgets/filtro_multiseleccion_widget.dart",
+    "test/features/tickets/filtro_dashboard_service_test.dart",
+    "test/features/tickets/filtro_dashboard_cubit_test.dart",
+    "test/features/tickets/filtro_multiseleccion_widget_test.dart"
+  ]
+}

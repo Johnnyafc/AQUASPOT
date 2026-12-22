@@ -1,0 +1,69 @@
+// lib/features/maquinaria/presentation/widgets/resumen_estado_widget.dart
+//
+// Resumen de la pantalla de estado de activos (blueprint 4b, sección 5): cuatro
+// indicadores (Total, En taller, En camaronera, Sin registrar) y, si hay, la
+// cantidad por camaronera.
+
+import 'package:flutter/material.dart';
+
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/resumen_estado_maquinaria.dart';
+
+class ResumenEstadoWidget extends StatelessWidget {
+  const ResumenEstadoWidget(this.resumen, {super.key});
+
+  final ResumenEstadoMaquinaria resumen;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Wrap(
+              spacing: 24,
+              runSpacing: 12,
+              children: [
+                _Indicador(etiqueta: 'Total', valor: resumen.total),
+                _Indicador(etiqueta: 'En taller', valor: resumen.enTaller),
+                _Indicador(etiqueta: 'En camaronera', valor: resumen.enCamaronera),
+                _Indicador(etiqueta: 'Sin registrar', valor: resumen.sinRegistrar),
+              ],
+            ),
+            if (resumen.porCamaronera.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text('Por camaronera', style: tema.textTheme.titleSmall),
+              const SizedBox(height: 4),
+              for (final entrada in resumen.porCamaronera.entries)
+                Text('${entrada.key}: ${entrada.value}'),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Un indicador: el número grande y su etiqueta debajo.
+class _Indicador extends StatelessWidget {
+  const _Indicador({required this.etiqueta, required this.valor});
+
+  final String etiqueta;
+  final int valor;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('$valor', style: tema.textTheme.headlineSmall),
+        Text(etiqueta, style: tema.textTheme.bodySmall),
+      ],
+    );
+  }
+}

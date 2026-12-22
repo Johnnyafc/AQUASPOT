@@ -1,5 +1,4 @@
 import 'package:aquaspot_postventa/core/enum/segmento_operativo.dart';
-import 'package:aquaspot_postventa/core/enum/ticket_enums.dart';
 import 'package:aquaspot_postventa/features/tickets/presentation/bloc/ticket_bloc.dart';
 import 'package:aquaspot_postventa/features/tickets/presentation/bloc/ticket_event.dart';
 import 'package:aquaspot_postventa/features/tickets/presentation/bloc/ticket_state.dart';
@@ -8,6 +7,11 @@ import 'package:aquaspot_postventa/features/tickets/presentation/pages/materiale
 import 'package:aquaspot_postventa/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:aquaspot_postventa/features/auth/presentation/bloc/auth_state.dart';
 import '../../domain/services/resumen_mantenimiento_service.dart';
+import '../../domain/services/disponibilidad_stock_service.dart';
+import '../bloc/reservas_stock_cubit.dart';
+import '../../../inventario/domain/entities/item_inventario_entity.dart';
+import '../../../inventario/presentation/bloc/inventario_bloc.dart';
+import '../../../inventario/presentation/bloc/inventario_state.dart';
 import '../../domain/services/flujo_reportes_automaticos_service.dart';
 import '../../domain/services/grupo_requerimiento_service.dart';
 import '../widgets/resumen_mantenimiento_widget.dart';
@@ -40,6 +44,7 @@ class _BandejaTrabajosPageState extends State<BandejaTrabajosPage> {
   @override
   void initState() {
     super.initState();
+    context.read<ReservasStockCubit>().iniciar();
     final authState = context.read<AuthBloc>().state;
     if (authState is Authenticated) {
       _segmentoUsuario = authState.usuario.segmento;
@@ -109,19 +114,7 @@ class _BandejaTrabajosPageState extends State<BandejaTrabajosPage> {
 
             final ticketsTrabajo = listaAProcesar.where((t) {
               if (!GrupoRequerimientoService.pertenece(widget.grupo, t)) return false;
-              if (t.estadoActual == EstadoTicket.validacionFacturacion ||
-                  t.estadoActual == EstadoTicket.entrega ||
-                  t.estadoActual == EstadoTicket.finalizado ||
-                  t.estadoActual == EstadoTicket.anulado) {
-                return false;
-              }
-
-              // En paralelo con Compras: reparación con proyecto o mantenimiento
-              // interno ya evaluado (FlujoReportesAutomaticosService).
-              final tieneProyecto = FlujoReportesAutomaticosService.habilitadoEnParalelo(t);
-              final enEstadoTrabajo = t.estadoActual == EstadoTicket.procesoTrabajo;
-              final tieneDespachoTemprano = t.tieneAlMenosUnDespachoBodega;
-              return enEstadoTrabajo || tieneDespachoTemprano || tieneProyecto;
+              return FlujoReportesAutomaticosService.estaEnProcesoDeTrabajo(t);
             }).toList();
 
             if (ticketsTrabajo.isEmpty) {
@@ -162,7 +155,20 @@ class _BandejaTrabajosPageState extends State<BandejaTrabajosPage> {
   }
 
   void _mostrarModalDisponibilidadRepuestos(BuildContext context, TicketEntity ticket) {
-    final items = ticket.itemsDespachoBodega;
+    // Stock en vivo (inventario en tiempo real, neto para este ticket) en vez
+    // del dato guardado; lo ya despachado por completo se deja como estaba.
+    final invState = context.read<InventarioBloc>().state;
+    final mapaStock = invState is InventarioLoaded ? invState.mapaPorCodigo : const <String, ItemInventarioEntity>{};
+    final items = ticket.itemsDespachoBodega.map((i) {
+      if (i.despachadoCompletamente) return i;
+      final stock = DisponibilidadStockService.stockParaTicket(
+        ticket: ticket,
+        cantidadPendiente: i.cantidadFaltante,
+        inventario: mapaStock[i.codigo.trim().toUpperCase()],
+        reservasDelCodigo: context.read<ReservasStockCubit>().state.delCodigo(i.codigo),
+      );
+      return stock == null ? i : i.copyWith(stockDisponibleAlEvaluar: stock);
+    }).toList();
     final enStockList = items.where((i) => i.stockDisponibleAlEvaluar > 0 || i.validadoPorCompras).toList();
     final sinStockList = items.where((i) => i.stockDisponibleAlEvaluar <= 0 && !i.validadoPorCompras).toList();
 

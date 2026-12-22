@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/enum/ticket_enums.dart';
 
 class CustomDropdownField<T> extends StatelessWidget {
   final String label;
@@ -33,7 +34,9 @@ class CustomDropdownField<T> extends StatelessWidget {
         value: value,
         items: items.map((e) => DropdownMenuItem(
           value: e, 
-          child: Text(e.toString().split('.').last.toUpperCase())
+          child: Text(e is TipoEquipo
+              ? e.nombreMayusculas
+              : e.toString().split('.').last.toUpperCase()),
         )).toList(),
         onChanged: onChanged,
         validator: (v) => v == null ? 'Seleccione una opción' : null,

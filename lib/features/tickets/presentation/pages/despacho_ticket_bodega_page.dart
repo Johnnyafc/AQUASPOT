@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import '../../domain/services/resumen_mantenimiento_service.dart';
@@ -8,6 +9,8 @@ import 'package:printing/printing.dart';
 import '../../domain/entities/ticket_entity.dart';
 import '../../domain/entities/item_despacho_bodega_entity.dart';
 import '../../domain/entities/registro_despacho_entity.dart';
+import '../../domain/services/disponibilidad_stock_service.dart';
+import '../bloc/reservas_stock_cubit.dart';
 import '../../domain/services/flujo_venta_repuesto_service.dart';
 import '../../../../core/enum/ticket_enums.dart';
 import '../bloc/ticket_bloc.dart';
@@ -47,6 +50,18 @@ class _DespachoTicketBodegaPageState extends State<DespachoTicketBodegaPage>
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
     _sincronizarItemsConTicket(widget.ticket);
+    _suscripcionInventario = context.read<InventarioBloc>().stream.listen((estado) {
+      if (!mounted || estado is! InventarioLoaded) return;
+      setState(() => _refrescarStock(estado.mapaPorCodigo));
+    });
+    // Reservas de todos los tickets: el stock se reparte por orden de llegada.
+    final reservas = context.read<ReservasStockCubit>()..iniciar();
+    _suscripcionReservas = reservas.stream.listen((_) {
+      if (!mounted) return;
+      final inv = context.read<InventarioBloc>().state;
+      if (inv is! InventarioLoaded) return;
+      setState(() => _refrescarStock(inv.mapaPorCodigo));
+    });
   }
 
   /// 🛒 Textos de Venta de Repuesto (preparar pedido / guía firmada);
@@ -74,11 +89,25 @@ class _DespachoTicketBodegaPageState extends State<DespachoTicketBodegaPage>
     _items = baseItems.map((i) {
       final codKey = i.codigo.trim().toUpperCase();
       final stockItem = mapaStock[codKey];
-      final double stockReal = stockItem?.stockDisponible ?? i.stockDisponibleAlEvaluar;
-      final bool tieneStock = stockReal > 0;
+      // Stock neto PARA ESTE TICKET: físico menos lo apartado por otros tickets.
+      final double stockReal = DisponibilidadStockService.stockParaTicket(
+            ticket: ticket,
+            cantidadPendiente: i.cantidadFaltante,
+            inventario: stockItem,
+            reservasDelCodigo: context.read<ReservasStockCubit>().state.delCodigo(i.codigo),
+          ) ??
+          i.stockDisponibleAlEvaluar;
+      // Solo se da por validado si el stock cubre lo que falta; con stock
+      // parcial el ítem sigue habilitado para despacho parcial pero Compras
+      // todavía debe validar el resto.
+      final bool tieneStock = DisponibilidadStockService.alcanza(
+        stockParaTicket: stockReal,
+        cantidadPendiente: i.cantidadFaltante,
+      );
       return i.copyWith(
-        stockDisponibleAlEvaluar:
-            stockReal > i.stockDisponibleAlEvaluar ? stockReal : i.stockDisponibleAlEvaluar,
+        // Disponible OFICIAL en vivo: si baja (otro requerimiento aprobado lo
+        // tomó) se muestra lo que hay ahora, no el valor alto de antes.
+        stockDisponibleAlEvaluar: stockReal,
         validadoPorCompras:
             i.validadoPorCompras || tieneStock || ticket.noRequiereCompras,
       );
@@ -150,8 +179,42 @@ class _DespachoTicketBodegaPageState extends State<DespachoTicketBodegaPage>
 
   @override
   void dispose() {
+    _suscripcionInventario?.cancel();
+    _suscripcionReservas?.cancel();
     _tabController.dispose();
     super.dispose();
+  }
+
+  // Inventario en tiempo real: si cambia el stock (p. ej. carga masiva del
+  // Excel) se recalculan los ítems SIN borrar lo seleccionado ni las
+  // cantidades escritas (solo se recortan si ya no alcanza el stock) y SIN
+  // guardar en el ticket (el guardado automático sigue siendo solo al abrir).
+  StreamSubscription<InventarioState>? _suscripcionInventario;
+  StreamSubscription<ReservasStockState>? _suscripcionReservas;
+
+  void _refrescarStock(Map<String, ItemInventarioEntity> mapaStock) {
+    _items = _items.map((i) {
+      final stockReal = DisponibilidadStockService.stockParaTicket(
+        ticket: widget.ticket,
+        cantidadPendiente: i.cantidadFaltante,
+        inventario: mapaStock[i.codigo.trim().toUpperCase()],
+        reservasDelCodigo: context.read<ReservasStockCubit>().state.delCodigo(i.codigo),
+      );
+      if (stockReal == null) return i;
+      return i.copyWith(
+        stockDisponibleAlEvaluar: stockReal,
+        validadoPorCompras: i.validadoPorCompras ||
+            DisponibilidadStockService.alcanza(stockParaTicket: stockReal, cantidadPendiente: i.cantidadFaltante),
+      );
+    }).toList();
+    for (final item in _items) {
+      final escrita = _cantidadesADespachar[item.codigo];
+      if (escrita == null) continue;
+      final double maxDespachable = item.validadoPorCompras
+          ? item.cantidadFaltante
+          : (item.stockDisponibleAlEvaluar - item.cantidadDespachada).clamp(0.0, item.cantidadFaltante);
+      if (escrita > maxDespachable) _cantidadesADespachar[item.codigo] = maxDespachable;
+    }
   }
 
   List<ItemDespachoBodegaEntity> get _itemsHabilitados =>

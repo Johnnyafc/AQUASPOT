@@ -14,6 +14,8 @@ import '../widgets/modal_aprobacion_comercial.dart';
 import '../widgets/copy_icon_button_widget.dart';
 import '../widgets/tarjeta_no_requiere_compras_widget.dart';
 import '../widgets/codigos_creados_costos_widget.dart';
+import '../widgets/panel_proforma_costos_evaluacion_widget.dart';
+import '../../../catalogo/domain/services/costo_repuesto_service.dart';
 import '../../domain/services/creacion_codigos_venta_service.dart';
 // Importa tus dependencias necesarias
 
@@ -244,6 +246,18 @@ void _mostrarDialogoAccion(BuildContext context, String accion) {
               const SizedBox(height: 12),
               _buildDataCard(context),
               const SizedBox(height: 24),
+              if (ticket.evaluacionTecnica != null &&
+                  CostoRepuestoService.aplicaParaEquipo(ticket.equipo.name)) ...[
+                const Text("Proforma de Costos y PVP",
+                    style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF003366))),
+                const SizedBox(height: 12),
+                PanelProformaCostosEvaluacionWidget.desdeEvaluacion(
+                    evaluacion: ticket.evaluacionTecnica!),
+                const SizedBox(height: 24),
+              ],
               const Text("Evidencia Fotográfica", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF003366))),
               const SizedBox(height: 12),
               _buildEvidenciasCard(context),

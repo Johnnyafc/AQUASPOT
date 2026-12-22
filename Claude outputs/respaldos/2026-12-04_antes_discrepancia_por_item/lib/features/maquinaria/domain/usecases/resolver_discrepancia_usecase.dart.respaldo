@@ -1,0 +1,67 @@
+// lib/features/maquinaria/domain/usecases/resolver_discrepancia_usecase.dart
+//
+// El supervisor o el administrador decide la discrepancia:
+// - Validar: la OT sigue su curso y la recepción queda habilitada.
+// - Rechazar: la OT se anula, queda lo que registró el técnico y la recepción queda habilitada.
+// Primero se cierra la discrepancia (transacción: solo una decisión gana) y, solo si quedó
+// rechazada, se anula la OT; así dos decisiones a la vez no dejan la OT anulada con el
+// movimiento diciendo "validada".
+
+import 'package:dartz/dartz.dart';
+
+import 'package:aquaspot_postventa/core/errors/failures.dart';
+
+import '../entities/discrepancia_movimiento.dart';
+import '../entities/movimiento_maquinaria.dart';
+import '../repositories/maquinaria_repository.dart';
+import '../services/discrepancia_service.dart';
+import 'anular_ot_discrepancia_usecase.dart';
+
+class ResolverDiscrepanciaUseCase {
+  final IMaquinariaRepository maquinaria;
+  final AnularOtDiscrepanciaUseCase anularOt;
+
+  const ResolverDiscrepanciaUseCase({required this.maquinaria, required this.anularOt});
+
+  Future<Either<Failure, void>> call(
+    MovimientoMaquinaria m, {
+    required bool validar,
+    String nota = '',
+    required String usuarioNombre,
+    required String rol,
+    DateTime? ahora,
+  }) async {
+    if (!DiscrepanciaService.puedeResolver(rol)) {
+      return const Left(ValidationFailure(
+        'Solo el supervisor o el administrador pueden resolver la discrepancia.',
+      ));
+    }
+    final d = m.discrepancia;
+    if (d == null || !d.estaPendiente) {
+      return const Left(ValidationFailure('No hay una discrepancia pendiente en este movimiento.'));
+    }
+    final resuelta = await maquinaria.resolverDiscrepancia(
+      movimientoId: m.id,
+      estado: validar ? EstadoDiscrepancia.validada : EstadoDiscrepancia.rechazada,
+      porNombre: usuarioNombre,
+      nota: nota.trim(),
+    );
+    final fallo = resuelta.fold<Failure?>((f) => f, (_) => null);
+    if (fallo != null || validar) return resuelta;
+
+    final anulada = await anularOt(
+      d.ticketId,
+      motivo: 'DISCREPANCIA DE RECEPCIÓN RECHAZADA POR EL SUPERVISOR',
+      usuarioNombre: usuarioNombre,
+      rol: rol,
+      ahora: ahora,
+    );
+    return anulada.fold<Either<Failure, void>>(
+      (f) => Left(ValidationFailure(
+        'La discrepancia quedó rechazada, pero no se pudo anular la OT ${d.ticketId}: '
+        '${f.message}. Anúlala a mano.',
+      )),
+      (_) => const Right(null),
+    );
+  }
+}

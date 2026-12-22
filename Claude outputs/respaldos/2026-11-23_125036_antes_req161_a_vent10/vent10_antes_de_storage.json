@@ -1,0 +1,529 @@
+{
+ "name": "projects/aquaspot-postventa/databases/(default)/documents/tickets/VENT-00010",
+ "fields": {
+  "proforma": {
+   "mapValue": {
+    "fields": {
+     "pdfUrls": {
+      "arrayValue": {
+       "values": [
+        {
+         "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00161%2Fcomercial%2Fproforma_pdf_1795455447374_COT-SJ-00932.pdf?alt=media&token=27354fbd-3b07-4708-840d-d042477f0c25"
+        }
+       ]
+      }
+     },
+     "excelUrls": {
+      "arrayValue": {}
+     },
+     "observacion": {
+      "stringValue": ""
+     }
+    }
+   }
+  },
+  "tipoRequerimiento": {
+   "stringValue": "ventaRepuesto"
+  },
+  "trabajoIniciado": {
+   "booleanValue": false
+  },
+  "gestionCompras": {
+   "nullValue": null
+  },
+  "numeroOrdenVenta": {
+   "nullValue": null
+  },
+  "codigoOrdenCompra": {
+   "arrayValue": {}
+  },
+  "esGarantia": {
+   "booleanValue": false
+  },
+  "sede": {
+   "stringValue": "NINGUNO"
+  },
+  "isComprasCompletado": {
+   "booleanValue": false
+  },
+  "codigoOrdenVenta": {
+   "arrayValue": {}
+  },
+  "clienteId": {
+   "stringValue": "Grupo Almar"
+  },
+  "accesoriosRecibidos": {
+   "nullValue": null
+  },
+  "estadoActual": {
+   "stringValue": "costos"
+  },
+  "numeroSerie": {
+   "nullValue": null
+  },
+  "necesitaAsistenciaTecnica": {
+   "booleanValue": true
+  },
+  "pdfActaUrl": {
+   "nullValue": null
+  },
+  "emailContacto": {
+   "stringValue": ""
+  },
+  "medioContacto": {
+   "stringValue": "whatsapp"
+  },
+  "itemsDespachoBodega": {
+   "arrayValue": {}
+  },
+  "supervisorNoRequiereCompras": {
+   "nullValue": null
+  },
+  "historialEventos": {
+   "arrayValue": {
+    "values": [
+     {
+      "mapValue": {
+       "fields": {
+        "accion": {
+         "stringValue": "CREACIÓN DE REQUERIMIENTO"
+        },
+        "usuarioNombre": {
+         "stringValue": "Carolina Fiores"
+        },
+        "usuarioRol": {
+         "stringValue": "COMERCIAL"
+        },
+        "timestamp": {
+         "timestampValue": "2026-11-19T16:49:29.572Z"
+        },
+        "proceso": {
+         "stringValue": "recepcion"
+        },
+        "hito": {
+         "stringValue": "fin"
+        },
+        "habilita": {
+         "arrayValue": {
+          "values": [
+           {
+            "stringValue": "evaluacion"
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "accion": {
+         "stringValue": "EVALUACIÓN DE VENTA DE REPUESTO COMPLETADA"
+        },
+        "usuarioNombre": {
+         "stringValue": "Medardo Garces"
+        },
+        "usuarioRol": {
+         "stringValue": "SUPERVISOR"
+        },
+        "timestamp": {
+         "timestampValue": "2026-11-19T18:01:39.430Z"
+        },
+        "proceso": {
+         "stringValue": "evaluacion"
+        },
+        "hito": {
+         "stringValue": "fin"
+        },
+        "habilita": {
+         "arrayValue": {
+          "values": [
+           {
+            "stringValue": "comercial"
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "accion": {
+         "stringValue": "COTIZACIÓN GENERADA: Sin observaciones adicionales."
+        },
+        "usuarioNombre": {
+         "stringValue": "Carolina Fiores"
+        },
+        "usuarioRol": {
+         "stringValue": "COMERCIAL"
+        },
+        "timestamp": {
+         "timestampValue": "2026-11-23T17:37:28.124Z"
+        },
+        "proceso": {
+         "stringValue": "comercial"
+        },
+        "hito": {
+         "stringValue": "fin"
+        },
+        "habilita": {
+         "arrayValue": {
+          "values": [
+           {
+            "stringValue": "aprobacionCliente"
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "accion": {
+         "stringValue": "COMERCIAL: CLIENTE ACEPTÓ LA PROFORMA — PASA A COSTOS PARA CREAR 1 CÓDIGO(S) DE REPUESTO"
+        },
+        "usuarioNombre": {
+         "stringValue": "Carolina Fiores"
+        },
+        "usuarioRol": {
+         "stringValue": "COMERCIAL"
+        },
+        "timestamp": {
+         "timestampValue": "2026-11-23T17:38:02.059Z"
+        },
+        "proceso": {
+         "stringValue": "aprobacionCliente"
+        },
+        "hito": {
+         "stringValue": "avance"
+        },
+        "habilita": {
+         "arrayValue": {
+          "values": [
+           {
+            "stringValue": "costos"
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "accion": {
+         "stringValue": "CAMBIO DE CÓDIGO: REQ-00161 PASA A VENT-00010 (VENTA DE REPUESTO)"
+        },
+        "usuarioNombre": {
+         "stringValue": "Administración (corrección por Claude)"
+        },
+        "usuarioRol": {
+         "stringValue": "ADMIN"
+        },
+        "timestamp": {
+         "timestampValue": "2026-11-23T17:50:36Z"
+        },
+        "proceso": {
+         "stringValue": "creacion"
+        },
+        "hito": {
+         "stringValue": "fin"
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "telefonoContacto": {
+   "stringValue": ""
+  },
+  "tiemposOperativos": {
+   "nullValue": null
+  },
+  "materialesValidadosEnTaller": {
+   "booleanValue": false
+  },
+  "supervisorValidoMateriales": {
+   "nullValue": null
+  },
+  "urlInformeTecnico": {
+   "nullValue": null
+  },
+  "evaluacionTecnica": {
+   "mapValue": {
+    "fields": {
+     "repuestosTaller": {
+      "arrayValue": {}
+     },
+     "observacion": {
+      "stringValue": ""
+     },
+     "totalHorasHombre": {
+      "nullValue": null
+     },
+     "repuestosComercial": {
+      "arrayValue": {}
+     },
+     "urlsAdjuntosPdf": {
+      "arrayValue": {}
+     },
+     "urlProformaExcel": {
+      "nullValue": null
+     },
+     "urlPdfRevisionTecnicaAntigua": {
+      "nullValue": null
+     },
+     "actividades": {
+      "arrayValue": {}
+     },
+     "urlsAdjuntosPdfGarantia": {
+      "nullValue": null
+     },
+     "numeroOVGarantia": {
+      "nullValue": null
+     }
+    }
+   }
+  },
+  "responsableFacturacion": {
+   "stringValue": ""
+  },
+  "marca": {
+   "stringValue": "NO ESPECIFICADA"
+  },
+  "ordenesRecepcion": {
+   "arrayValue": {}
+  },
+  "itemsCompra": {
+   "arrayValue": {}
+  },
+  "esRegistroCompleto": {
+   "booleanValue": true
+  },
+  "lugarAtencion": {
+   "stringValue": "noAplica"
+  },
+  "urlFactura": {
+   "nullValue": null
+  },
+  "lineasRepuestoVenta": {
+   "arrayValue": {
+    "values": [
+     {
+      "mapValue": {
+       "fields": {
+        "codigo": {
+         "stringValue": ""
+        },
+        "descripcion": {
+         "stringValue": "POLEA TENSORA 1 CANAL DEUTZ 912 -913"
+        },
+        "unidad": {
+         "stringValue": "UNIDAD"
+        },
+        "cantidad": {
+         "integerValue": "1"
+        },
+        "stockDisponibleAlEvaluar": {
+         "integerValue": "0"
+        },
+        "porDeterminar": {
+         "booleanValue": false
+        },
+        "descripcionCliente": {
+         "stringValue": "POLEA TENSORA 1 CANAL DEUTZ 912-913 - BRAZO RECTO 3-4 CL"
+        },
+        "urlsEvidencia": {
+         "arrayValue": {}
+        },
+        "urlsAudios": {
+         "arrayValue": {}
+        },
+        "existeEnSistema": {
+         "booleanValue": false
+        },
+        "urlsCotizacionProveedor": {
+         "arrayValue": {
+          "values": [
+           {
+            "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00161%2Fcotizacion_proveedor%2F1795111297867_WhatsApp_Image_2026_10_10_at_12.37.21_PM.jpeg?alt=media&token=3ab967e3-3154-4bec-904b-289b85b36bc6"
+           }
+          ]
+         }
+        },
+        "definidoPor": {
+         "stringValue": "Medardo Garces"
+        },
+        "definidoEn": {
+         "timestampValue": "2026-11-19T18:01:36.180Z"
+        },
+        "cotizadaPorCompras": {
+         "booleanValue": false
+        },
+        "cotizadaPor": {
+         "nullValue": null
+        },
+        "cotizadaEn": {
+         "nullValue": null
+        },
+        "fichaCreacion": {
+         "mapValue": {
+          "fields": {
+           "nombre": {
+            "stringValue": "POLEA TENSORA 1 CANAL DEUTZ 912 -913"
+           },
+           "familiaPieza": {
+            "stringValue": "POLEA TENSORA"
+           },
+           "tipo": {
+            "stringValue": "1 CANAL"
+           },
+           "atributoAcabado": {
+            "stringValue": "DEUTZ 912 - 913"
+           },
+           "metrica": {
+            "stringValue": ""
+           },
+           "equivalencia": {
+            "stringValue": ""
+           },
+           "categoria": {
+            "stringValue": "MECANICO"
+           },
+           "udm": {
+            "stringValue": "UNIDAD"
+           },
+           "tipoProducto": {
+            "stringValue": "ARTÍCULO"
+           },
+           "linkImagen": {
+            "stringValue": ""
+           },
+           "linkDescripcion": {
+            "stringValue": ""
+           },
+           "comprado": {
+            "booleanValue": true
+           },
+           "vendido": {
+            "booleanValue": true
+           },
+           "activo": {
+            "booleanValue": false
+           },
+           "almacenado": {
+            "booleanValue": true
+           },
+           "gravaIva": {
+            "booleanValue": true
+           },
+           "fabricado": {
+            "booleanValue": false
+           }
+          }
+         }
+        },
+        "codigoCreadoPorCostos": {
+         "booleanValue": false
+        },
+        "codigoCreadoPor": {
+         "nullValue": null
+        },
+        "codigoCreadoEn": {
+         "nullValue": null
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "diagnosticoFallas": {
+   "arrayValue": {}
+  },
+  "codigoProyecto": {
+   "nullValue": null
+  },
+  "motivoNoRequiereCompras": {
+   "nullValue": null
+  },
+  "equipo": {
+   "stringValue": "Cosechadora"
+  },
+  "urlGuiaRemision": {
+   "nullValue": null
+  },
+  "urlsCotizacionCompras": {
+   "arrayValue": {}
+  },
+  "id": {
+   "stringValue": "VENT-00010"
+  },
+  "fallaReportada": {
+   "stringValue": ""
+  },
+  "fechaValidacionMaterialesTaller": {
+   "nullValue": null
+  },
+  "fechaNoRequiereCompras": {
+   "nullValue": null
+  },
+  "isCostosCompletado": {
+   "booleanValue": false
+  },
+  "tipoGarantia": {
+   "stringValue": ""
+  },
+  "tecnicosAsignados": {
+   "arrayValue": {}
+  },
+  "fotosUrls": {
+   "arrayValue": {}
+  },
+  "historialDespachos": {
+   "arrayValue": {}
+  },
+  "urlsEvidenciasGarantia": {
+   "arrayValue": {}
+  },
+  "procesoTrabajoUrls": {
+   "arrayValue": {}
+  },
+  "campamento": {
+   "stringValue": "Limbomar"
+  },
+  "fueModificado": {
+   "booleanValue": false
+  },
+  "horometro": {
+   "nullValue": null
+  },
+  "urlsAudiosAsistencia": {
+   "arrayValue": {}
+  },
+  "noRequiereCompras": {
+   "booleanValue": false
+  },
+  "equipoDetalle": {
+   "nullValue": null
+  },
+  "nombreContacto": {
+   "stringValue": "Luis Yantalema"
+  },
+  "notasRecepcion": {
+   "nullValue": null
+  },
+  "evidenciaTrabajo": {
+   "nullValue": null
+  }
+ },
+ "createTime": "2026-11-23T17:50:38.199071Z",
+ "updateTime": "2026-11-23T17:50:38.199071Z"
+}

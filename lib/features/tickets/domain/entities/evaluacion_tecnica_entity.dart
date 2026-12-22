@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'actividad_registrada_entity.dart';
 import 'repuesto_registrado_entity.dart';
+import 'package:aquaspot_postventa/features/asistencia_sitio/domain/entities/asistencia_sitio_evaluacion_entity.dart';
 
 class EvaluacionTecnicaEntity extends Equatable {
   final String? urlProformaExcel;     // 🎯 Canal exclusivo para Compras
@@ -15,6 +16,7 @@ class EvaluacionTecnicaEntity extends Equatable {
   final List<ActividadRegistradaEntity> actividades;
   final List<RepuestoRegistradoEntity> repuestosTaller;
   final List<RepuestoRegistradoEntity> repuestosComercial;
+  final AsistenciaSitioEvaluacion? asistenciaSitio;
 
   const EvaluacionTecnicaEntity({
     this.urlProformaExcel,
@@ -27,6 +29,7 @@ class EvaluacionTecnicaEntity extends Equatable {
     this.actividades = const [],
     this.repuestosTaller = const [],
     this.repuestosComercial = const [],
+    this.asistenciaSitio,
   });
 
   EvaluacionTecnicaEntity copyWith({
@@ -40,6 +43,7 @@ class EvaluacionTecnicaEntity extends Equatable {
     List<ActividadRegistradaEntity>? actividades,
     List<RepuestoRegistradoEntity>? repuestosTaller,
     List<RepuestoRegistradoEntity>? repuestosComercial,
+    AsistenciaSitioEvaluacion? asistenciaSitio,
   }) {
     return EvaluacionTecnicaEntity(
       urlProformaExcel: urlProformaExcel ?? this.urlProformaExcel,
@@ -52,6 +56,7 @@ class EvaluacionTecnicaEntity extends Equatable {
       actividades: actividades ?? this.actividades,
       repuestosTaller: repuestosTaller ?? this.repuestosTaller,
       repuestosComercial: repuestosComercial ?? this.repuestosComercial,
+      asistenciaSitio: asistenciaSitio ?? this.asistenciaSitio,
     );
   }
 
@@ -67,5 +72,6 @@ class EvaluacionTecnicaEntity extends Equatable {
         actividades,
         repuestosTaller,
         repuestosComercial,
+        asistenciaSitio,
       ];
 }

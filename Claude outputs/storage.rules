@@ -23,6 +23,16 @@ service firebase.storage {
     match /tickets/{ticketId}/{rutasInternas=**} {
       allow read, write: if request.auth != null;
     }
+    // ==========================================
+    // 🚜 4. MAQUINARIA: fotos y videos de cada movimiento
+    // ==========================================
+    // Fotos del horómetro, fotos y videos de componentes en mal estado y
+    // el video final (máximo 1 minuto; la app lo valida). Tope de tamaño
+    // por archivo: 150 MB.
+    match /maquinaria/{movimientoId}/{rutasInternas=**} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.resource.size < 150 * 1024 * 1024;
+    }
 
   }
 }

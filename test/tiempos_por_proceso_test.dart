@@ -330,4 +330,124 @@ void main() {
           reason: 'mismo usuario: un solo acumulado de picking');
     });
   });
+
+  group('Reglas de limpieza de tiempos', () {
+    // Ticket antiguo base (sin etiquetas) hasta el fin del trabajo.
+    List<EventoAuditoriaEntity> base() => [
+          _ev('2026-09-01 08:00', 'CREACIÓN DE REQUERIMIENTO'),
+          _ev('2026-09-01 10:00', 'EVALUACIÓN TÉCNICA Y DOCUMENTAL REGISTRADA'),
+          _ev('2026-09-02 10:00', 'COTIZACIÓN GENERADA: x'),
+          _ev('2026-09-03 10:00', 'APROBACIÓN COMERCIAL - Órdenes anexadas'),
+          _ev('2026-09-03 12:00', 'FASE COSTOS - Código Proyecto Asignado: P-1'),
+          _ev('2026-09-04 12:00', 'TALLER: EVIDENCIA REGISTRADA. TÉCNICOS: A.'),
+        ];
+
+    test('Guía y factura antes de la revisión: no cuentan en ninguna etapa y no hay Entrega', () {
+      final h = [
+        ...base(),
+        _ev('2026-09-04 14:00', 'CARGA DE FACTURA. Obs: x'),
+        _ev('2026-09-04 15:00', 'CARGA DE GUÍA DE REMISIÓN. Obs: x'),
+        _ev('2026-09-05 12:00', 'REVISIÓN COMERCIAL COMPLETADA. EQUIPO TRANSFERIDO A DESPACHO LOGÍSTICO.'),
+      ];
+      final t = _totales(h);
+      expect(t.containsKey('Entrega'), isFalse);
+      // La revisión de pagos arranca al terminar el trabajo (no en las cargas).
+      expect(t['Revisión de pagos'], 24);
+    });
+
+    test('Falta una pieza: Entrega mide desde la revisión hasta la última que falta', () {
+      final h = [
+        ...base(),
+        _ev('2026-09-04 14:00', 'CARGA DE FACTURA. Obs: x'),
+        _ev('2026-09-05 12:00', 'REVISIÓN COMERCIAL COMPLETADA. EQUIPO TRANSFERIDO A DESPACHO LOGÍSTICO.'),
+        _ev('2026-09-06 12:00', 'CARGA DE GUÍA DE REMISIÓN. Obs: x'),
+      ];
+      final t = _totales(h);
+      expect(t['Entrega'], 24);
+      expect(t['Revisión de pagos'], 24);
+    });
+
+    test('Las dos piezas después de la revisión: todo cuenta en Entrega (sin cambio)', () {
+      final h = [
+        ...base(),
+        _ev('2026-09-05 12:00', 'REVISIÓN COMERCIAL COMPLETADA. EQUIPO TRANSFERIDO A DESPACHO LOGÍSTICO.'),
+        _ev('2026-09-05 14:00', 'CARGA DE FACTURA. Obs: x'),
+        _ev('2026-09-05 16:00', 'CARGA DE GUÍA DE REMISIÓN. Obs: x'),
+      ];
+      expect(_totales(h)['Entrega'], 4);
+    });
+
+    test('Con etiquetas: la última pieza cargada antes de la revisión no genera Entrega', () {
+      final h = [
+        _ev('2026-10-01 08:00', 'CREACIÓN DE REQUERIMIENTO', p: ProcesoAuditoria.recepcion, h: HitoProceso.fin, hab: [ProcesoAuditoria.evaluacion]),
+        _ev('2026-10-01 09:00', 'TALLER: EVIDENCIA REGISTRADA.', p: ProcesoAuditoria.taller, h: HitoProceso.fin, hab: [ProcesoAuditoria.revisionPagos]),
+        _ev('2026-10-02 09:00', 'CARGA DE FACTURA. Obs: x', p: ProcesoAuditoria.entrega, h: HitoProceso.avance),
+        _ev('2026-10-02 10:00', 'CARGA DE GUÍA DE REMISIÓN. Obs: x', p: ProcesoAuditoria.entrega, h: HitoProceso.fin),
+        _ev('2026-10-03 10:00', 'REVISIÓN COMERCIAL COMPLETADA.', p: ProcesoAuditoria.revisionPagos, h: HitoProceso.fin, hab: [ProcesoAuditoria.entrega]),
+      ];
+      expect(_totales(h).containsKey('Entrega'), isFalse);
+    });
+
+    test('Picking sin FIN DE PICKING: el Despacho termina en el último picking parcial', () {
+      final h = [
+        _ev('2026-10-10 12:00', 'CREACIÓN DE REQUERIMIENTO', p: ProcesoAuditoria.recepcion, h: HitoProceso.fin, hab: [ProcesoAuditoria.costos]),
+        _ev('2026-10-10 12:30', 'FASE COSTOS - Código Proyecto Asignado: P-1', p: ProcesoAuditoria.costos, h: HitoProceso.fin, hab: [ProcesoAuditoria.bodega]),
+        _ev('2026-10-10 15:30', 'BODEGA: INICIO DE PICKING', p: ProcesoAuditoria.bodega, h: HitoProceso.avance),
+        _ev('2026-10-10 16:30', 'BODEGA: PICKING PARCIAL REQ-1-PICK-01 LISTO PARA RETIRO (3 ítems)', p: ProcesoAuditoria.bodega, h: HitoProceso.avance),
+        _ev('2026-10-11 16:30', 'BODEGA: PICKING PARCIAL REQ-1-PICK-02 LISTO PARA RETIRO (1 ítems)', p: ProcesoAuditoria.bodega, h: HitoProceso.avance),
+      ];
+      final p = _partes(h);
+      expect(p['Despacho|Antes del picking'], 3);
+      expect(p['Despacho|Picking'], 25);
+      expect(_totales(h)['Despacho'], 28);
+    });
+
+    test('Con FIN DE PICKING no se aplica la regla del último parcial', () {
+      final h = [
+        _ev('2026-10-10 12:00', 'CREACIÓN DE REQUERIMIENTO', p: ProcesoAuditoria.recepcion, h: HitoProceso.fin, hab: [ProcesoAuditoria.costos]),
+        _ev('2026-10-10 12:30', 'FASE COSTOS - Código Proyecto Asignado: P-1', p: ProcesoAuditoria.costos, h: HitoProceso.fin, hab: [ProcesoAuditoria.bodega]),
+        _ev('2026-10-10 15:30', 'BODEGA: INICIO DE PICKING', p: ProcesoAuditoria.bodega, h: HitoProceso.avance),
+        _ev('2026-10-10 16:30', 'BODEGA: PICKING PARCIAL REQ-1-PICK-01 LISTO PARA RETIRO (3 ítems)', p: ProcesoAuditoria.bodega, h: HitoProceso.avance),
+        _ev('2026-10-10 18:30', 'BODEGA: FIN DE PICKING Y TRANSFERENCIA A PROCESO DE TRABAJO (1 despacho(s))', p: ProcesoAuditoria.bodega, h: HitoProceso.fin, hab: [ProcesoAuditoria.taller]),
+      ];
+      expect(_totales(h)['Despacho'], 6);
+    });
+
+    test('Compras antes de Costos (reloj mal puesto): se descartan Costos, Compras, Validación Bodega y Trabajo', () {
+      final h = [
+        _ev('2026-09-01 08:00', 'CREACIÓN DE REQUERIMIENTO'),
+        _ev('2026-09-01 10:00', 'EVALUACIÓN TÉCNICA Y DOCUMENTAL REGISTRADA'),
+        _ev('2026-09-02 10:00', 'COTIZACIÓN GENERADA: x'),
+        _ev('2026-09-03 10:00', 'APROBACIÓN COMERCIAL - Órdenes anexadas'),
+        _ev('2026-09-13 10:00', 'COMPRAS: ÓRDENES DE COMPRA REGISTRADAS'),
+        _ev('2026-09-13 11:00', 'ORDEN DE COMPRA VALIDADA EN BODEGA'),
+        _ev('2026-09-13 12:00', 'FASE COSTOS - Código Proyecto Asignado: P-1'),
+        _ev('2026-09-14 12:00', 'TALLER: EVIDENCIA REGISTRADA. TÉCNICOS: A.'),
+        _ev('2026-09-15 12:00', 'REVISIÓN COMERCIAL COMPLETADA. EQUIPO TRANSFERIDO A DESPACHO LOGÍSTICO.'),
+        _ev('2026-09-16 12:00', 'CARGA DE FACTURA. Obs: x'),
+      ];
+      final t = _totales(h);
+      for (final e in ['Costos', 'Compras', 'Validación Bodega', 'Proceso de Trabajo']) {
+        expect(t.containsKey(e), isFalse, reason: e);
+      }
+      expect(t['Evaluación Técnica'], 2);
+      expect(t['En cotización'], 24);
+      expect(t['Proforma enviada'], 24);
+      expect(t['Revisión de pagos'], 24);
+      expect(t['Entrega'], 24);
+    });
+
+    test('Costos antes de Compras (orden normal): no se descarta nada', () {
+      final t = _totales([
+        _ev('2026-09-01 08:00', 'CREACIÓN DE REQUERIMIENTO'),
+        _ev('2026-09-03 10:00', 'APROBACIÓN COMERCIAL - Órdenes anexadas'),
+        _ev('2026-09-03 12:00', 'FASE COSTOS - Código Proyecto Asignado: P-1'),
+        _ev('2026-09-03 14:00', 'COMPRAS: ÓRDENES DE COMPRA REGISTRADAS'),
+        _ev('2026-09-04 12:00', 'TALLER: EVIDENCIA REGISTRADA. TÉCNICOS: A.'),
+      ]);
+      expect(t['Costos'], 2);
+      expect(t['Compras'], 2);
+      expect(t['Proceso de Trabajo'], 22);
+    });
+  });
 }

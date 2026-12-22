@@ -51,11 +51,14 @@ class ConfirmacionEquipoSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 🧠 Compuerta Lógica AND: ¿Es garantía Y es una Cosechadora?
-    // Nota: Asegúrese de que 'TipoEquipo.Cosechadora' exista en su enum.
+    // 🧠 Compuerta Lógica AND: ¿Es garantía Y es una Cosechadora o Bomba de transferencia?
     final bool esGarantiaCosechadora = 
         tipoRequerimiento == TipoRequerimiento.reclamoGarantia && 
-        selectedEquipo == TipoEquipo.Cosechadora;
+        (selectedEquipo == TipoEquipo.Cosechadora || selectedEquipo == TipoEquipo.BombaTransferencia);
+
+    final bool esReparacionCosechadora =
+        tipoRequerimiento == TipoRequerimiento.reparacion &&
+        (selectedEquipo?.esTipoCosechadora ?? false);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -193,6 +196,22 @@ class ConfirmacionEquipoSection extends StatelessWidget {
   ),
   const SizedBox(height: 16),
 ],
+
+        if (esReparacionCosechadora) ...[
+          const SizedBox(height: 16),
+          CustomInputFieldWidget(
+            label: 'Lectura del Horómetro (opcional)',
+            controller: horometroController,
+            icon: Icons.timer,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            validator: (value) {
+              final t = value?.trim() ?? '';
+              if (t.isEmpty) return null;
+              final n = double.tryParse(t);
+              return (n == null || n < 0) ? 'Ingrese un número válido' : null;
+            },
+          ),
+        ],
 
         // ⚙️ COMPUERTA LÓGICA DE ENCLAVAMIENTO (Accesorios)
         if (selectedEquipo != null && mostrarAccesorios)

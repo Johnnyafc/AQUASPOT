@@ -73,6 +73,17 @@ class ResumenTicketDash extends Equatable {
   // 🔍 Diagnóstico técnico de fallas (categoría / falla / razones).
   final List<DiagnosticoFallaDash> diagnosticos;
 
+  // ⏱️ Horas-hombre y trazabilidad operativa de mano de obra
+  final String estadoCodigo;
+  final bool enProcesoTrabajo;
+  final bool trabajoIniciado;
+  final bool esMantenimientoInterno;
+  final bool esVentaRepuesto;
+  final bool evaluado;
+  final double? horasHombre;
+  final DateTime? fechaEvaluacion;
+  final List<ActividadHHDash> actividadesHH;
+
   const ResumenTicketDash({
     required this.id,
     required this.clienteId,
@@ -95,6 +106,15 @@ class ResumenTicketDash extends Equatable {
     this.dictamenGarantia,
     this.documentos = const {},
     this.diagnosticos = const [],
+    this.estadoCodigo = '',
+    this.enProcesoTrabajo = false,
+    this.trabajoIniciado = false,
+    this.esMantenimientoInterno = false,
+    this.esVentaRepuesto = false,
+    this.evaluado = false,
+    this.horasHombre,
+    this.fechaEvaluacion,
+    this.actividadesHH = const [],
   });
 
   @override
@@ -120,7 +140,29 @@ class ResumenTicketDash extends Equatable {
         dictamenGarantia,
         documentos,
         diagnosticos,
+        estadoCodigo,
+        enProcesoTrabajo,
+        trabajoIniciado,
+        esMantenimientoInterno,
+        esVentaRepuesto,
+        evaluado,
+        horasHombre,
+        fechaEvaluacion,
+        actividadesHH,
       ];
+}
+
+class ActividadHHDash extends Equatable {
+  final String nombre;
+  final double horas;
+
+  const ActividadHHDash({
+    required this.nombre,
+    required this.horas,
+  });
+
+  @override
+  List<Object?> get props => [nombre, horas];
 }
 
 // ⏱️ Tiempo TOTAL que un proceso le dedicó a un ticket, atribuido a una

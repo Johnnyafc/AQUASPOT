@@ -226,7 +226,7 @@ class _AgregarDiagnosticoFallaPageState extends State<AgregarDiagnosticoFallaPag
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(state.message.isNotEmpty ? state.message : 'Diagnóstico guardado.'), backgroundColor: Colors.green),
           );
-          Navigator.pop(context);
+          Navigator.pop(context, List<DiagnosticoFallaEntity>.of(_seleccionadas));
         } else if (state.status == TicketStatus.error) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(state.message.isNotEmpty ? state.message : 'No se pudo guardar el diagnóstico.'), backgroundColor: Colors.red),

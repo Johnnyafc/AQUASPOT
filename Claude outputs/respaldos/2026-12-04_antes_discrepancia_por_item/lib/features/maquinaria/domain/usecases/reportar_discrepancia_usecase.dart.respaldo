@@ -1,0 +1,153 @@
+// lib/features/maquinaria/domain/usecases/reportar_discrepancia_usecase.dart
+//
+// Quien debía recibir el activo no está de acuerdo con su estado: sube las fotos, crea la OT
+// (correctiva de mantenimiento interno) y deja la discrepancia pendiente en el movimiento.
+// Una sola por movimiento; mientras esté pendiente la recepción no puede confirmarse.
+
+import 'package:dartz/dartz.dart';
+
+import 'package:aquaspot_postventa/core/enum/rol_usuario.dart';
+import 'package:aquaspot_postventa/core/errors/failures.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/entities/archivo_adjunto.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/entities/mantenimiento_interno_entity.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/repositories/catalogo_activos_mantenimiento_repository.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/services/formulario_mantenimiento_service.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/usecases/adjuntar_evidencias_mantenimiento_usecase.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/usecases/crear_mantenimiento_interno_usecase.dart';
+
+import '../entities/discrepancia_movimiento.dart';
+import '../entities/estado_activo.dart';
+import '../entities/movimiento_maquinaria.dart';
+import '../entities/persona_movimiento.dart';
+import '../repositories/maquinaria_repository.dart';
+import '../services/discrepancia_service.dart';
+import '../services/hallazgos_service.dart';
+import 'anular_ot_discrepancia_usecase.dart';
+
+class ReportarDiscrepanciaUseCase {
+  final IMaquinariaRepository maquinaria;
+  final CrearMantenimientoInternoUseCase crear;
+  final AdjuntarEvidenciasMantenimientoUseCase adjuntar;
+  final ICatalogoActivosMantenimientoRepository catalogo;
+  final AnularOtDiscrepanciaUseCase anularOt;
+
+  ReportarDiscrepanciaUseCase({
+    required this.maquinaria,
+    required this.crear,
+    required this.adjuntar,
+    required this.catalogo,
+    required this.anularOt,
+  });
+
+  Future<Either<Failure, DiscrepanciaMovimiento>> call(
+    MovimientoMaquinaria m, {
+    required TipoActivoMaquinaria activo,
+    required String serie,
+    required String observacion,
+    required List<ArchivoAdjunto> fotos,
+    required PersonaMovimiento usuario,
+    required RolUsuario rol,
+    DateTime? ahora,
+  }) async {
+    final momento = ahora ?? DateTime.now();
+    if (!DiscrepanciaService.puedeReportar(m)) {
+      return const Left(ValidationFailure(
+        'Este movimiento ya está confirmado o ya tiene una discrepancia.',
+      ));
+    }
+    final errores = DiscrepanciaService.validarReporte(
+      observacion: observacion,
+      cantidadFotos: fotos.length,
+    );
+    if (errores.isNotEmpty) return Left(ValidationFailure(errores.join('\n')));
+
+    // 1) Fotos: se suben en orden; si una falla, no se sigue.
+    final urls = <String>[];
+    for (final foto in fotos) {
+      final subida = await maquinaria.subirArchivo(
+        foto,
+        movimientoId: m.id,
+        carpeta: 'discrepancia',
+      );
+      final fallo = subida.fold<Failure?>((f) => f, (_) => null);
+      if (fallo != null) return Left(fallo);
+      urls.add(subida.getOrElse(() => ''));
+    }
+
+    // 2) OT correctiva del activo, con la observación como detalle.
+    final leido = await catalogo.obtener();
+    final falloCatalogo = leido.fold<Failure?>((f) => f, (_) => null);
+    if (falloCatalogo != null) return Left(falloCatalogo);
+    final series = FormularioMantenimientoService.combinarCatalogo(
+      leido.getOrElse(() => const <String, List<String>>{}),
+    );
+    final seriesBomba =
+        (series[TipoActivoMantenimiento.bombaTransferencia] ?? const <String>[]).toSet();
+    final esMaquina = activo == TipoActivoMaquinaria.maquina;
+    final datos = DatosMantenimientoInterno(
+      tipoMantenimiento: TipoMantenimiento.correctivo,
+      tipoActivo: HallazgosService.tipoActivoMantenimiento(activo, serie, seriesBomba),
+      serieOPlaca: serie,
+      horometro: esMaquina ? m.horometro : null,
+      fechaHora: m.fecha,
+      detalle: DiscrepanciaService.detalleOt(
+        codigoMovimiento: m.codigo,
+        observacion: observacion,
+        porNombre: usuario.nombre,
+      ),
+      cantidadFotos: urls.length,
+      tieneFotoLectura: esMaquina && m.urlFotoHorometro != null,
+    );
+    final creado = await crear(
+      datos,
+      usuarioNombre: usuario.nombre,
+      rol: rol,
+      ahora: momento,
+      catalogo: series,
+    );
+    return creado.fold<Future<Either<Failure, DiscrepanciaMovimiento>>>(
+      (f) async => Left(f),
+      (ticket) async {
+        final adjuntado = await adjuntar(
+          ticket,
+          urls,
+          urlFotoLectura: esMaquina ? m.urlFotoHorometro : null,
+        );
+        final falloAdjuntar = adjuntado.fold<Failure?>((f) => f, (_) => null);
+        if (falloAdjuntar != null) {
+          await _anularHuerfana(ticket.id, usuario, rol);
+          return Left(falloAdjuntar);
+        }
+
+        // 3) La discrepancia queda pendiente en el movimiento.
+        final d = DiscrepanciaMovimiento(
+          observacion: observacion.trim(),
+          fotosUrls: urls,
+          activoTipo: activo.name,
+          serie: serie,
+          ticketId: ticket.id,
+          porUid: usuario.uid,
+          porNombre: usuario.nombre,
+          fecha: momento,
+        );
+        final guardado = await maquinaria.registrarDiscrepancia(m.id, d);
+        final falloGuardar = guardado.fold<Failure?>((f) => f, (_) => null);
+        if (falloGuardar != null) {
+          // El reporte no quedó en el movimiento (otro lo reportó, ya se confirmó o falló la red):
+          // la OT recién creada no debe quedar huérfana.
+          await _anularHuerfana(ticket.id, usuario, rol);
+          return Left(falloGuardar);
+        }
+        return Right(d);
+      },
+    );
+  }
+
+  Future<void> _anularHuerfana(String ticketId, PersonaMovimiento usuario, RolUsuario rol) =>
+      anularOt(
+        ticketId,
+        motivo: 'EL REPORTE DE DISCREPANCIA NO SE PUDO GUARDAR',
+        usuarioNombre: usuario.nombre,
+        rol: rol.name,
+      );
+}

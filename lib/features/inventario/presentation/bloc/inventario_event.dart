@@ -1,5 +1,24 @@
 import 'dart:typed_data';
 import 'package:equatable/equatable.dart';
+import '../../domain/entities/item_inventario_entity.dart';
+
+/// Llega desde la escucha en tiempo real (uso interno del bloc).
+class InventarioActualizadoEvent extends InventarioEvent {
+  final List<ItemInventarioEntity> items;
+  const InventarioActualizadoEvent(this.items);
+
+  @override
+  List<Object?> get props => [items];
+}
+
+/// La escucha en tiempo real falló (uso interno del bloc).
+class InventarioEscuchaFallidaEvent extends InventarioEvent {
+  final String mensaje;
+  const InventarioEscuchaFallidaEvent(this.mensaje);
+
+  @override
+  List<Object?> get props => [mensaje];
+}
 
 abstract class InventarioEvent extends Equatable {
   const InventarioEvent();

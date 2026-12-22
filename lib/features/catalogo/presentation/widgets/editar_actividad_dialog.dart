@@ -2,6 +2,9 @@
 import 'package:flutter/material.dart';
 import '../../domain/entities/actividad_catalogo_entity.dart';
 import '../../domain/entities/item_catalogo_entity.dart';
+import '../../domain/services/costo_repuesto_service.dart';
+import '../../../inventario/domain/entities/item_inventario_entity.dart';
+import 'buscador_inventario_dialog.dart';
 
 class EditarActividadDialog extends StatefulWidget {
   final ActividadCatalogoEntity? actividad;
@@ -11,6 +14,8 @@ class EditarActividadDialog extends StatefulWidget {
   // (no se permite repetirlos, para no pisar otra actividad).
   final String? codigoSugerido;
   final Set<String> codigosOcupados;
+  // Inventario de Bodega para el buscador; si es null se carga del inventario real.
+  final List<ItemInventarioEntity>? inventario;
 
   const EditarActividadDialog({
     super.key,
@@ -19,6 +24,7 @@ class EditarActividadDialog extends StatefulWidget {
     required this.onGuardar,
     this.codigoSugerido,
     this.codigosOcupados = const {},
+    this.inventario,
   });
 
   static Future<void> mostrar(
@@ -28,6 +34,7 @@ class EditarActividadDialog extends StatefulWidget {
     required Function(ActividadCatalogoEntity) onGuardar,
     String? codigoSugerido,
     Set<String> codigosOcupados = const {},
+    List<ItemInventarioEntity>? inventario,
   }) {
     return showDialog(
       context: context,
@@ -38,6 +45,7 @@ class EditarActividadDialog extends StatefulWidget {
         onGuardar: onGuardar,
         codigoSugerido: codigoSugerido,
         codigosOcupados: codigosOcupados,
+        inventario: inventario,
       ),
     );
   }
@@ -84,75 +92,82 @@ class _EditarActividadDialogState extends State<EditarActividadDialog> {
     super.dispose();
   }
 
-  void _agregarItem(bool esInterno) {
-    final codCtrl = TextEditingController();
-    final descCtrl = TextEditingController();
-    final uniCtrl = TextEditingController(text: 'UNIDAD');
-    final cantCtrl = TextEditingController(text: '1.0');
+  bool get _conCostos => CostoRepuestoService.aplicaParaEquipo(widget.equipo);
+  // Cosechadora y Contador no tienen propuesta comercial: una sola lista de repuestos.
+  bool get _unaSolaLista => _conCostos;
 
-    showDialog(
+  String _num(double? v) => v == null ? '' : (v % 1 == 0 ? v.toInt().toString() : v.toString());
+
+  Future<void> _editarItem(bool esInterno, {int? index}) async {
+    final lista = esInterno ? _itemsInternos : _itemsComerciales;
+    final actual = index == null ? null : lista[index];
+    final res = await showDialog<ItemCatalogoEntity>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(esInterno ? 'Agregar Repuesto/Insumo (Taller)' : 'Agregar Ítem Comercial (Venta)'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: codCtrl,
-                decoration: const InputDecoration(labelText: 'Código (ej. HID00355)', border: OutlineInputBorder()),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: descCtrl,
-                decoration: const InputDecoration(labelText: 'Descripción del ítem', border: OutlineInputBorder()),
-              ),
-              const SizedBox(height: 10),
-              Row(
+      builder: (_) => _DialogoItemPlan(
+        inicial: actual,
+        esInterno: esInterno,
+        conCostos: _conCostos,
+        inventario: widget.inventario,
+      ),
+    );
+    if (res == null || !mounted) return;
+    setState(() {
+      if (index == null) {
+        lista.add(res);
+      } else {
+        lista[index] = res;
+      }
+    });
+  }
+
+  Widget _seccionItems(String titulo, bool esInterno) {
+    final lista = esInterno ? _itemsInternos : _itemsComerciales;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(child: Text(titulo, style: const TextStyle(fontWeight: FontWeight.bold))),
+            TextButton.icon(
+              key: Key(esInterno ? 'btn_agregar_item_interno' : 'btn_agregar_item_comercial'),
+              onPressed: () => _editarItem(esInterno),
+              icon: const Icon(Icons.add, size: 16),
+              label: const Text('Agregar'),
+            ),
+          ],
+        ),
+        if (lista.isEmpty)
+          Text(esInterno ? 'No hay ítems internos configurados.' : 'No hay ítems comerciales configurados.',
+              style: const TextStyle(fontSize: 12, color: Colors.grey))
+        else
+          ...lista.asMap().entries.map((e) {
+            final it = e.value;
+            final precios = _conCostos && it.costoUnitario != null
+                ? ' · Costo U \$${_num(it.costoUnitario)} · PVP U \$${_num(it.pvpUnitario)}'
+                : '';
+            return ListTile(
+              dense: true,
+              title: Text(it.codigo.isEmpty ? it.descripcion : '${it.codigo} - ${it.descripcion}'),
+              subtitle: Text('Cantidad: ${it.cantidad} ${it.unidad}$precios'),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Expanded(
-                    child: TextField(
-                      controller: uniCtrl,
-                      decoration: const InputDecoration(labelText: 'Unidad (UNIDAD, HH, CM)', border: OutlineInputBorder()),
-                    ),
+                  IconButton(
+                    icon: const Icon(Icons.edit, color: Color(0xFF005A9C), size: 18),
+                    tooltip: 'Editar',
+                    onPressed: () => _editarItem(esInterno, index: e.key),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: TextField(
-                      controller: cantCtrl,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: 'Cantidad', border: OutlineInputBorder()),
-                    ),
+                  IconButton(
+                    icon: const Icon(Icons.delete, color: Colors.red, size: 18),
+                    tooltip: 'Quitar',
+                    onPressed: () => setState(() => lista.removeAt(e.key)),
                   ),
                 ],
               ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('CANCELAR')),
-          ElevatedButton(
-            onPressed: () {
-              if (codCtrl.text.trim().isEmpty || descCtrl.text.trim().isEmpty) return;
-              final nuevo = ItemCatalogoEntity(
-                codigo: codCtrl.text.trim().toUpperCase(),
-                descripcion: descCtrl.text.trim(),
-                unidad: uniCtrl.text.trim().toUpperCase(),
-                cantidad: double.tryParse(cantCtrl.text.trim()) ?? 1.0,
-              );
-              setState(() {
-                if (esInterno) {
-                  _itemsInternos.add(nuevo);
-                } else {
-                  _itemsComerciales.add(nuevo);
-                }
-              });
-              Navigator.pop(ctx);
-            },
-            child: const Text('AGREGAR'),
-          ),
-        ],
-      ),
+            );
+          }),
+      ],
     );
   }
 
@@ -264,54 +279,12 @@ class _EditarActividadDialogState extends State<EditarActividadDialog> {
                 ),
                 const SizedBox(height: 16),
                 const Divider(),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('Repuestos e Insumos (Internos)', style: TextStyle(fontWeight: FontWeight.bold)),
-                    TextButton.icon(
-                      onPressed: () => _agregarItem(true),
-                      icon: const Icon(Icons.add, size: 16),
-                      label: const Text('Agregar'),
-                    ),
-                  ],
-                ),
-                if (_itemsInternos.isEmpty)
-                  const Text('No hay ítems internos configurados.', style: TextStyle(fontSize: 12, color: Colors.grey))
-                else
-                  ..._itemsInternos.map((it) => ListTile(
-                        dense: true,
-                        title: Text('${it.codigo} - ${it.descripcion}'),
-                        subtitle: Text('Cantidad: ${it.cantidad} ${it.unidad}'),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete, color: Colors.red, size: 18),
-                          onPressed: () => setState(() => _itemsInternos.remove(it)),
-                        ),
-                      )),
-                const SizedBox(height: 16),
-                const Divider(),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('Ítems para Cotización (Comercial)', style: TextStyle(fontWeight: FontWeight.bold)),
-                    TextButton.icon(
-                      onPressed: () => _agregarItem(false),
-                      icon: const Icon(Icons.add, size: 16),
-                      label: const Text('Agregar'),
-                    ),
-                  ],
-                ),
-                if (_itemsComerciales.isEmpty)
-                  const Text('No hay ítems comerciales configurados.', style: TextStyle(fontSize: 12, color: Colors.grey))
-                else
-                  ..._itemsComerciales.map((it) => ListTile(
-                        dense: true,
-                        title: Text('${it.codigo} - ${it.descripcion}'),
-                        subtitle: Text('Cantidad: ${it.cantidad} ${it.unidad}'),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete, color: Colors.red, size: 18),
-                          onPressed: () => setState(() => _itemsComerciales.remove(it)),
-                        ),
-                      )),
+                _seccionItems(_unaSolaLista ? 'Repuestos e Insumos' : 'Repuestos e Insumos (Internos)', true),
+                if (!_unaSolaLista) ...[
+                  const SizedBox(height: 16),
+                  const Divider(),
+                  _seccionItems('Ítems para Cotización (Comercial)', false),
+                ],
               ],
             ),
           ),
@@ -324,6 +297,180 @@ class _EditarActividadDialogState extends State<EditarActividadDialog> {
           style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF005A9C), foregroundColor: Colors.white),
           child: const Text('GUARDAR ACTIVIDAD'),
         ),
+      ],
+    );
+  }
+}
+
+
+/// Alta / edición de un ítem (repuesto o insumo) de una actividad del Plan
+/// Maestro. Se puede buscar en Bodega (autollena código, descripción y unidad)
+/// o escribir a mano (el código puede quedar vacío; la descripción es obligatoria).
+/// Con [conCostos] (Cosechadora / Contador) pide Costo U, Factor y PVP U.
+class _DialogoItemPlan extends StatefulWidget {
+  final ItemCatalogoEntity? inicial;
+  final bool esInterno;
+  final bool conCostos;
+  final List<ItemInventarioEntity>? inventario;
+
+  const _DialogoItemPlan({this.inicial, required this.esInterno, required this.conCostos, this.inventario});
+
+  @override
+  State<_DialogoItemPlan> createState() => _DialogoItemPlanState();
+}
+
+class _DialogoItemPlanState extends State<_DialogoItemPlan> {
+  static String _f(double? v) => v == null ? '' : (v % 1 == 0 ? v.toInt().toString() : v.toString());
+
+  late final _codigo = TextEditingController(text: widget.inicial?.codigo ?? '');
+  late final _descripcion = TextEditingController(text: widget.inicial?.descripcion ?? '');
+  late final _unidad = TextEditingController(text: widget.inicial?.unidad ?? 'UNIDAD');
+  late final _cantidad = TextEditingController(text: _f(widget.inicial?.cantidad ?? 1.0));
+  late final _costo = TextEditingController(text: _f(widget.inicial?.costoUnitario));
+  late final _factor = TextEditingController(text: _f(widget.inicial?.factorPvp ?? CostoRepuestoService.factorPvpDefecto));
+  late final _pvp = TextEditingController(text: _f(widget.inicial?.pvpUnitario));
+  String _error = '';
+
+  @override
+  void dispose() {
+    for (final c in [_codigo, _descripcion, _unidad, _cantidad, _costo, _factor, _pvp]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _buscarEnBodega() async {
+    final it = await BuscadorInventarioDialog.mostrar(context, inventario: widget.inventario);
+    if (it == null || !mounted) return;
+    setState(() {
+      _codigo.text = it.codigo;
+      _descripcion.text = it.descripcion;
+      _unidad.text = it.unidad;
+      if (widget.conCostos && it.costoUnitario != null && it.costoUnitario! > 0) {
+        _costo.text = _f(it.costoUnitario);
+        _recalcularPvp();
+      }
+    });
+  }
+
+  void _recalcularPvp() {
+    final pvp = CostoRepuestoService.calcularPvp(
+        CostoRepuestoService.leerNumero(_costo.text), CostoRepuestoService.leerNumero(_factor.text) ?? 0);
+    setState(() => _pvp.text = _f(pvp));
+  }
+
+  void _recalcularFactor() {
+    final fac = CostoRepuestoService.calcularFactor(
+        CostoRepuestoService.leerNumero(_costo.text), CostoRepuestoService.leerNumero(_pvp.text));
+    setState(() {
+      if (fac != null) _factor.text = _f(fac);
+    });
+  }
+
+  void _aceptar() {
+    final descripcion = _descripcion.text.trim();
+    if (descripcion.isEmpty) return setState(() => _error = 'La descripción es obligatoria.');
+    final cantidad = CostoRepuestoService.leerNumero(_cantidad.text);
+    if (cantidad == null || cantidad < 0) return setState(() => _error = 'Escriba una cantidad válida.');
+    double? costo;
+    double? pvp;
+    var factor = CostoRepuestoService.factorPvpDefecto;
+    if (widget.conCostos) {
+      costo = CostoRepuestoService.leerNumero(_costo.text);
+      pvp = CostoRepuestoService.leerNumero(_pvp.text);
+      factor = CostoRepuestoService.leerNumero(_factor.text) ?? factor;
+      final errores = CostoRepuestoService.validar(
+          cantidad: cantidad, costoUnitario: costo, pvpUnitario: pvp, factor: factor);
+      if (errores.isNotEmpty) return setState(() => _error = errores.first);
+    }
+    Navigator.of(context).pop(ItemCatalogoEntity(
+      codigo: _codigo.text.trim().toUpperCase(),
+      descripcion: descripcion,
+      unidad: _unidad.text.trim().isEmpty ? 'UNIDAD' : _unidad.text.trim().toUpperCase(),
+      cantidad: cantidad,
+      costoUnitario: costo,
+      factorPvp: factor,
+      pvpUnitario: pvp,
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const teclado = TextInputType.numberWithOptions(decimal: true);
+    InputDecoration deco(String t) => InputDecoration(labelText: t, border: const OutlineInputBorder(), isDense: true);
+    final editando = widget.inicial != null;
+    return AlertDialog(
+      title: Text(editando
+          ? 'Editar ítem'
+          : (widget.esInterno ? 'Agregar Repuesto/Insumo (Taller)' : 'Agregar Ítem Comercial (Venta)')),
+      content: SizedBox(
+        width: 460,
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            OutlinedButton.icon(
+              key: const Key('btn_buscar_en_bodega'),
+              onPressed: _buscarEnBodega,
+              icon: const Icon(Icons.search),
+              label: const Text('Buscar en Bodega'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+            ),
+            const SizedBox(height: 10),
+            TextField(key: const Key('item_campo_codigo'), controller: _codigo, decoration: deco('Código (opcional, ej. HID00355)')),
+            const SizedBox(height: 10),
+            TextField(key: const Key('item_campo_descripcion'), controller: _descripcion, decoration: deco('Descripción del ítem *')),
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(child: TextField(controller: _unidad, decoration: deco('Unidad (UNIDAD, HH, CM)'))),
+              const SizedBox(width: 10),
+              Expanded(child: TextField(key: const Key('item_campo_cantidad'), controller: _cantidad, keyboardType: teclado, decoration: deco('Cantidad'))),
+            ]),
+            if (widget.conCostos) ...[
+              const SizedBox(height: 14),
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text('Costos (PVP U = Costo U / Factor)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+              ),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(
+                  child: TextField(
+                    key: const Key('item_campo_costo'),
+                    controller: _costo,
+                    keyboardType: teclado,
+                    onChanged: (_) => _recalcularPvp(),
+                    decoration: deco('Costo U (\$)'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextField(
+                    key: const Key('item_campo_factor'),
+                    controller: _factor,
+                    keyboardType: teclado,
+                    onChanged: (_) => _recalcularPvp(),
+                    decoration: deco('Factor'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextField(
+                    key: const Key('item_campo_pvp'),
+                    controller: _pvp,
+                    keyboardType: teclado,
+                    onChanged: (_) => _recalcularFactor(),
+                    decoration: deco('PVP U (\$)'),
+                  ),
+                ),
+              ]),
+            ],
+            if (_error.isNotEmpty)
+              Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error, style: const TextStyle(color: Colors.red, fontSize: 12))),
+          ]),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('CANCELAR')),
+        ElevatedButton(key: const Key('btn_aceptar_item'), onPressed: _aceptar, child: Text(editando ? 'GUARDAR' : 'AGREGAR')),
       ],
     );
   }

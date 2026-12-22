@@ -77,6 +77,11 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       case 'proceso_trabajo':
       case 'taller':
         return RolUsuario.procesoTrabajo;
+      case 'operador':
+        return RolUsuario.operador;
+      case 'logistica':
+      case 'logística':
+        return RolUsuario.logistica;
       default:
         return RolUsuario.desconocido;
     }

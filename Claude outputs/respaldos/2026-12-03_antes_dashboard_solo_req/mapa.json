@@ -1,0 +1,8 @@
+{
+  "tema": "dashboard_solo_req",
+  "archivos": {
+    "lib/features/tickets/presentation/bloc/dashboard_bloc.dart": "dashboard_bloc.dart.respaldo",
+    "lib/features/tickets/presentation/pages/dashboard_tickets_page.dart": "dashboard_tickets_page.dart.respaldo"
+  },
+  "nuevos": []
+}

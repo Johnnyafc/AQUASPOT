@@ -15,8 +15,25 @@ Set<OpcionMenu> ve(RolUsuario rol, {String email = 'x@aquaspot.ec'}) => M.visibl
 
 void main() {
   group('Permisos por rol (iguales al menú anterior)', () {
-    test('Técnico: solo Recepción Bodega', () {
-      expect(ve(RolUsuario.tecnico), {OpcionMenu.recepcionBodega});
+    test('Técnico: Recepción Bodega y Maquinaria', () {
+      expect(ve(RolUsuario.tecnico),
+          {
+            OpcionMenu.recepcionBodega,
+            OpcionMenu.solicitudMateriales,
+            OpcionMenu.salidaMaquina,
+            OpcionMenu.retornoMaquina,
+            OpcionMenu.confirmarRecepcionMaquina
+          });
+    });
+
+    test('Operador: solo confirmar la recepción de máquinas (ni Biblioteca ni tickets)', () {
+      expect(ve(RolUsuario.operador),
+          {OpcionMenu.retornoMaquina, OpcionMenu.confirmarRecepcionMaquina});
+    });
+
+    test('Logística: solo ve Estado de maquinaria y Discrepancias de accesorios', () {
+      expect(ve(RolUsuario.logistica),
+          {OpcionMenu.estadoMaquinaria, OpcionMenu.accesoriosFaltantes});
     });
 
     test('Requerimiento: Crear Ticket y Biblioteca', () {
@@ -38,6 +55,7 @@ void main() {
         OpcionMenu.procesoTrabajo,
         OpcionMenu.procesoTrabajoOt,
         OpcionMenu.recepcionBodega,
+        OpcionMenu.solicitudMateriales,
         OpcionMenu.garantias,
         OpcionMenu.catalogoActividades,
         OpcionMenu.revisionCodigosPlanMaestro,
@@ -46,6 +64,12 @@ void main() {
         OpcionMenu.tecnicos,
         OpcionMenu.metricasFallas,
         OpcionMenu.fallasTicketsAntiguos,
+        OpcionMenu.salidaMaquina,
+        OpcionMenu.retornoMaquina,
+        OpcionMenu.confirmarRecepcionMaquina,
+        OpcionMenu.validarDiscrepanciaMaquina,
+        OpcionMenu.estadoMaquinaria,
+        OpcionMenu.reporteMaquinaria,
       });
     });
 
@@ -65,7 +89,12 @@ void main() {
       expect(ve(RolUsuario.costos), {OpcionMenu.biblioteca, OpcionMenu.crearProyecto, OpcionMenu.creacionCodigos});
       expect(ve(RolUsuario.compras),
           {OpcionMenu.biblioteca, OpcionMenu.compras, OpcionMenu.validacionBodegaCompras, OpcionMenu.inventario});
-      expect(ve(RolUsuario.bodega), {OpcionMenu.biblioteca, OpcionMenu.despachoBodega, OpcionMenu.inventario});
+      expect(ve(RolUsuario.bodega),
+          {OpcionMenu.biblioteca, OpcionMenu.despachoBodega, OpcionMenu.inventario, OpcionMenu.solicitudMateriales});
+      // Compras y Costos no la ven.
+      expect(ve(RolUsuario.compras), isNot(contains(OpcionMenu.solicitudMateriales)));
+      expect(ve(RolUsuario.costos), isNot(contains(OpcionMenu.solicitudMateriales)));
+      expect(ve(RolUsuario.operador), isNot(contains(OpcionMenu.solicitudMateriales)));
     });
 
     test('Admin ve todo menos las opciones de la cuenta maestra, sin repetir Inventario', () {
@@ -85,6 +114,11 @@ void main() {
       for (final o in OpcionMenu.values) {
         expect(M.datos[o], isNotNull, reason: o.name);
       }
+    });
+
+    test('visibilidad: admin ve / supervisor no', () {
+      expect(ve(RolUsuario.admin), contains(OpcionMenu.reporteSemanal));
+      expect(ve(RolUsuario.supervisor), isNot(contains(OpcionMenu.reporteSemanal)));
     });
   });
 
@@ -108,6 +142,13 @@ void main() {
       expect(M.buscar(todas, 'preventivo'), [OpcionMenu.planPreventivo]);
       expect(M.buscar(todas, 'picking'), [OpcionMenu.despachoBodega]);
       expect(M.buscar(todas, 'plan maestro codigos'), [OpcionMenu.revisionCodigosPlanMaestro]);
+    });
+
+    test('Maquinaria: se encuentra por palabras clave', () {
+      expect(M.buscar(todas, 'salida maquina'), [OpcionMenu.salidaMaquina]);
+      expect(M.buscar(todas, 'confirmar recibir'), [OpcionMenu.confirmarRecepcionMaquina]);
+      expect(M.buscar(todas, 'reporte excel'), [OpcionMenu.reporteMaquinaria]);
+      expect(M.buscar(todas, 'historial taller'), [OpcionMenu.estadoMaquinaria]);
     });
 
     test('Vacío devuelve todo; sin coincidencias, nada', () {

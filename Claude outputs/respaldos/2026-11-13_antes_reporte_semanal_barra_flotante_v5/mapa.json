@@ -1,0 +1,8 @@
+{
+  "tema": "reporte_semanal_barra_flotante_v5",
+  "archivos": {
+    "lib/features/reportes/presentation/widgets/barra_filtros_reporte_widget.dart": "barra_filtros_reporte_widget.dart.respaldo",
+    "test/features/reportes/barra_filtros_reporte_widget_test.dart": "barra_filtros_reporte_widget_test.dart.respaldo"
+  },
+  "nuevos": []
+}

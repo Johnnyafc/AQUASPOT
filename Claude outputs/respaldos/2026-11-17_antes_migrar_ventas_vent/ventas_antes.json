@@ -1,0 +1,5690 @@
+{
+ "plan": [
+  {
+   "viejo": "REQ-00106",
+   "nuevo": "VENT-00001",
+   "creado": "2026-10-29T19:22:33.347Z",
+   "ticket": {
+    "name": "projects/aquaspot-postventa/databases/(default)/documents/tickets/REQ-00106",
+    "fields": {
+     "fechaNoRequiereCompras": {
+      "nullValue": null
+     },
+     "telefonoContacto": {
+      "stringValue": "+593 99 441 9221"
+     },
+     "accesoriosRecibidos": {
+      "nullValue": null
+     },
+     "evidenciaTrabajo": {
+      "nullValue": null
+     },
+     "urlGuiaRemision": {
+      "nullValue": null
+     },
+     "pdfActaUrl": {
+      "nullValue": null
+     },
+     "fueModificado": {
+      "booleanValue": false
+     },
+     "medioContacto": {
+      "stringValue": "whatsapp"
+     },
+     "isCostosCompletado": {
+      "booleanValue": false
+     },
+     "horometro": {
+      "nullValue": null
+     },
+     "procesoTrabajoUrls": {
+      "arrayValue": {}
+     },
+     "necesitaAsistenciaTecnica": {
+      "booleanValue": false
+     },
+     "gestionCompras": {
+      "nullValue": null
+     },
+     "nombreContacto": {
+      "stringValue": "JOSE CUEVA"
+     },
+     "evaluacionTecnica": {
+      "mapValue": {
+       "fields": {
+        "numeroOVGarantia": {
+         "nullValue": null
+        },
+        "repuestosTaller": {
+         "arrayValue": {}
+        },
+        "urlPdfRevisionTecnicaAntigua": {
+         "nullValue": null
+        },
+        "totalHorasHombre": {
+         "nullValue": null
+        },
+        "urlsAdjuntosPdfGarantia": {
+         "nullValue": null
+        },
+        "urlsAdjuntosPdf": {
+         "arrayValue": {}
+        },
+        "urlProformaExcel": {
+         "nullValue": null
+        },
+        "repuestosComercial": {
+         "arrayValue": {}
+        },
+        "actividades": {
+         "arrayValue": {}
+        },
+        "observacion": {
+         "stringValue": ""
+        }
+       }
+      }
+     },
+     "isComprasCompletado": {
+      "booleanValue": false
+     },
+     "esGarantia": {
+      "booleanValue": false
+     },
+     "codigoOrdenVenta": {
+      "arrayValue": {}
+     },
+     "responsableFacturacion": {
+      "stringValue": ""
+     },
+     "diagnosticoFallas": {
+      "arrayValue": {}
+     },
+     "codigoOrdenCompra": {
+      "arrayValue": {}
+     },
+     "notasRecepcion": {
+      "nullValue": null
+     },
+     "trabajoIniciado": {
+      "booleanValue": false
+     },
+     "marca": {
+      "stringValue": "NO ESPECIFICADA"
+     },
+     "codigoProyecto": {
+      "nullValue": null
+     },
+     "emailContacto": {
+      "stringValue": "asistentecompras7@grupofajardo.com.ec"
+     },
+     "tipoGarantia": {
+      "stringValue": ""
+     },
+     "urlFactura": {
+      "nullValue": null
+     },
+     "proforma": {
+      "mapValue": {
+       "fields": {
+        "pdfUrls": {
+         "arrayValue": {
+          "values": [
+           {
+            "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00106%2Fcomercial%2Fproforma_pdf_1794416912429_Ordenes_Venta_1002.pdf?alt=media&token=b137d8f2-5070-4af3-8e69-37320afa27ac"
+           }
+          ]
+         }
+        },
+        "excelUrls": {
+         "arrayValue": {}
+        },
+        "observacion": {
+         "stringValue": ""
+        }
+       }
+      }
+     },
+     "lugarAtencion": {
+      "stringValue": "noAplica"
+     },
+     "clienteId": {
+      "stringValue": "FAJARDO"
+     },
+     "tecnicosAsignados": {
+      "arrayValue": {}
+     },
+     "esRegistroCompleto": {
+      "booleanValue": true
+     },
+     "urlInformeTecnico": {
+      "nullValue": null
+     },
+     "materialesValidadosEnTaller": {
+      "booleanValue": false
+     },
+     "urlsCotizacionCompras": {
+      "arrayValue": {}
+     },
+     "fotosUrls": {
+      "arrayValue": {}
+     },
+     "fechaValidacionMaterialesTaller": {
+      "nullValue": null
+     },
+     "numeroOrdenVenta": {
+      "nullValue": null
+     },
+     "itemsCompra": {
+      "arrayValue": {}
+     },
+     "numeroSerie": {
+      "nullValue": null
+     },
+     "historialDespachos": {
+      "arrayValue": {}
+     },
+     "sede": {
+      "stringValue": "NINGUNO"
+     },
+     "supervisorNoRequiereCompras": {
+      "nullValue": null
+     },
+     "tiemposOperativos": {
+      "nullValue": null
+     },
+     "urlsAudiosAsistencia": {
+      "arrayValue": {}
+     },
+     "historialEventos": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "CREACIÓN DE REQUERIMIENTO"
+           },
+           "usuarioNombre": {
+            "stringValue": "Diego Travez"
+           },
+           "usuarioRol": {
+            "stringValue": "SUPERVISOR"
+           },
+           "timestamp": {
+            "timestampValue": "2026-10-29T19:22:33.347Z"
+           },
+           "proceso": {
+            "stringValue": "recepcion"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "comercial"
+              }
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "COTIZACIÓN GENERADA: Sin observaciones adicionales."
+           },
+           "usuarioNombre": {
+            "stringValue": "Mercedes Aguirre"
+           },
+           "usuarioRol": {
+            "stringValue": "COMERCIAL"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-11T17:08:33.502Z"
+           },
+           "proceso": {
+            "stringValue": "comercial"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "aprobacionCliente"
+              }
+             ]
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "motivoNoRequiereCompras": {
+      "nullValue": null
+     },
+     "id": {
+      "stringValue": "REQ-00106"
+     },
+     "equipoDetalle": {
+      "nullValue": null
+     },
+     "supervisorValidoMateriales": {
+      "nullValue": null
+     },
+     "equipo": {
+      "stringValue": "Contador"
+     },
+     "fallaReportada": {
+      "stringValue": ""
+     },
+     "lineasRepuestoVenta": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "ELN000078"
+           },
+           "descripcion": {
+            "stringValue": "SOCKET HEMBRA RJ45 ROSCADO"
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidad": {
+            "integerValue": "1"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "23"
+           },
+           "porDeterminar": {
+            "booleanValue": false
+           },
+           "descripcionCliente": {
+            "stringValue": ""
+           },
+           "urlsEvidencia": {
+            "arrayValue": {}
+           },
+           "urlsAudios": {
+            "arrayValue": {}
+           },
+           "existeEnSistema": {
+            "booleanValue": true
+           },
+           "urlsCotizacionProveedor": {
+            "arrayValue": {}
+           },
+           "definidoPor": {
+            "nullValue": null
+           },
+           "definidoEn": {
+            "nullValue": null
+           },
+           "cotizadaPorCompras": {
+            "booleanValue": false
+           },
+           "cotizadaPor": {
+            "nullValue": null
+           },
+           "cotizadaEn": {
+            "nullValue": null
+           },
+           "fichaCreacion": {
+            "nullValue": null
+           },
+           "codigoCreadoPorCostos": {
+            "booleanValue": false
+           },
+           "codigoCreadoPor": {
+            "nullValue": null
+           },
+           "codigoCreadoEn": {
+            "nullValue": null
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "estadoActual": {
+      "stringValue": "cotizado"
+     },
+     "tipoRequerimiento": {
+      "stringValue": "ventaRepuesto"
+     },
+     "noRequiereCompras": {
+      "booleanValue": false
+     },
+     "ordenesRecepcion": {
+      "arrayValue": {}
+     },
+     "itemsDespachoBodega": {
+      "arrayValue": {}
+     },
+     "campamento": {
+      "stringValue": "ISCA"
+     },
+     "urlsEvidenciasGarantia": {
+      "arrayValue": {}
+     }
+    },
+    "createTime": "2026-10-29T19:22:35.607711Z",
+    "updateTime": "2026-11-11T17:08:35.423423Z"
+   },
+   "facturacion": {
+    "name": "projects/aquaspot-postventa/databases/(default)/documents/facturacion_tickets/REQ-00106",
+    "fields": {
+     "hash_fuentes": {
+      "stringValue": "75b0f89e74a4b52886b1f215aaf0f9bc254c1b118ade5af8c6007bd266e83191"
+     },
+     "clienteId": {
+      "stringValue": "FAJARDO"
+     },
+     "ov_subtotal": {
+      "nullValue": null
+     },
+     "equipo": {
+      "stringValue": "Contador"
+     },
+     "ticketId": {
+      "stringValue": "REQ-00106"
+     },
+     "ovs": {
+      "arrayValue": {}
+     },
+     "dias_ov_a_factura": {
+      "nullValue": null
+     },
+     "factura": {
+      "nullValue": null
+     },
+     "procesado_en": {
+      "timestampValue": "2026-11-13T19:45:45.545Z"
+     },
+     "diferencia_ov_factura": {
+      "nullValue": null
+     },
+     "tipoRequerimiento": {
+      "stringValue": "ventaRepuesto"
+     },
+     "estado": {
+      "stringValue": "proformado_sin_ov"
+     },
+     "errores": {
+      "arrayValue": {}
+     },
+     "version_parser": {
+      "stringValue": "2"
+     },
+     "factura_subtotal": {
+      "nullValue": null
+     },
+     "proforma": {
+      "mapValue": {
+       "fields": {
+        "existe": {
+         "booleanValue": true
+        },
+        "urls": {
+         "arrayValue": {
+          "values": [
+           {
+            "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00106%2Fcomercial%2Fproforma_pdf_1794416912429_Ordenes_Venta_1002.pdf?alt=media&token=b137d8f2-5070-4af3-8e69-37320afa27ac"
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "createTime": "2026-11-12T20:42:35.847531Z",
+    "updateTime": "2026-11-13T19:45:45.571103Z"
+   }
+  },
+  {
+   "viejo": "REQ-00122",
+   "nuevo": "VENT-00002",
+   "creado": "2026-11-06T18:50:19.042Z",
+   "ticket": {
+    "name": "projects/aquaspot-postventa/databases/(default)/documents/tickets/REQ-00122",
+    "fields": {
+     "campamento": {
+      "stringValue": "Produmar"
+     },
+     "proforma": {
+      "mapValue": {
+       "fields": {
+        "excelUrls": {
+         "arrayValue": {}
+        },
+        "pdfUrls": {
+         "arrayValue": {
+          "values": [
+           {
+            "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00122%2Fcomercial%2Fproforma_pdf_1794417048209_OV-SJ-001647.pdf?alt=media&token=85e0f53a-77f7-491a-9705-ff3532970bea"
+           }
+          ]
+         }
+        },
+        "observacion": {
+         "stringValue": ""
+        }
+       }
+      }
+     },
+     "materialesValidadosEnTaller": {
+      "booleanValue": false
+     },
+     "lugarAtencion": {
+      "stringValue": "noAplica"
+     },
+     "tecnicosAsignados": {
+      "arrayValue": {}
+     },
+     "motivoNoRequiereCompras": {
+      "nullValue": null
+     },
+     "codigoOrdenCompra": {
+      "arrayValue": {}
+     },
+     "horometro": {
+      "nullValue": null
+     },
+     "tipoRequerimiento": {
+      "stringValue": "ventaRepuesto"
+     },
+     "urlFactura": {
+      "nullValue": null
+     },
+     "gestionCompras": {
+      "nullValue": null
+     },
+     "fechaValidacionMaterialesTaller": {
+      "nullValue": null
+     },
+     "fueModificado": {
+      "booleanValue": false
+     },
+     "nombreContacto": {
+      "stringValue": "Sergio Molestina"
+     },
+     "marca": {
+      "stringValue": "NO ESPECIFICADA"
+     },
+     "notasRecepcion": {
+      "nullValue": null
+     },
+     "esRegistroCompleto": {
+      "booleanValue": true
+     },
+     "diagnosticoFallas": {
+      "arrayValue": {}
+     },
+     "estadoActual": {
+      "stringValue": "cotizado"
+     },
+     "sede": {
+      "stringValue": "NINGUNO"
+     },
+     "procesoTrabajoUrls": {
+      "arrayValue": {}
+     },
+     "id": {
+      "stringValue": "REQ-00122"
+     },
+     "isCostosCompletado": {
+      "booleanValue": false
+     },
+     "lineasRepuestoVenta": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "cantidad": {
+            "integerValue": "5"
+           },
+           "cotizadaPor": {
+            "stringValue": "Viviana Zambrano"
+           },
+           "urlsAudios": {
+            "arrayValue": {}
+           },
+           "existeEnSistema": {
+            "booleanValue": true
+           },
+           "definidoPor": {
+            "nullValue": null
+           },
+           "urlsEvidencia": {
+            "arrayValue": {}
+           },
+           "fichaCreacion": {
+            "nullValue": null
+           },
+           "cotizadaEn": {
+            "timestampValue": "2026-11-07T15:03:24.747Z"
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "definidoEn": {
+            "nullValue": null
+           },
+           "descripcion": {
+            "stringValue": "UNIDAD DE MANTENIMIENTO FESTO FRL 3/8''"
+           },
+           "descripcionCliente": {
+            "stringValue": ""
+           },
+           "codigoCreadoPor": {
+            "nullValue": null
+           },
+           "codigo": {
+            "stringValue": "NEU000045"
+           },
+           "cotizadaPorCompras": {
+            "booleanValue": true
+           },
+           "codigoCreadoPorCostos": {
+            "booleanValue": false
+           },
+           "urlsCotizacionProveedor": {
+            "arrayValue": {}
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "0"
+           },
+           "codigoCreadoEn": {
+            "nullValue": null
+           },
+           "porDeterminar": {
+            "booleanValue": false
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "equipo": {
+      "stringValue": "Cosechadora"
+     },
+     "evaluacionTecnica": {
+      "mapValue": {
+       "fields": {
+        "totalHorasHombre": {
+         "nullValue": null
+        },
+        "observacion": {
+         "stringValue": ""
+        },
+        "repuestosComercial": {
+         "arrayValue": {}
+        },
+        "actividades": {
+         "arrayValue": {}
+        },
+        "repuestosTaller": {
+         "arrayValue": {}
+        },
+        "urlPdfRevisionTecnicaAntigua": {
+         "nullValue": null
+        },
+        "urlsAdjuntosPdfGarantia": {
+         "nullValue": null
+        },
+        "numeroOVGarantia": {
+         "nullValue": null
+        },
+        "urlProformaExcel": {
+         "nullValue": null
+        },
+        "urlsAdjuntosPdf": {
+         "arrayValue": {}
+        }
+       }
+      }
+     },
+     "numeroSerie": {
+      "nullValue": null
+     },
+     "telefonoContacto": {
+      "stringValue": "991192139"
+     },
+     "esGarantia": {
+      "booleanValue": false
+     },
+     "codigoProyecto": {
+      "nullValue": null
+     },
+     "fechaNoRequiereCompras": {
+      "nullValue": null
+     },
+     "emailContacto": {
+      "stringValue": "sergio.molestina@produmar.com.ec"
+     },
+     "ordenesRecepcion": {
+      "arrayValue": {}
+     },
+     "numeroOrdenVenta": {
+      "nullValue": null
+     },
+     "tiemposOperativos": {
+      "nullValue": null
+     },
+     "urlsEvidenciasGarantia": {
+      "arrayValue": {}
+     },
+     "historialEventos": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "CREACIÓN DE REQUERIMIENTO"
+           },
+           "usuarioNombre": {
+            "stringValue": "Carolina Fiores"
+           },
+           "usuarioRol": {
+            "stringValue": "COMERCIAL"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-06T18:50:19.042Z"
+           },
+           "proceso": {
+            "stringValue": "recepcion"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "compras"
+              }
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "COMPRAS: GESTIÓN DE REPUESTO SIN STOCK COMPLETADA (VENTA DE REPUESTO)"
+           },
+           "usuarioNombre": {
+            "stringValue": "Viviana Zambrano"
+           },
+           "usuarioRol": {
+            "stringValue": "COMPRAS"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-07T15:03:24.747Z"
+           },
+           "proceso": {
+            "stringValue": "compras"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "comercial"
+              }
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "COTIZACIÓN GENERADA: Sin observaciones adicionales."
+           },
+           "usuarioNombre": {
+            "stringValue": "Mercedes Aguirre"
+           },
+           "usuarioRol": {
+            "stringValue": "COMERCIAL"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-11T17:10:49.132Z"
+           },
+           "proceso": {
+            "stringValue": "comercial"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "aprobacionCliente"
+              }
+             ]
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "itemsDespachoBodega": {
+      "arrayValue": {}
+     },
+     "urlsCotizacionCompras": {
+      "arrayValue": {
+       "values": [
+        {
+         "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00122%2Fcotizacion_compras%2F1794063803180_Cotizaci_n_Generada_400004403_2026_11_05__1_.pdf?alt=media&token=2b42c182-74fb-4186-ab35-9f8f321029ff"
+        }
+       ]
+      }
+     },
+     "necesitaAsistenciaTecnica": {
+      "booleanValue": false
+     },
+     "evidenciaTrabajo": {
+      "nullValue": null
+     },
+     "fallaReportada": {
+      "stringValue": ""
+     },
+     "medioContacto": {
+      "stringValue": "whatsapp"
+     },
+     "urlGuiaRemision": {
+      "nullValue": null
+     },
+     "supervisorNoRequiereCompras": {
+      "nullValue": null
+     },
+     "accesoriosRecibidos": {
+      "nullValue": null
+     },
+     "noRequiereCompras": {
+      "booleanValue": false
+     },
+     "urlInformeTecnico": {
+      "nullValue": null
+     },
+     "clienteId": {
+      "stringValue": "Grupo Almar"
+     },
+     "isComprasCompletado": {
+      "booleanValue": false
+     },
+     "historialDespachos": {
+      "arrayValue": {}
+     },
+     "responsableFacturacion": {
+      "stringValue": ""
+     },
+     "supervisorValidoMateriales": {
+      "nullValue": null
+     },
+     "equipoDetalle": {
+      "nullValue": null
+     },
+     "fotosUrls": {
+      "arrayValue": {}
+     },
+     "tipoGarantia": {
+      "stringValue": ""
+     },
+     "urlsAudiosAsistencia": {
+      "arrayValue": {}
+     },
+     "codigoOrdenVenta": {
+      "arrayValue": {}
+     },
+     "trabajoIniciado": {
+      "booleanValue": false
+     },
+     "pdfActaUrl": {
+      "nullValue": null
+     },
+     "itemsCompra": {
+      "arrayValue": {}
+     }
+    },
+    "createTime": "2026-11-06T18:50:18.744079Z",
+    "updateTime": "2026-11-11T17:10:51.530063Z"
+   },
+   "facturacion": {
+    "name": "projects/aquaspot-postventa/databases/(default)/documents/facturacion_tickets/REQ-00122",
+    "fields": {
+     "ticketId": {
+      "stringValue": "REQ-00122"
+     },
+     "errores": {
+      "arrayValue": {}
+     },
+     "version_parser": {
+      "stringValue": "2"
+     },
+     "estado": {
+      "stringValue": "proformado_sin_ov"
+     },
+     "procesado_en": {
+      "timestampValue": "2026-11-13T19:45:54.404Z"
+     },
+     "proforma": {
+      "mapValue": {
+       "fields": {
+        "urls": {
+         "arrayValue": {
+          "values": [
+           {
+            "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00122%2Fcomercial%2Fproforma_pdf_1794417048209_OV-SJ-001647.pdf?alt=media&token=85e0f53a-77f7-491a-9705-ff3532970bea"
+           }
+          ]
+         }
+        },
+        "existe": {
+         "booleanValue": true
+        }
+       }
+      }
+     },
+     "factura_subtotal": {
+      "nullValue": null
+     },
+     "equipo": {
+      "stringValue": "Cosechadora"
+     },
+     "clienteId": {
+      "stringValue": "Grupo Almar"
+     },
+     "dias_ov_a_factura": {
+      "nullValue": null
+     },
+     "tipoRequerimiento": {
+      "stringValue": "ventaRepuesto"
+     },
+     "hash_fuentes": {
+      "stringValue": "b230ef238d78d2cf642749c2160cec5aa2f843c5549cb3564530268d6955c385"
+     },
+     "ovs": {
+      "arrayValue": {}
+     },
+     "ov_subtotal": {
+      "nullValue": null
+     },
+     "diferencia_ov_factura": {
+      "nullValue": null
+     },
+     "factura": {
+      "nullValue": null
+     }
+    },
+    "createTime": "2026-11-12T20:42:51.551390Z",
+    "updateTime": "2026-11-13T19:45:54.420339Z"
+   }
+  },
+  {
+   "viejo": "REQ-00139",
+   "nuevo": "VENT-00003",
+   "creado": "2026-11-11T19:21:57.690Z",
+   "ticket": {
+    "name": "projects/aquaspot-postventa/databases/(default)/documents/tickets/REQ-00139",
+    "fields": {
+     "medioContacto": {
+      "stringValue": "whatsapp"
+     },
+     "codigoOrdenCompra": {
+      "arrayValue": {}
+     },
+     "noRequiereCompras": {
+      "booleanValue": false
+     },
+     "responsableFacturacion": {
+      "stringValue": ""
+     },
+     "urlsEvidenciasGarantia": {
+      "arrayValue": {}
+     },
+     "ordenesRecepcion": {
+      "arrayValue": {}
+     },
+     "gestionCompras": {
+      "nullValue": null
+     },
+     "tipoRequerimiento": {
+      "stringValue": "ventaRepuesto"
+     },
+     "isCostosCompletado": {
+      "booleanValue": false
+     },
+     "accesoriosRecibidos": {
+      "nullValue": null
+     },
+     "supervisorValidoMateriales": {
+      "nullValue": null
+     },
+     "notasRecepcion": {
+      "nullValue": null
+     },
+     "estadoActual": {
+      "stringValue": "cotizado"
+     },
+     "clienteId": {
+      "stringValue": "Grupo Pesfalam"
+     },
+     "equipoDetalle": {
+      "nullValue": null
+     },
+     "sede": {
+      "stringValue": "NINGUNO"
+     },
+     "tiemposOperativos": {
+      "nullValue": null
+     },
+     "proforma": {
+      "mapValue": {
+       "fields": {
+        "excelUrls": {
+         "arrayValue": {}
+        },
+        "pdfUrls": {
+         "arrayValue": {
+          "values": [
+           {
+            "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00139%2Fcomercial%2Fproforma_pdf_1794498731588_COT-SJ-01016..pdf?alt=media&token=3654c76d-5140-4d74-879e-44bed6992416"
+           }
+          ]
+         }
+        },
+        "observacion": {
+         "stringValue": ""
+        }
+       }
+      }
+     },
+     "fotosUrls": {
+      "arrayValue": {}
+     },
+     "lineasRepuestoVenta": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "MEC000029"
+           },
+           "descripcion": {
+            "stringValue": "COUPLING 1020"
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidad": {
+            "integerValue": "1"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "2"
+           },
+           "porDeterminar": {
+            "booleanValue": false
+           },
+           "descripcionCliente": {
+            "stringValue": ""
+           },
+           "urlsEvidencia": {
+            "arrayValue": {}
+           },
+           "urlsAudios": {
+            "arrayValue": {}
+           },
+           "existeEnSistema": {
+            "booleanValue": true
+           },
+           "urlsCotizacionProveedor": {
+            "arrayValue": {}
+           },
+           "definidoPor": {
+            "nullValue": null
+           },
+           "definidoEn": {
+            "nullValue": null
+           },
+           "cotizadaPorCompras": {
+            "booleanValue": false
+           },
+           "cotizadaPor": {
+            "nullValue": null
+           },
+           "cotizadaEn": {
+            "nullValue": null
+           },
+           "fichaCreacion": {
+            "nullValue": null
+           },
+           "codigoCreadoPorCostos": {
+            "booleanValue": false
+           },
+           "codigoCreadoPor": {
+            "nullValue": null
+           },
+           "codigoCreadoEn": {
+            "nullValue": null
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "nombreContacto": {
+      "stringValue": "José aus"
+     },
+     "equipo": {
+      "stringValue": "Cosechadora"
+     },
+     "campamento": {
+      "stringValue": "Aglipesca"
+     },
+     "numeroOrdenVenta": {
+      "nullValue": null
+     },
+     "emailContacto": {
+      "stringValue": "jaus@pesfalan.com.ec"
+     },
+     "codigoProyecto": {
+      "nullValue": null
+     },
+     "evidenciaTrabajo": {
+      "nullValue": null
+     },
+     "historialEventos": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "CREACIÓN DE REQUERIMIENTO"
+           },
+           "usuarioNombre": {
+            "stringValue": "Fabian Moran"
+           },
+           "usuarioRol": {
+            "stringValue": "REQUERIMIENTO"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-11T19:21:57.690Z"
+           },
+           "proceso": {
+            "stringValue": "recepcion"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "comercial"
+              }
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "COTIZACIÓN GENERADA: Sin observaciones adicionales."
+           },
+           "usuarioNombre": {
+            "stringValue": "Mercedes Aguirre"
+           },
+           "usuarioRol": {
+            "stringValue": "COMERCIAL"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-12T15:43:57.287Z"
+           },
+           "proceso": {
+            "stringValue": "comercial"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "aprobacionCliente"
+              }
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "SOLICITUD DE MODIFICACIÓN: ES COUPLING COMPLETO"
+           },
+           "usuarioNombre": {
+            "stringValue": "Mercedes Aguirre"
+           },
+           "usuarioRol": {
+            "stringValue": "COMERCIAL"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-12T15:51:46.390Z"
+           },
+           "proceso": {
+            "stringValue": "aprobacionCliente"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "comercial"
+              }
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "COTIZACIÓN GENERADA: Sin observaciones adicionales."
+           },
+           "usuarioNombre": {
+            "stringValue": "Mercedes Aguirre"
+           },
+           "usuarioRol": {
+            "stringValue": "COMERCIAL"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-12T15:52:12.459Z"
+           },
+           "proceso": {
+            "stringValue": "comercial"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "aprobacionCliente"
+              }
+             ]
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "fallaReportada": {
+      "stringValue": ""
+     },
+     "tipoGarantia": {
+      "stringValue": ""
+     },
+     "fechaNoRequiereCompras": {
+      "nullValue": null
+     },
+     "evaluacionTecnica": {
+      "mapValue": {
+       "fields": {
+        "actividades": {
+         "arrayValue": {}
+        },
+        "urlPdfRevisionTecnicaAntigua": {
+         "nullValue": null
+        },
+        "repuestosComercial": {
+         "arrayValue": {}
+        },
+        "totalHorasHombre": {
+         "integerValue": "0"
+        },
+        "observacion": {
+         "stringValue": ""
+        },
+        "urlProformaExcel": {
+         "nullValue": null
+        },
+        "urlsAdjuntosPdf": {
+         "arrayValue": {}
+        },
+        "repuestosTaller": {
+         "arrayValue": {}
+        },
+        "urlsAdjuntosPdfGarantia": {
+         "arrayValue": {}
+        },
+        "numeroOVGarantia": {
+         "stringValue": ""
+        }
+       }
+      }
+     },
+     "pdfActaUrl": {
+      "nullValue": null
+     },
+     "materialesValidadosEnTaller": {
+      "booleanValue": false
+     },
+     "urlsCotizacionCompras": {
+      "arrayValue": {}
+     },
+     "tecnicosAsignados": {
+      "arrayValue": {}
+     },
+     "id": {
+      "stringValue": "REQ-00139"
+     },
+     "itemsDespachoBodega": {
+      "arrayValue": {}
+     },
+     "urlFactura": {
+      "nullValue": null
+     },
+     "urlsAudiosAsistencia": {
+      "arrayValue": {}
+     },
+     "historialDespachos": {
+      "arrayValue": {}
+     },
+     "diagnosticoFallas": {
+      "arrayValue": {}
+     },
+     "numeroSerie": {
+      "nullValue": null
+     },
+     "codigoOrdenVenta": {
+      "arrayValue": {}
+     },
+     "horometro": {
+      "nullValue": null
+     },
+     "motivoNoRequiereCompras": {
+      "nullValue": null
+     },
+     "lugarAtencion": {
+      "stringValue": "noAplica"
+     },
+     "telefonoContacto": {
+      "stringValue": "099 731 8161"
+     },
+     "fechaValidacionMaterialesTaller": {
+      "nullValue": null
+     },
+     "supervisorNoRequiereCompras": {
+      "nullValue": null
+     },
+     "esRegistroCompleto": {
+      "booleanValue": true
+     },
+     "isComprasCompletado": {
+      "booleanValue": false
+     },
+     "itemsCompra": {
+      "arrayValue": {}
+     },
+     "procesoTrabajoUrls": {
+      "arrayValue": {}
+     },
+     "fueModificado": {
+      "booleanValue": true
+     },
+     "urlGuiaRemision": {
+      "nullValue": null
+     },
+     "marca": {
+      "stringValue": "NO ESPECIFICADA"
+     },
+     "urlInformeTecnico": {
+      "nullValue": null
+     },
+     "necesitaAsistenciaTecnica": {
+      "booleanValue": false
+     },
+     "trabajoIniciado": {
+      "booleanValue": false
+     },
+     "esGarantia": {
+      "booleanValue": false
+     }
+    },
+    "createTime": "2026-11-11T19:21:59.361775Z",
+    "updateTime": "2026-11-12T15:52:15.075551Z"
+   },
+   "facturacion": {
+    "name": "projects/aquaspot-postventa/databases/(default)/documents/facturacion_tickets/REQ-00139",
+    "fields": {
+     "version_parser": {
+      "stringValue": "2"
+     },
+     "hash_fuentes": {
+      "stringValue": "80c83ef560250050693d5fd0d8b84757ace342cd42616ee200eed81e5ddcbec1"
+     },
+     "factura_subtotal": {
+      "nullValue": null
+     },
+     "tipoRequerimiento": {
+      "stringValue": "ventaRepuesto"
+     },
+     "clienteId": {
+      "stringValue": "Grupo Pesfalam"
+     },
+     "diferencia_ov_factura": {
+      "nullValue": null
+     },
+     "estado": {
+      "stringValue": "proformado_sin_ov"
+     },
+     "procesado_en": {
+      "timestampValue": "2026-11-13T19:45:59.269Z"
+     },
+     "ov_subtotal": {
+      "nullValue": null
+     },
+     "errores": {
+      "arrayValue": {}
+     },
+     "equipo": {
+      "stringValue": "Cosechadora"
+     },
+     "ticketId": {
+      "stringValue": "REQ-00139"
+     },
+     "ovs": {
+      "arrayValue": {}
+     },
+     "dias_ov_a_factura": {
+      "nullValue": null
+     },
+     "proforma": {
+      "mapValue": {
+       "fields": {
+        "urls": {
+         "arrayValue": {
+          "values": [
+           {
+            "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00139%2Fcomercial%2Fproforma_pdf_1794498731588_COT-SJ-01016..pdf?alt=media&token=3654c76d-5140-4d74-879e-44bed6992416"
+           }
+          ]
+         }
+        },
+        "existe": {
+         "booleanValue": true
+        }
+       }
+      }
+     },
+     "factura": {
+      "nullValue": null
+     }
+    },
+    "createTime": "2026-11-12T20:42:57.195368Z",
+    "updateTime": "2026-11-13T19:45:59.292365Z"
+   }
+  },
+  {
+   "viejo": "REQ-00140",
+   "nuevo": "VENT-00004",
+   "creado": "2026-11-12T14:06:25.732Z",
+   "ticket": {
+    "name": "projects/aquaspot-postventa/databases/(default)/documents/tickets/REQ-00140",
+    "fields": {
+     "marca": {
+      "stringValue": "NO ESPECIFICADA"
+     },
+     "noRequiereCompras": {
+      "booleanValue": false
+     },
+     "numeroOrdenVenta": {
+      "stringValue": "OV-SJ-001663"
+     },
+     "nombreContacto": {
+      "stringValue": "Carlos Hidalgo"
+     },
+     "materialesValidadosEnTaller": {
+      "booleanValue": false
+     },
+     "urlInformeTecnico": {
+      "nullValue": null
+     },
+     "trabajoIniciado": {
+      "booleanValue": false
+     },
+     "notasRecepcion": {
+      "nullValue": null
+     },
+     "lugarAtencion": {
+      "stringValue": "noAplica"
+     },
+     "necesitaAsistenciaTecnica": {
+      "booleanValue": false
+     },
+     "isComprasCompletado": {
+      "booleanValue": true
+     },
+     "accesoriosRecibidos": {
+      "nullValue": null
+     },
+     "campamento": {
+      "stringValue": "CAMARONERA ESCALANTE"
+     },
+     "responsableFacturacion": {
+      "stringValue": ""
+     },
+     "procesoTrabajoUrls": {
+      "arrayValue": {}
+     },
+     "tipoGarantia": {
+      "stringValue": ""
+     },
+     "pdfActaUrl": {
+      "nullValue": null
+     },
+     "supervisorValidoMateriales": {
+      "nullValue": null
+     },
+     "isCostosCompletado": {
+      "booleanValue": true
+     },
+     "fallaReportada": {
+      "stringValue": ""
+     },
+     "clienteId": {
+      "stringValue": "GRUPO BURGOS"
+     },
+     "lineasRepuestoVenta": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "MEC000029"
+           },
+           "descripcion": {
+            "stringValue": "COUPLING 1020"
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidad": {
+            "integerValue": "1"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "2"
+           },
+           "porDeterminar": {
+            "booleanValue": false
+           },
+           "descripcionCliente": {
+            "stringValue": ""
+           },
+           "urlsEvidencia": {
+            "arrayValue": {}
+           },
+           "urlsAudios": {
+            "arrayValue": {}
+           },
+           "existeEnSistema": {
+            "booleanValue": true
+           },
+           "urlsCotizacionProveedor": {
+            "arrayValue": {}
+           },
+           "definidoPor": {
+            "nullValue": null
+           },
+           "definidoEn": {
+            "nullValue": null
+           },
+           "cotizadaPorCompras": {
+            "booleanValue": false
+           },
+           "cotizadaPor": {
+            "nullValue": null
+           },
+           "cotizadaEn": {
+            "nullValue": null
+           },
+           "fichaCreacion": {
+            "nullValue": null
+           },
+           "codigoCreadoPorCostos": {
+            "booleanValue": false
+           },
+           "codigoCreadoPor": {
+            "nullValue": null
+           },
+           "codigoCreadoEn": {
+            "nullValue": null
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "numeroSerie": {
+      "nullValue": null
+     },
+     "diagnosticoFallas": {
+      "arrayValue": {}
+     },
+     "itemsDespachoBodega": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "MEC000029"
+           },
+           "descripcion": {
+            "stringValue": "COUPLING 1020"
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidadSolicitada": {
+            "integerValue": "1"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "2"
+           },
+           "validadoPorCompras": {
+            "booleanValue": true
+           },
+           "cantidadDespachada": {
+            "integerValue": "0"
+           },
+           "fechaUltimoDespacho": {
+            "nullValue": null
+           },
+           "despachadoPor": {
+            "nullValue": null
+           },
+           "fechaSolicitud": {
+            "timestampValue": "2026-11-12T14:06:25.732Z"
+           },
+           "fechaValidadoCompras": {
+            "nullValue": null
+           },
+           "tiempoAbastecimientoHoras": {
+            "nullValue": null
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "ordenesRecepcion": {
+      "arrayValue": {}
+     },
+     "fueModificado": {
+      "booleanValue": false
+     },
+     "urlsCotizacionCompras": {
+      "arrayValue": {}
+     },
+     "gestionCompras": {
+      "mapValue": {
+       "fields": {
+        "urlsOrdenCompra": {
+         "arrayValue": {}
+        },
+        "observacion": {
+         "stringValue": ""
+        }
+       }
+      }
+     },
+     "urlGuiaRemision": {
+      "nullValue": null
+     },
+     "urlsEvidenciasGarantia": {
+      "arrayValue": {}
+     },
+     "itemsCompra": {
+      "arrayValue": {}
+     },
+     "id": {
+      "stringValue": "REQ-00140"
+     },
+     "tiemposOperativos": {
+      "nullValue": null
+     },
+     "evidenciaTrabajo": {
+      "nullValue": null
+     },
+     "fechaNoRequiereCompras": {
+      "nullValue": null
+     },
+     "supervisorNoRequiereCompras": {
+      "nullValue": null
+     },
+     "tipoRequerimiento": {
+      "stringValue": "ventaRepuesto"
+     },
+     "urlFactura": {
+      "nullValue": null
+     },
+     "sede": {
+      "stringValue": "NINGUNO"
+     },
+     "esGarantia": {
+      "booleanValue": false
+     },
+     "telefonoContacto": {
+      "stringValue": "0939094812"
+     },
+     "estadoDespacho": {
+      "stringValue": "pendiente"
+     },
+     "esRegistroCompleto": {
+      "booleanValue": true
+     },
+     "codigoOrdenCompra": {
+      "arrayValue": {}
+     },
+     "urlsAudiosAsistencia": {
+      "arrayValue": {}
+     },
+     "historialEventos": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "CREACIÓN DE REQUERIMIENTO"
+           },
+           "usuarioNombre": {
+            "stringValue": "Carolina Fiores"
+           },
+           "usuarioRol": {
+            "stringValue": "COMERCIAL"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-12T14:06:25.732Z"
+           },
+           "proceso": {
+            "stringValue": "recepcion"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "comercial"
+              }
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "COTIZACIÓN GENERADA: Sin observaciones adicionales."
+           },
+           "usuarioNombre": {
+            "stringValue": "Carolina Fiores"
+           },
+           "usuarioRol": {
+            "stringValue": "COMERCIAL"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-12T14:08:48.036Z"
+           },
+           "proceso": {
+            "stringValue": "comercial"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "aprobacionCliente"
+              }
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "APROBACIÓN COMERCIAL - OV registrada (VENTA DE REPUESTO) — PASA A COMPRAS"
+           },
+           "usuarioNombre": {
+            "stringValue": "Carolina Fiores"
+           },
+           "usuarioRol": {
+            "stringValue": "COMERCIAL"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-12T14:11:47.612Z"
+           },
+           "proceso": {
+            "stringValue": "aprobacionCliente"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "compras"
+              }
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "COMPRAS LIBERADAS (ABASTECIMIENTO DIRECTO DESDE STOCK BODEGA)"
+           },
+           "usuarioNombre": {
+            "stringValue": "Viviana Zambrano"
+           },
+           "usuarioRol": {
+            "stringValue": "COMPRAS"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-12T14:21:10.323Z"
+           },
+           "proceso": {
+            "stringValue": "compras"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "validacionBodega"
+              }
+             ]
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "emailContacto": {
+      "stringValue": "chidalgo@docapes.com"
+     },
+     "codigoOrdenVenta": {
+      "arrayValue": {
+       "values": [
+        {
+         "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00140%2Fordenes_venta%2F1794492704980_?alt=media&token=a25da756-fc81-437c-82b0-2f57cc315f10"
+        }
+       ]
+      }
+     },
+     "medioContacto": {
+      "stringValue": "whatsapp"
+     },
+     "estadoActual": {
+      "stringValue": "compras"
+     },
+     "horometro": {
+      "nullValue": null
+     },
+     "fotosUrls": {
+      "arrayValue": {}
+     },
+     "motivoNoRequiereCompras": {
+      "nullValue": null
+     },
+     "fechaValidacionMaterialesTaller": {
+      "nullValue": null
+     },
+     "proforma": {
+      "mapValue": {
+       "fields": {
+        "pdfUrls": {
+         "arrayValue": {
+          "values": [
+           {
+            "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00140%2Fcomercial%2Fproforma_pdf_1794492527104_COT-SJ-01006.pdf?alt=media&token=6c49d3fc-e958-4f2f-857b-80c4efe52831"
+           }
+          ]
+         }
+        },
+        "excelUrls": {
+         "arrayValue": {}
+        },
+        "observacion": {
+         "stringValue": ""
+        }
+       }
+      }
+     },
+     "equipoDetalle": {
+      "nullValue": null
+     },
+     "equipo": {
+      "stringValue": "Cosechadora"
+     },
+     "codigoProyecto": {
+      "nullValue": null
+     },
+     "historialDespachos": {
+      "arrayValue": {}
+     },
+     "evaluacionTecnica": {
+      "mapValue": {
+       "fields": {
+        "numeroOVGarantia": {
+         "stringValue": ""
+        },
+        "repuestosTaller": {
+         "arrayValue": {}
+        },
+        "totalHorasHombre": {
+         "nullValue": null
+        },
+        "urlsAdjuntosPdf": {
+         "arrayValue": {}
+        },
+        "actividades": {
+         "arrayValue": {}
+        },
+        "urlProformaExcel": {
+         "nullValue": null
+        },
+        "urlsAdjuntosPdfGarantia": {
+         "arrayValue": {}
+        },
+        "observacion": {
+         "stringValue": ""
+        },
+        "urlPdfRevisionTecnicaAntigua": {
+         "nullValue": null
+        },
+        "repuestosComercial": {
+         "arrayValue": {}
+        }
+       }
+      }
+     },
+     "tecnicosAsignados": {
+      "arrayValue": {}
+     }
+    },
+    "createTime": "2026-11-12T14:06:29.466623Z",
+    "updateTime": "2026-11-13T14:41:25.766031Z"
+   },
+   "facturacion": {
+    "name": "projects/aquaspot-postventa/databases/(default)/documents/facturacion_tickets/REQ-00140",
+    "fields": {
+     "proforma": {
+      "mapValue": {
+       "fields": {
+        "existe": {
+         "booleanValue": true
+        },
+        "urls": {
+         "arrayValue": {
+          "values": [
+           {
+            "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00140%2Fcomercial%2Fproforma_pdf_1794492527104_COT-SJ-01006.pdf?alt=media&token=6c49d3fc-e958-4f2f-857b-80c4efe52831"
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     "procesado_en": {
+      "timestampValue": "2026-11-13T19:46:00.119Z"
+     },
+     "estado": {
+      "stringValue": "aprobado_sin_facturar"
+     },
+     "diferencia_ov_factura": {
+      "nullValue": null
+     },
+     "dias_ov_a_factura": {
+      "nullValue": null
+     },
+     "tipoRequerimiento": {
+      "stringValue": "ventaRepuesto"
+     },
+     "version_parser": {
+      "stringValue": "2"
+     },
+     "factura_subtotal": {
+      "nullValue": null
+     },
+     "clienteId": {
+      "stringValue": "GRUPO BURGOS"
+     },
+     "errores": {
+      "arrayValue": {}
+     },
+     "ticketId": {
+      "stringValue": "REQ-00140"
+     },
+     "ov_subtotal": {
+      "doubleValue": 176.99
+     },
+     "equipo": {
+      "stringValue": "Cosechadora"
+     },
+     "hash_fuentes": {
+      "stringValue": "bc8ba5a67729c06c38db31e6ba012c1862b8f58e9759e092de31daec5e27b8a0"
+     },
+     "ovs": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "ruc_cliente": {
+            "stringValue": "0990621705001"
+           },
+           "subtotal": {
+            "doubleValue": 153.9
+           },
+           "fecha": {
+            "stringValue": "2026-11-12"
+           },
+           "items": {
+            "arrayValue": {
+             "values": [
+              {
+               "mapValue": {
+                "fields": {
+                 "codigo": {
+                  "stringValue": "MEC000029"
+                 },
+                 "precio_unitario": {
+                  "nullValue": null
+                 },
+                 "descripcion": {
+                  "stringValue": "COUPLING 1020"
+                 },
+                 "cantidad": {
+                  "doubleValue": 1
+                 },
+                 "descuento": {
+                  "nullValue": null
+                 },
+                 "total": {
+                  "doubleValue": 171
+                 }
+                }
+               }
+              }
+             ]
+            }
+           },
+           "numero": {
+            "stringValue": "OV-SJ-001663"
+           },
+           "iva": {
+            "doubleValue": 23.09
+           },
+           "reqs": {
+            "arrayValue": {}
+           },
+           "tipo": {
+            "stringValue": "ov"
+           },
+           "cliente": {
+            "stringValue": "RUC:"
+           },
+           "total": {
+            "doubleValue": 176.99
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "factura": {
+      "nullValue": null
+     }
+    },
+    "createTime": "2026-11-12T20:42:58.094844Z",
+    "updateTime": "2026-11-13T19:46:00.135277Z"
+   }
+  },
+  {
+   "viejo": "REQ-00142",
+   "nuevo": "VENT-00005",
+   "creado": "2026-11-12T20:13:15.127Z",
+   "ticket": {
+    "name": "projects/aquaspot-postventa/databases/(default)/documents/tickets/REQ-00142",
+    "fields": {
+     "codigoProyecto": {
+      "nullValue": null
+     },
+     "supervisorValidoMateriales": {
+      "nullValue": null
+     },
+     "equipo": {
+      "stringValue": "Cosechadora"
+     },
+     "fechaValidacionMaterialesTaller": {
+      "nullValue": null
+     },
+     "necesitaAsistenciaTecnica": {
+      "booleanValue": false
+     },
+     "tiemposOperativos": {
+      "nullValue": null
+     },
+     "horometro": {
+      "nullValue": null
+     },
+     "diagnosticoFallas": {
+      "arrayValue": {}
+     },
+     "notasRecepcion": {
+      "nullValue": null
+     },
+     "responsableFacturacion": {
+      "stringValue": ""
+     },
+     "pdfActaUrl": {
+      "nullValue": null
+     },
+     "urlGuiaRemision": {
+      "nullValue": null
+     },
+     "evidenciaTrabajo": {
+      "nullValue": null
+     },
+     "ordenesRecepcion": {
+      "arrayValue": {}
+     },
+     "campamento": {
+      "stringValue": "NUTRISHRIMP S.A."
+     },
+     "clienteId": {
+      "stringValue": "ACUARIOS DEL GOLFO"
+     },
+     "gestionCompras": {
+      "mapValue": {
+       "fields": {
+        "observacion": {
+         "stringValue": ""
+        },
+        "urlsOrdenCompra": {
+         "arrayValue": {}
+        }
+       }
+      }
+     },
+     "historialDespachos": {
+      "arrayValue": {}
+     },
+     "numeroSerie": {
+      "nullValue": null
+     },
+     "medioContacto": {
+      "stringValue": "whatsapp"
+     },
+     "esRegistroCompleto": {
+      "booleanValue": true
+     },
+     "fueModificado": {
+      "booleanValue": false
+     },
+     "motivoNoRequiereCompras": {
+      "nullValue": null
+     },
+     "urlsAudiosAsistencia": {
+      "arrayValue": {}
+     },
+     "evaluacionTecnica": {
+      "mapValue": {
+       "fields": {
+        "repuestosTaller": {
+         "arrayValue": {}
+        },
+        "numeroOVGarantia": {
+         "stringValue": ""
+        },
+        "observacion": {
+         "stringValue": ""
+        },
+        "urlsAdjuntosPdf": {
+         "arrayValue": {}
+        },
+        "actividades": {
+         "arrayValue": {}
+        },
+        "urlsAdjuntosPdfGarantia": {
+         "arrayValue": {}
+        },
+        "totalHorasHombre": {
+         "nullValue": null
+        },
+        "urlPdfRevisionTecnicaAntigua": {
+         "nullValue": null
+        },
+        "repuestosComercial": {
+         "arrayValue": {}
+        },
+        "urlProformaExcel": {
+         "nullValue": null
+        }
+       }
+      }
+     },
+     "procesoTrabajoUrls": {
+      "arrayValue": {}
+     },
+     "itemsDespachoBodega": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "PRT000005"
+           },
+           "descripcion": {
+            "stringValue": "ABRAZADERA DE TORNILLO DE 8\""
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidadSolicitada": {
+            "integerValue": "2"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "15"
+           },
+           "validadoPorCompras": {
+            "booleanValue": true
+           },
+           "cantidadDespachada": {
+            "integerValue": "0"
+           },
+           "fechaUltimoDespacho": {
+            "nullValue": null
+           },
+           "despachadoPor": {
+            "nullValue": null
+           },
+           "fechaSolicitud": {
+            "timestampValue": "2026-11-12T20:13:15.127Z"
+           },
+           "fechaValidadoCompras": {
+            "nullValue": null
+           },
+           "tiempoAbastecimientoHoras": {
+            "nullValue": null
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "HID00113"
+           },
+           "descripcion": {
+            "stringValue": "MANGUERA DE SUCCION 8'' (5M)"
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidadSolicitada": {
+            "integerValue": "4"
+           },
+           "stockDisponibleAlEvaluar": {
+            "doubleValue": 5.47
+           },
+           "validadoPorCompras": {
+            "booleanValue": true
+           },
+           "cantidadDespachada": {
+            "integerValue": "0"
+           },
+           "fechaUltimoDespacho": {
+            "nullValue": null
+           },
+           "despachadoPor": {
+            "nullValue": null
+           },
+           "fechaSolicitud": {
+            "timestampValue": "2026-11-12T20:13:15.127Z"
+           },
+           "fechaValidadoCompras": {
+            "nullValue": null
+           },
+           "tiempoAbastecimientoHoras": {
+            "nullValue": null
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "HID00012"
+           },
+           "descripcion": {
+            "stringValue": "ACOPLE HEMBRA 8\""
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidadSolicitada": {
+            "integerValue": "4"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "34"
+           },
+           "validadoPorCompras": {
+            "booleanValue": true
+           },
+           "cantidadDespachada": {
+            "integerValue": "0"
+           },
+           "fechaUltimoDespacho": {
+            "nullValue": null
+           },
+           "despachadoPor": {
+            "nullValue": null
+           },
+           "fechaSolicitud": {
+            "timestampValue": "2026-11-12T20:13:15.127Z"
+           },
+           "fechaValidadoCompras": {
+            "nullValue": null
+           },
+           "tiempoAbastecimientoHoras": {
+            "nullValue": null
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "HID00013"
+           },
+           "descripcion": {
+            "stringValue": "ACOPLE MACHO 8\""
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidadSolicitada": {
+            "integerValue": "4"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "42"
+           },
+           "validadoPorCompras": {
+            "booleanValue": true
+           },
+           "cantidadDespachada": {
+            "integerValue": "0"
+           },
+           "fechaUltimoDespacho": {
+            "nullValue": null
+           },
+           "despachadoPor": {
+            "nullValue": null
+           },
+           "fechaSolicitud": {
+            "timestampValue": "2026-11-12T20:13:15.127Z"
+           },
+           "fechaValidadoCompras": {
+            "nullValue": null
+           },
+           "tiempoAbastecimientoHoras": {
+            "nullValue": null
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "isComprasCompletado": {
+      "booleanValue": true
+     },
+     "fallaReportada": {
+      "stringValue": ""
+     },
+     "urlInformeTecnico": {
+      "nullValue": null
+     },
+     "trabajoIniciado": {
+      "booleanValue": false
+     },
+     "fotosUrls": {
+      "arrayValue": {}
+     },
+     "materialesValidadosEnTaller": {
+      "booleanValue": false
+     },
+     "accesoriosRecibidos": {
+      "nullValue": null
+     },
+     "esGarantia": {
+      "booleanValue": false
+     },
+     "urlsCotizacionCompras": {
+      "arrayValue": {}
+     },
+     "estadoDespacho": {
+      "stringValue": "pendiente"
+     },
+     "marca": {
+      "stringValue": "NO ESPECIFICADA"
+     },
+     "codigoOrdenVenta": {
+      "arrayValue": {
+       "values": [
+        {
+         "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00142%2Fordenes_venta%2F1794514752976_?alt=media&token=fa322c33-34d8-4b3e-ab1d-f942f0e6999f"
+        }
+       ]
+      }
+     },
+     "sede": {
+      "stringValue": "NINGUNO"
+     },
+     "emailContacto": {
+      "stringValue": "cpineda@acuariosdelgolfo.com"
+     },
+     "tipoGarantia": {
+      "stringValue": ""
+     },
+     "estadoActual": {
+      "stringValue": "compras"
+     },
+     "equipoDetalle": {
+      "nullValue": null
+     },
+     "urlsEvidenciasGarantia": {
+      "arrayValue": {}
+     },
+     "tecnicosAsignados": {
+      "arrayValue": {}
+     },
+     "nombreContacto": {
+      "stringValue": "CARLOS PINEDA"
+     },
+     "tipoRequerimiento": {
+      "stringValue": "ventaRepuesto"
+     },
+     "lugarAtencion": {
+      "stringValue": "noAplica"
+     },
+     "lineasRepuestoVenta": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "PRT000005"
+           },
+           "descripcion": {
+            "stringValue": "ABRAZADERA DE TORNILLO DE 8\""
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidad": {
+            "integerValue": "2"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "15"
+           },
+           "porDeterminar": {
+            "booleanValue": false
+           },
+           "descripcionCliente": {
+            "stringValue": ""
+           },
+           "urlsEvidencia": {
+            "arrayValue": {}
+           },
+           "urlsAudios": {
+            "arrayValue": {}
+           },
+           "existeEnSistema": {
+            "booleanValue": true
+           },
+           "urlsCotizacionProveedor": {
+            "arrayValue": {}
+           },
+           "definidoPor": {
+            "nullValue": null
+           },
+           "definidoEn": {
+            "nullValue": null
+           },
+           "cotizadaPorCompras": {
+            "booleanValue": false
+           },
+           "cotizadaPor": {
+            "nullValue": null
+           },
+           "cotizadaEn": {
+            "nullValue": null
+           },
+           "fichaCreacion": {
+            "nullValue": null
+           },
+           "codigoCreadoPorCostos": {
+            "booleanValue": false
+           },
+           "codigoCreadoPor": {
+            "nullValue": null
+           },
+           "codigoCreadoEn": {
+            "nullValue": null
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "HID00113"
+           },
+           "descripcion": {
+            "stringValue": "MANGUERA DE SUCCION 8'' (5M)"
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidad": {
+            "integerValue": "4"
+           },
+           "stockDisponibleAlEvaluar": {
+            "doubleValue": 5.47
+           },
+           "porDeterminar": {
+            "booleanValue": false
+           },
+           "descripcionCliente": {
+            "stringValue": ""
+           },
+           "urlsEvidencia": {
+            "arrayValue": {}
+           },
+           "urlsAudios": {
+            "arrayValue": {}
+           },
+           "existeEnSistema": {
+            "booleanValue": true
+           },
+           "urlsCotizacionProveedor": {
+            "arrayValue": {}
+           },
+           "definidoPor": {
+            "nullValue": null
+           },
+           "definidoEn": {
+            "nullValue": null
+           },
+           "cotizadaPorCompras": {
+            "booleanValue": false
+           },
+           "cotizadaPor": {
+            "nullValue": null
+           },
+           "cotizadaEn": {
+            "nullValue": null
+           },
+           "fichaCreacion": {
+            "nullValue": null
+           },
+           "codigoCreadoPorCostos": {
+            "booleanValue": false
+           },
+           "codigoCreadoPor": {
+            "nullValue": null
+           },
+           "codigoCreadoEn": {
+            "nullValue": null
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "HID00012"
+           },
+           "descripcion": {
+            "stringValue": "ACOPLE HEMBRA 8\""
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidad": {
+            "integerValue": "4"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "34"
+           },
+           "porDeterminar": {
+            "booleanValue": false
+           },
+           "descripcionCliente": {
+            "stringValue": ""
+           },
+           "urlsEvidencia": {
+            "arrayValue": {}
+           },
+           "urlsAudios": {
+            "arrayValue": {}
+           },
+           "existeEnSistema": {
+            "booleanValue": true
+           },
+           "urlsCotizacionProveedor": {
+            "arrayValue": {}
+           },
+           "definidoPor": {
+            "nullValue": null
+           },
+           "definidoEn": {
+            "nullValue": null
+           },
+           "cotizadaPorCompras": {
+            "booleanValue": false
+           },
+           "cotizadaPor": {
+            "nullValue": null
+           },
+           "cotizadaEn": {
+            "nullValue": null
+           },
+           "fichaCreacion": {
+            "nullValue": null
+           },
+           "codigoCreadoPorCostos": {
+            "booleanValue": false
+           },
+           "codigoCreadoPor": {
+            "nullValue": null
+           },
+           "codigoCreadoEn": {
+            "nullValue": null
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "HID00013"
+           },
+           "descripcion": {
+            "stringValue": "ACOPLE MACHO 8\""
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidad": {
+            "integerValue": "4"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "42"
+           },
+           "porDeterminar": {
+            "booleanValue": false
+           },
+           "descripcionCliente": {
+            "stringValue": ""
+           },
+           "urlsEvidencia": {
+            "arrayValue": {}
+           },
+           "urlsAudios": {
+            "arrayValue": {}
+           },
+           "existeEnSistema": {
+            "booleanValue": true
+           },
+           "urlsCotizacionProveedor": {
+            "arrayValue": {}
+           },
+           "definidoPor": {
+            "nullValue": null
+           },
+           "definidoEn": {
+            "nullValue": null
+           },
+           "cotizadaPorCompras": {
+            "booleanValue": false
+           },
+           "cotizadaPor": {
+            "nullValue": null
+           },
+           "cotizadaEn": {
+            "nullValue": null
+           },
+           "fichaCreacion": {
+            "nullValue": null
+           },
+           "codigoCreadoPorCostos": {
+            "booleanValue": false
+           },
+           "codigoCreadoPor": {
+            "nullValue": null
+           },
+           "codigoCreadoEn": {
+            "nullValue": null
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "numeroOrdenVenta": {
+      "stringValue": "OV-SJ-001666"
+     },
+     "isCostosCompletado": {
+      "booleanValue": true
+     },
+     "fechaNoRequiereCompras": {
+      "nullValue": null
+     },
+     "historialEventos": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "CREACIÓN DE REQUERIMIENTO"
+           },
+           "usuarioNombre": {
+            "stringValue": "Carolina Fiores"
+           },
+           "usuarioRol": {
+            "stringValue": "COMERCIAL"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-12T20:13:15.127Z"
+           },
+           "proceso": {
+            "stringValue": "recepcion"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "comercial"
+              }
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "COTIZACIÓN GENERADA: Sin observaciones adicionales."
+           },
+           "usuarioNombre": {
+            "stringValue": "Carolina Fiores"
+           },
+           "usuarioRol": {
+            "stringValue": "COMERCIAL"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-12T20:13:54.090Z"
+           },
+           "proceso": {
+            "stringValue": "comercial"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "aprobacionCliente"
+              }
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "APROBACIÓN COMERCIAL - OV registrada (VENTA DE REPUESTO) — PASA A COMPRAS"
+           },
+           "usuarioNombre": {
+            "stringValue": "Carolina Fiores"
+           },
+           "usuarioRol": {
+            "stringValue": "COMERCIAL"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-12T20:19:15.302Z"
+           },
+           "proceso": {
+            "stringValue": "aprobacionCliente"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "compras"
+              }
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "COMPRAS LIBERADAS (ABASTECIMIENTO DIRECTO DESDE STOCK BODEGA)"
+           },
+           "usuarioNombre": {
+            "stringValue": "Viviana Zambrano"
+           },
+           "usuarioRol": {
+            "stringValue": "COMPRAS"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-12T20:30:33.305Z"
+           },
+           "proceso": {
+            "stringValue": "compras"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "validacionBodega"
+              }
+             ]
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "id": {
+      "stringValue": "REQ-00142"
+     },
+     "urlFactura": {
+      "nullValue": null
+     },
+     "noRequiereCompras": {
+      "booleanValue": false
+     },
+     "proforma": {
+      "mapValue": {
+       "fields": {
+        "pdfUrls": {
+         "arrayValue": {
+          "values": [
+           {
+            "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00142%2Fcomercial%2Fproforma_pdf_1794514433391_COT-SJ-01020.pdf?alt=media&token=53910076-1ca6-4f9c-9183-469bff91dcc2"
+           }
+          ]
+         }
+        },
+        "observacion": {
+         "stringValue": ""
+        },
+        "excelUrls": {
+         "arrayValue": {}
+        }
+       }
+      }
+     },
+     "itemsCompra": {
+      "arrayValue": {}
+     },
+     "supervisorNoRequiereCompras": {
+      "nullValue": null
+     },
+     "codigoOrdenCompra": {
+      "arrayValue": {}
+     },
+     "telefonoContacto": {
+      "stringValue": "999549389"
+     }
+    },
+    "createTime": "2026-11-12T20:13:17.002159Z",
+    "updateTime": "2026-11-13T14:41:20.380271Z"
+   },
+   "facturacion": {
+    "name": "projects/aquaspot-postventa/databases/(default)/documents/facturacion_tickets/REQ-00142",
+    "fields": {
+     "procesado_en": {
+      "timestampValue": "2026-11-13T19:46:01.272Z"
+     },
+     "ov_subtotal": {
+      "doubleValue": 3746.7
+     },
+     "clienteId": {
+      "stringValue": "ACUARIOS DEL GOLFO"
+     },
+     "hash_fuentes": {
+      "stringValue": "31b13449b7b259601857008cf659730e7955b673335578f4a1b72016ae833f86"
+     },
+     "ticketId": {
+      "stringValue": "REQ-00142"
+     },
+     "proforma": {
+      "mapValue": {
+       "fields": {
+        "existe": {
+         "booleanValue": true
+        },
+        "urls": {
+         "arrayValue": {
+          "values": [
+           {
+            "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00142%2Fcomercial%2Fproforma_pdf_1794514433391_COT-SJ-01020.pdf?alt=media&token=53910076-1ca6-4f9c-9183-469bff91dcc2"
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     "diferencia_ov_factura": {
+      "nullValue": null
+     },
+     "tipoRequerimiento": {
+      "stringValue": "ventaRepuesto"
+     },
+     "dias_ov_a_factura": {
+      "nullValue": null
+     },
+     "errores": {
+      "arrayValue": {}
+     },
+     "factura_subtotal": {
+      "nullValue": null
+     },
+     "estado": {
+      "stringValue": "aprobado_sin_facturar"
+     },
+     "factura": {
+      "nullValue": null
+     },
+     "version_parser": {
+      "stringValue": "2"
+     },
+     "ovs": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "ruc_cliente": {
+            "stringValue": "0993395932001"
+           },
+           "subtotal": {
+            "doubleValue": 3258
+           },
+           "fecha": {
+            "stringValue": "2026-11-12"
+           },
+           "items": {
+            "arrayValue": {
+             "values": [
+              {
+               "mapValue": {
+                "fields": {
+                 "codigo": {
+                  "stringValue": "PRT000005"
+                 },
+                 "precio_unitario": {
+                  "nullValue": null
+                 },
+                 "descripcion": {
+                  "stringValue": "ABRAZADERA DE TORNILLO DE 8\""
+                 },
+                 "cantidad": {
+                  "doubleValue": 2
+                 },
+                 "descuento": {
+                  "nullValue": null
+                 },
+                 "total": {
+                  "doubleValue": 580
+                 }
+                }
+               }
+              },
+              {
+               "mapValue": {
+                "fields": {
+                 "codigo": {
+                  "stringValue": "HID00113"
+                 },
+                 "precio_unitario": {
+                  "nullValue": null
+                 },
+                 "descripcion": {
+                  "stringValue": "MANGUERA DE SUCCION 8'' (5M)"
+                 },
+                 "cantidad": {
+                  "doubleValue": 90
+                 },
+                 "descuento": {
+                  "nullValue": null
+                 },
+                 "total": {
+                  "doubleValue": 2088
+                 }
+                }
+               }
+              },
+              {
+               "mapValue": {
+                "fields": {
+                 "codigo": {
+                  "stringValue": "HID00012"
+                 },
+                 "precio_unitario": {
+                  "nullValue": null
+                 },
+                 "descripcion": {
+                  "stringValue": "ACOPLE HEMBRA 8\""
+                 },
+                 "cantidad": {
+                  "doubleValue": 2088
+                 },
+                 "descuento": {
+                  "nullValue": null
+                 },
+                 "total": {
+                  "doubleValue": 2088
+                 }
+                }
+               }
+              },
+              {
+               "mapValue": {
+                "fields": {
+                 "codigo": {
+                  "stringValue": "HID00013"
+                 },
+                 "precio_unitario": {
+                  "nullValue": null
+                 },
+                 "descripcion": {
+                  "stringValue": "ACOPLE MACHO 8\""
+                 },
+                 "cantidad": {
+                  "doubleValue": 540
+                 },
+                 "descuento": {
+                  "nullValue": null
+                 },
+                 "total": {
+                  "doubleValue": 540
+                 }
+                }
+               }
+              }
+             ]
+            }
+           },
+           "numero": {
+            "stringValue": "OV-SJ-001666"
+           },
+           "iva": {
+            "doubleValue": 488.7
+           },
+           "reqs": {
+            "arrayValue": {}
+           },
+           "tipo": {
+            "stringValue": "ov"
+           },
+           "cliente": {
+            "stringValue": "RUC:"
+           },
+           "total": {
+            "doubleValue": 3746.7
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "equipo": {
+      "stringValue": "Cosechadora"
+     }
+    },
+    "createTime": "2026-11-12T20:42:59.466630Z",
+    "updateTime": "2026-11-13T19:46:01.298177Z"
+   }
+  },
+  {
+   "viejo": "REQ-00143",
+   "nuevo": "VENT-00006",
+   "creado": "2026-11-12T21:11:39.943Z",
+   "ticket": {
+    "name": "projects/aquaspot-postventa/databases/(default)/documents/tickets/REQ-00143",
+    "fields": {
+     "supervisorValidoMateriales": {
+      "nullValue": null
+     },
+     "urlGuiaRemision": {
+      "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00143%2Fdespachos%2Fguias%2F1794858992211_Gu_a_de_Remisi_n_SRI__69_.pdf?alt=media&token=5bd4ba02-e03e-49d6-ab4e-988cfc724495"
+     },
+     "id": {
+      "stringValue": "REQ-00143"
+     },
+     "itemsDespachoBodega": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "HID00096"
+           },
+           "descripcion": {
+            "stringValue": "ABRAZADERA DE ENGANCHE 8\" REGULABLE"
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidadSolicitada": {
+            "integerValue": "12"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "3"
+           },
+           "validadoPorCompras": {
+            "booleanValue": true
+           },
+           "cantidadDespachada": {
+            "integerValue": "12"
+           },
+           "fechaUltimoDespacho": {
+            "timestampValue": "2026-11-17T14:44:26.783Z"
+           },
+           "despachadoPor": {
+            "stringValue": "Carlos Moran"
+           },
+           "fechaSolicitud": {
+            "timestampValue": "2026-11-12T21:11:39.943Z"
+           },
+           "fechaValidadoCompras": {
+            "nullValue": null
+           },
+           "tiempoAbastecimientoHoras": {
+            "nullValue": null
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "PRT000129"
+           },
+           "descripcion": {
+            "stringValue": "MANGUERA ARMADA DE 5MTS"
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidadSolicitada": {
+            "integerValue": "6"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "3"
+           },
+           "validadoPorCompras": {
+            "booleanValue": true
+           },
+           "cantidadDespachada": {
+            "integerValue": "6"
+           },
+           "fechaUltimoDespacho": {
+            "timestampValue": "2026-11-17T14:44:26.783Z"
+           },
+           "despachadoPor": {
+            "stringValue": "Carlos Moran"
+           },
+           "fechaSolicitud": {
+            "timestampValue": "2026-11-12T21:11:39.943Z"
+           },
+           "fechaValidadoCompras": {
+            "nullValue": null
+           },
+           "tiempoAbastecimientoHoras": {
+            "nullValue": null
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "HID00014"
+           },
+           "descripcion": {
+            "stringValue": "ACOPLE RÁPIDO 1/2'' PUNTA"
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidadSolicitada": {
+            "integerValue": "2"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "27"
+           },
+           "validadoPorCompras": {
+            "booleanValue": true
+           },
+           "cantidadDespachada": {
+            "integerValue": "2"
+           },
+           "fechaUltimoDespacho": {
+            "timestampValue": "2026-11-17T14:45:17.534Z"
+           },
+           "despachadoPor": {
+            "stringValue": "Carlos Moran"
+           },
+           "fechaSolicitud": {
+            "timestampValue": "2026-11-12T21:11:39.943Z"
+           },
+           "fechaValidadoCompras": {
+            "nullValue": null
+           },
+           "tiempoAbastecimientoHoras": {
+            "nullValue": null
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "PRT000048"
+           },
+           "descripcion": {
+            "stringValue": "LIGA EMPAQUE/O-RING"
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidadSolicitada": {
+            "integerValue": "12"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "22"
+           },
+           "validadoPorCompras": {
+            "booleanValue": true
+           },
+           "cantidadDespachada": {
+            "integerValue": "12"
+           },
+           "fechaUltimoDespacho": {
+            "timestampValue": "2026-11-17T14:44:26.783Z"
+           },
+           "despachadoPor": {
+            "stringValue": "Carlos Moran"
+           },
+           "fechaSolicitud": {
+            "timestampValue": "2026-11-12T21:11:39.943Z"
+           },
+           "fechaValidadoCompras": {
+            "nullValue": null
+           },
+           "tiempoAbastecimientoHoras": {
+            "nullValue": null
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "PRT000031"
+           },
+           "descripcion": {
+            "stringValue": "CODO DE 65° (HEMBRA Y MACHO)"
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidadSolicitada": {
+            "integerValue": "4"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "0"
+           },
+           "validadoPorCompras": {
+            "booleanValue": false
+           },
+           "cantidadDespachada": {
+            "integerValue": "0"
+           },
+           "fechaUltimoDespacho": {
+            "nullValue": null
+           },
+           "despachadoPor": {
+            "nullValue": null
+           },
+           "fechaSolicitud": {
+            "timestampValue": "2026-11-12T21:11:39.943Z"
+           },
+           "fechaValidadoCompras": {
+            "nullValue": null
+           },
+           "tiempoAbastecimientoHoras": {
+            "nullValue": null
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "codigoProyecto": {
+      "nullValue": null
+     },
+     "equipo": {
+      "stringValue": "Cosechadora"
+     },
+     "procesoTrabajoUrls": {
+      "arrayValue": {}
+     },
+     "urlsAudiosAsistencia": {
+      "arrayValue": {}
+     },
+     "notasRecepcion": {
+      "nullValue": null
+     },
+     "evaluacionTecnica": {
+      "mapValue": {
+       "fields": {
+        "actividades": {
+         "arrayValue": {}
+        },
+        "urlsAdjuntosPdfGarantia": {
+         "arrayValue": {}
+        },
+        "numeroOVGarantia": {
+         "stringValue": ""
+        },
+        "urlPdfRevisionTecnicaAntigua": {
+         "nullValue": null
+        },
+        "repuestosComercial": {
+         "arrayValue": {}
+        },
+        "urlProformaExcel": {
+         "nullValue": null
+        },
+        "totalHorasHombre": {
+         "nullValue": null
+        },
+        "urlsAdjuntosPdf": {
+         "arrayValue": {}
+        },
+        "repuestosTaller": {
+         "arrayValue": {}
+        },
+        "observacion": {
+         "stringValue": ""
+        }
+       }
+      }
+     },
+     "lineasRepuestoVenta": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "HID00096"
+           },
+           "descripcion": {
+            "stringValue": "ABRAZADERA DE ENGANCHE 8\" REGULABLE"
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidad": {
+            "integerValue": "12"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "3"
+           },
+           "porDeterminar": {
+            "booleanValue": false
+           },
+           "descripcionCliente": {
+            "stringValue": ""
+           },
+           "urlsEvidencia": {
+            "arrayValue": {}
+           },
+           "urlsAudios": {
+            "arrayValue": {}
+           },
+           "existeEnSistema": {
+            "booleanValue": true
+           },
+           "urlsCotizacionProveedor": {
+            "arrayValue": {}
+           },
+           "definidoPor": {
+            "nullValue": null
+           },
+           "definidoEn": {
+            "nullValue": null
+           },
+           "cotizadaPorCompras": {
+            "booleanValue": true
+           },
+           "cotizadaPor": {
+            "stringValue": "Viviana Zambrano"
+           },
+           "cotizadaEn": {
+            "timestampValue": "2026-11-13T16:52:26.116Z"
+           },
+           "fichaCreacion": {
+            "nullValue": null
+           },
+           "codigoCreadoPorCostos": {
+            "booleanValue": false
+           },
+           "codigoCreadoPor": {
+            "nullValue": null
+           },
+           "codigoCreadoEn": {
+            "nullValue": null
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "PRT000129"
+           },
+           "descripcion": {
+            "stringValue": "MANGUERA ARMADA DE 5MTS"
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidad": {
+            "integerValue": "6"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "3"
+           },
+           "porDeterminar": {
+            "booleanValue": false
+           },
+           "descripcionCliente": {
+            "stringValue": ""
+           },
+           "urlsEvidencia": {
+            "arrayValue": {}
+           },
+           "urlsAudios": {
+            "arrayValue": {}
+           },
+           "existeEnSistema": {
+            "booleanValue": true
+           },
+           "urlsCotizacionProveedor": {
+            "arrayValue": {}
+           },
+           "definidoPor": {
+            "nullValue": null
+           },
+           "definidoEn": {
+            "nullValue": null
+           },
+           "cotizadaPorCompras": {
+            "booleanValue": true
+           },
+           "cotizadaPor": {
+            "stringValue": "Viviana Zambrano"
+           },
+           "cotizadaEn": {
+            "timestampValue": "2026-11-13T16:52:26.116Z"
+           },
+           "fichaCreacion": {
+            "nullValue": null
+           },
+           "codigoCreadoPorCostos": {
+            "booleanValue": false
+           },
+           "codigoCreadoPor": {
+            "nullValue": null
+           },
+           "codigoCreadoEn": {
+            "nullValue": null
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "HID00014"
+           },
+           "descripcion": {
+            "stringValue": "ACOPLE RÁPIDO 1/2'' PUNTA"
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidad": {
+            "integerValue": "2"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "-13"
+           },
+           "porDeterminar": {
+            "booleanValue": false
+           },
+           "descripcionCliente": {
+            "stringValue": ""
+           },
+           "urlsEvidencia": {
+            "arrayValue": {}
+           },
+           "urlsAudios": {
+            "arrayValue": {}
+           },
+           "existeEnSistema": {
+            "booleanValue": true
+           },
+           "urlsCotizacionProveedor": {
+            "arrayValue": {}
+           },
+           "definidoPor": {
+            "nullValue": null
+           },
+           "definidoEn": {
+            "nullValue": null
+           },
+           "cotizadaPorCompras": {
+            "booleanValue": true
+           },
+           "cotizadaPor": {
+            "stringValue": "Viviana Zambrano"
+           },
+           "cotizadaEn": {
+            "timestampValue": "2026-11-13T16:52:26.116Z"
+           },
+           "fichaCreacion": {
+            "nullValue": null
+           },
+           "codigoCreadoPorCostos": {
+            "booleanValue": false
+           },
+           "codigoCreadoPor": {
+            "nullValue": null
+           },
+           "codigoCreadoEn": {
+            "nullValue": null
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "PRT000048"
+           },
+           "descripcion": {
+            "stringValue": "LIGA EMPAQUE/O-RING"
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidad": {
+            "integerValue": "12"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "22"
+           },
+           "porDeterminar": {
+            "booleanValue": false
+           },
+           "descripcionCliente": {
+            "stringValue": ""
+           },
+           "urlsEvidencia": {
+            "arrayValue": {}
+           },
+           "urlsAudios": {
+            "arrayValue": {}
+           },
+           "existeEnSistema": {
+            "booleanValue": true
+           },
+           "urlsCotizacionProveedor": {
+            "arrayValue": {}
+           },
+           "definidoPor": {
+            "nullValue": null
+           },
+           "definidoEn": {
+            "nullValue": null
+           },
+           "cotizadaPorCompras": {
+            "booleanValue": false
+           },
+           "cotizadaPor": {
+            "nullValue": null
+           },
+           "cotizadaEn": {
+            "nullValue": null
+           },
+           "fichaCreacion": {
+            "nullValue": null
+           },
+           "codigoCreadoPorCostos": {
+            "booleanValue": false
+           },
+           "codigoCreadoPor": {
+            "nullValue": null
+           },
+           "codigoCreadoEn": {
+            "nullValue": null
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "PRT000031"
+           },
+           "descripcion": {
+            "stringValue": "CODO DE 65° (HEMBRA Y MACHO)"
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidad": {
+            "integerValue": "4"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "0"
+           },
+           "porDeterminar": {
+            "booleanValue": false
+           },
+           "descripcionCliente": {
+            "stringValue": ""
+           },
+           "urlsEvidencia": {
+            "arrayValue": {}
+           },
+           "urlsAudios": {
+            "arrayValue": {}
+           },
+           "existeEnSistema": {
+            "booleanValue": true
+           },
+           "urlsCotizacionProveedor": {
+            "arrayValue": {}
+           },
+           "definidoPor": {
+            "nullValue": null
+           },
+           "definidoEn": {
+            "nullValue": null
+           },
+           "cotizadaPorCompras": {
+            "booleanValue": true
+           },
+           "cotizadaPor": {
+            "stringValue": "Viviana Zambrano"
+           },
+           "cotizadaEn": {
+            "timestampValue": "2026-11-13T16:52:26.116Z"
+           },
+           "fichaCreacion": {
+            "nullValue": null
+           },
+           "codigoCreadoPorCostos": {
+            "booleanValue": false
+           },
+           "codigoCreadoPor": {
+            "nullValue": null
+           },
+           "codigoCreadoEn": {
+            "nullValue": null
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "fotosUrls": {
+      "arrayValue": {}
+     },
+     "numeroSerie": {
+      "nullValue": null
+     },
+     "esRegistroCompleto": {
+      "booleanValue": true
+     },
+     "necesitaAsistenciaTecnica": {
+      "booleanValue": false
+     },
+     "responsableFacturacion": {
+      "stringValue": ""
+     },
+     "isComprasCompletado": {
+      "booleanValue": false
+     },
+     "fechaValidacionMaterialesTaller": {
+      "nullValue": null
+     },
+     "numeroOrdenVenta": {
+      "stringValue": "OV-SJ-001667"
+     },
+     "diagnosticoFallas": {
+      "arrayValue": {}
+     },
+     "tecnicosAsignados": {
+      "arrayValue": {}
+     },
+     "pickingIniciadoPor": {
+      "stringValue": "Carlos Moran"
+     },
+     "noRequiereCompras": {
+      "booleanValue": false
+     },
+     "tiemposOperativos": {
+      "mapValue": {
+       "fields": {
+        "bodega": {
+         "mapValue": {
+          "fields": {
+           "tiempoEsperaPorComprasHoras": {
+            "integerValue": "0"
+           },
+           "tiempoNetoDespachoHoras": {
+            "integerValue": "0"
+           },
+           "totalLotesDespachados": {
+            "integerValue": "2"
+           },
+           "fechaUltimoDespacho": {
+            "timestampValue": "2026-11-17T14:45:20.290Z"
+           },
+           "fechaPrimerDespacho": {
+            "timestampValue": "2026-11-17T14:44:28.322Z"
+           }
+          }
+         }
+        },
+        "taller": {
+         "mapValue": {
+          "fields": {
+           "tiempoNetoTrabajoHoras": {
+            "integerValue": "0"
+           },
+           "tiempoEsperaMaterialHoras": {
+            "integerValue": "0"
+           },
+           "fechaInicioTrabajo": {
+            "nullValue": null
+           },
+           "fechaFinTrabajo": {
+            "nullValue": null
+           }
+          }
+         }
+        },
+        "leadTimeTotalHoras": {
+         "integerValue": "0"
+        },
+        "compras": {
+         "mapValue": {
+          "fields": {
+           "repuestosValidados": {
+            "integerValue": "0"
+           },
+           "totalRepuestos": {
+            "integerValue": "0"
+           },
+           "fechaInicio": {
+            "nullValue": null
+           },
+           "tiempoGestionHoras": {
+            "integerValue": "0"
+           },
+           "fechaFin": {
+            "nullValue": null
+           }
+          }
+         }
+        },
+        "subEstados": {
+         "mapValue": {
+          "fields": {
+           "taller": {
+            "stringValue": "TRABAJO_PARCIAL"
+           },
+           "compras": {
+            "stringValue": "PENDIENTE"
+           },
+           "bodega": {
+            "stringValue": "DESPACHO_PARCIAL"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "gestionCompras": {
+      "nullValue": null
+     },
+     "esGarantia": {
+      "booleanValue": false
+     },
+     "codigoOrdenVenta": {
+      "arrayValue": {
+       "values": [
+        {
+         "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00143%2Fordenes_venta%2F1794858496434_?alt=media&token=d6a99521-a032-49f4-9b49-3e96a675bc4d"
+        }
+       ]
+      }
+     },
+     "trabajoIniciado": {
+      "booleanValue": false
+     },
+     "supervisorNoRequiereCompras": {
+      "nullValue": null
+     },
+     "lugarAtencion": {
+      "stringValue": "noAplica"
+     },
+     "emailContacto": {
+      "stringValue": "cpineda@acuariosdelgolfo.com"
+     },
+     "horometro": {
+      "nullValue": null
+     },
+     "proforma": {
+      "mapValue": {
+       "fields": {
+        "excelUrls": {
+         "arrayValue": {}
+        },
+        "pdfUrls": {
+         "arrayValue": {
+          "values": [
+           {
+            "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00143%2Fcomercial%2Fproforma_pdf_1794858461746_OV-SJ-001667.pdf?alt=media&token=d8f89632-ecd4-4608-baf3-5bf648b0d40f"
+           }
+          ]
+         }
+        },
+        "observacion": {
+         "stringValue": ""
+        }
+       }
+      }
+     },
+     "motivoNoRequiereCompras": {
+      "nullValue": null
+     },
+     "urlInformeTecnico": {
+      "nullValue": null
+     },
+     "fallaReportada": {
+      "stringValue": ""
+     },
+     "historialEventos": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "CREACIÓN DE REQUERIMIENTO"
+           },
+           "usuarioNombre": {
+            "stringValue": "Carolina Fiores"
+           },
+           "usuarioRol": {
+            "stringValue": "COMERCIAL"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-12T21:11:39.943Z"
+           },
+           "proceso": {
+            "stringValue": "recepcion"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "compras"
+              }
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "COMPRAS: GESTIÓN DE REPUESTO SIN STOCK COMPLETADA (VENTA DE REPUESTO)"
+           },
+           "usuarioNombre": {
+            "stringValue": "Viviana Zambrano"
+           },
+           "usuarioRol": {
+            "stringValue": "COMPRAS"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-13T16:52:26.116Z"
+           },
+           "proceso": {
+            "stringValue": "compras"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "comercial"
+              }
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "COTIZACIÓN GENERADA: Sin observaciones adicionales."
+           },
+           "usuarioNombre": {
+            "stringValue": "Mercedes Aguirre"
+           },
+           "usuarioRol": {
+            "stringValue": "COMERCIAL"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-16T19:47:42.760Z"
+           },
+           "proceso": {
+            "stringValue": "comercial"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "aprobacionCliente"
+              }
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "APROBACIÓN COMERCIAL - OV registrada (VENTA DE REPUESTO) — PASA A COMPRAS"
+           },
+           "usuarioNombre": {
+            "stringValue": "Mercedes Aguirre"
+           },
+           "usuarioRol": {
+            "stringValue": "COMERCIAL"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-16T19:48:18.102Z"
+           },
+           "proceso": {
+            "stringValue": "aprobacionCliente"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "compras"
+              }
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "CARGA DE GUÍA DE REMISIÓN (VENTA). Obs: Sin observaciones"
+           },
+           "usuarioNombre": {
+            "stringValue": "Mercedes Aguirre"
+           },
+           "usuarioRol": {
+            "stringValue": "COMERCIAL"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-16T19:56:33.183Z"
+           },
+           "proceso": {
+            "stringValue": "entrega"
+           },
+           "hito": {
+            "stringValue": "avance"
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "BODEGA: INICIO DE PICKING"
+           },
+           "usuarioNombre": {
+            "stringValue": "Carlos Moran"
+           },
+           "usuarioRol": {
+            "stringValue": "BODEGA"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-17T14:43:35.530Z"
+           },
+           "proceso": {
+            "stringValue": "bodega"
+           },
+           "hito": {
+            "stringValue": "avance"
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "BODEGA: PICKING PARCIAL REQ-00143-PICK-01 LISTO PARA RETIRO (3 ítems)"
+           },
+           "usuarioNombre": {
+            "stringValue": "Carlos Moran"
+           },
+           "usuarioRol": {
+            "stringValue": "BODEGA"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-17T14:44:28.322Z"
+           },
+           "proceso": {
+            "stringValue": "bodega"
+           },
+           "hito": {
+            "stringValue": "avance"
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "BODEGA: PICKING PARCIAL REQ-00143-PICK-02 LISTO PARA RETIRO (1 ítems)"
+           },
+           "usuarioNombre": {
+            "stringValue": "Carlos Moran"
+           },
+           "usuarioRol": {
+            "stringValue": "BODEGA"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-17T14:45:20.290Z"
+           },
+           "proceso": {
+            "stringValue": "bodega"
+           },
+           "hito": {
+            "stringValue": "avance"
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "codigoOrdenCompra": {
+      "arrayValue": {}
+     },
+     "fechaNoRequiereCompras": {
+      "nullValue": null
+     },
+     "clienteId": {
+      "stringValue": "ACUARIOS DEL GOLFO"
+     },
+     "sede": {
+      "stringValue": "NINGUNO"
+     },
+     "equipoDetalle": {
+      "nullValue": null
+     },
+     "isCostosCompletado": {
+      "booleanValue": true
+     },
+     "evidenciaTrabajo": {
+      "nullValue": null
+     },
+     "pdfActaUrl": {
+      "nullValue": null
+     },
+     "tipoGarantia": {
+      "stringValue": ""
+     },
+     "urlFactura": {
+      "nullValue": null
+     },
+     "telefonoContacto": {
+      "stringValue": "999549389"
+     },
+     "itemsCompra": {
+      "arrayValue": {}
+     },
+     "historialDespachos": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "id": {
+            "stringValue": "REQ-00143-PICK-01"
+           },
+           "fecha": {
+            "timestampValue": "2026-11-17T14:44:28.288Z"
+           },
+           "usuarioNombre": {
+            "stringValue": "Carlos Moran"
+           },
+           "usuarioId": {
+            "stringValue": "zHOeJmRqxlbEAKJoKo2b1sutZ1G3"
+           },
+           "items": {
+            "arrayValue": {
+             "values": [
+              {
+               "mapValue": {
+                "fields": {
+                 "codigo": {
+                  "stringValue": "HID00096"
+                 },
+                 "descripcion": {
+                  "stringValue": "ABRAZADERA DE ENGANCHE 8\" REGULABLE"
+                 },
+                 "unidad": {
+                  "stringValue": "Unidad"
+                 },
+                 "cantidad": {
+                  "integerValue": "12"
+                 }
+                }
+               }
+              },
+              {
+               "mapValue": {
+                "fields": {
+                 "codigo": {
+                  "stringValue": "PRT000129"
+                 },
+                 "descripcion": {
+                  "stringValue": "MANGUERA ARMADA DE 5MTS"
+                 },
+                 "unidad": {
+                  "stringValue": "Unidad"
+                 },
+                 "cantidad": {
+                  "integerValue": "6"
+                 }
+                }
+               }
+              },
+              {
+               "mapValue": {
+                "fields": {
+                 "codigo": {
+                  "stringValue": "PRT000048"
+                 },
+                 "descripcion": {
+                  "stringValue": "LIGA EMPAQUE/O-RING"
+                 },
+                 "unidad": {
+                  "stringValue": "Unidad"
+                 },
+                 "cantidad": {
+                  "integerValue": "12"
+                 }
+                }
+               }
+              }
+             ]
+            }
+           },
+           "notas": {
+            "nullValue": null
+           },
+           "fotosEvidenciasUrls": {
+            "arrayValue": {}
+           },
+           "stockDescontado": {
+            "booleanValue": false
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "id": {
+            "stringValue": "REQ-00143-PICK-02"
+           },
+           "fecha": {
+            "timestampValue": "2026-11-17T14:45:20.271Z"
+           },
+           "usuarioNombre": {
+            "stringValue": "Carlos Moran"
+           },
+           "usuarioId": {
+            "stringValue": "zHOeJmRqxlbEAKJoKo2b1sutZ1G3"
+           },
+           "items": {
+            "arrayValue": {
+             "values": [
+              {
+               "mapValue": {
+                "fields": {
+                 "codigo": {
+                  "stringValue": "HID00014"
+                 },
+                 "descripcion": {
+                  "stringValue": "ACOPLE RÁPIDO 1/2'' PUNTA"
+                 },
+                 "unidad": {
+                  "stringValue": "Unidad"
+                 },
+                 "cantidad": {
+                  "integerValue": "2"
+                 }
+                }
+               }
+              }
+             ]
+            }
+           },
+           "notas": {
+            "nullValue": null
+           },
+           "fotosEvidenciasUrls": {
+            "arrayValue": {}
+           },
+           "stockDescontado": {
+            "booleanValue": false
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "fueModificado": {
+      "booleanValue": false
+     },
+     "medioContacto": {
+      "stringValue": "whatsapp"
+     },
+     "pickingIniciadoEn": {
+      "timestampValue": "2026-11-17T14:43:35.530Z"
+     },
+     "urlsEvidenciasGarantia": {
+      "arrayValue": {}
+     },
+     "campamento": {
+      "stringValue": "NUTRISHRIMP S.A."
+     },
+     "materialesValidadosEnTaller": {
+      "booleanValue": false
+     },
+     "nombreContacto": {
+      "stringValue": "CARLOS PINEDA"
+     },
+     "urlsCotizacionCompras": {
+      "arrayValue": {
+       "values": [
+        {
+         "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00143%2Fcotizacion_compras%2F1794588744253_Orden_Compra_Aquaspot___2026_11_13T114926.201.pdf?alt=media&token=615b8359-e862-480e-a91b-6b5fdc1db284"
+        },
+        {
+         "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00143%2Fcotizacion_compras%2F1794588745433_Orden_Compra_Aquaspot___2026_11_13T115207.404.pdf?alt=media&token=2382804c-8b93-4aba-9a11-020cd85387a3"
+        }
+       ]
+      }
+     },
+     "ordenesRecepcion": {
+      "arrayValue": {}
+     },
+     "estadoDespacho": {
+      "stringValue": "despachoParcial"
+     },
+     "tipoRequerimiento": {
+      "stringValue": "ventaRepuesto"
+     },
+     "accesoriosRecibidos": {
+      "nullValue": null
+     },
+     "marca": {
+      "stringValue": "NO ESPECIFICADA"
+     },
+     "estadoActual": {
+      "stringValue": "compras"
+     }
+    },
+    "createTime": "2026-11-12T21:11:41.765071Z",
+    "updateTime": "2026-11-17T14:45:26.066431Z"
+   },
+   "facturacion": {
+    "name": "projects/aquaspot-postventa/databases/(default)/documents/facturacion_tickets/REQ-00143",
+    "fields": {
+     "tipoRequerimiento": {
+      "stringValue": "ventaRepuesto"
+     },
+     "procesado_en": {
+      "timestampValue": "2026-11-13T19:46:01.572Z"
+     },
+     "dias_ov_a_factura": {
+      "nullValue": null
+     },
+     "clienteId": {
+      "stringValue": "ACUARIOS DEL GOLFO"
+     },
+     "equipo": {
+      "stringValue": "Cosechadora"
+     },
+     "diferencia_ov_factura": {
+      "nullValue": null
+     },
+     "ticketId": {
+      "stringValue": "REQ-00143"
+     },
+     "hash_fuentes": {
+      "stringValue": "0e0949a4d7142cba5d0b845d00e4b20ad3f2c31db03216b4ce48bc0052ca00d0"
+     },
+     "estado": {
+      "stringValue": "sin_proforma"
+     },
+     "proforma": {
+      "mapValue": {
+       "fields": {
+        "urls": {
+         "arrayValue": {}
+        },
+        "existe": {
+         "booleanValue": false
+        }
+       }
+      }
+     },
+     "factura_subtotal": {
+      "nullValue": null
+     },
+     "ov_subtotal": {
+      "nullValue": null
+     },
+     "factura": {
+      "nullValue": null
+     },
+     "version_parser": {
+      "stringValue": "2"
+     },
+     "errores": {
+      "arrayValue": {}
+     },
+     "ovs": {
+      "arrayValue": {}
+     }
+    },
+    "createTime": "2026-11-13T19:46:01.593174Z",
+    "updateTime": "2026-11-13T19:46:01.593174Z"
+   }
+  },
+  {
+   "viejo": "REQ-00144",
+   "nuevo": "VENT-00007",
+   "creado": "2026-11-13T14:05:17.322Z",
+   "ticket": {
+    "name": "projects/aquaspot-postventa/databases/(default)/documents/tickets/REQ-00144",
+    "fields": {
+     "evaluacionTecnica": {
+      "mapValue": {
+       "fields": {
+        "numeroOVGarantia": {
+         "stringValue": ""
+        },
+        "totalHorasHombre": {
+         "nullValue": null
+        },
+        "repuestosComercial": {
+         "arrayValue": {}
+        },
+        "urlsAdjuntosPdf": {
+         "arrayValue": {}
+        },
+        "urlsAdjuntosPdfGarantia": {
+         "arrayValue": {}
+        },
+        "urlProformaExcel": {
+         "nullValue": null
+        },
+        "observacion": {
+         "stringValue": ""
+        },
+        "repuestosTaller": {
+         "arrayValue": {}
+        },
+        "urlPdfRevisionTecnicaAntigua": {
+         "nullValue": null
+        },
+        "actividades": {
+         "arrayValue": {}
+        }
+       }
+      }
+     },
+     "tecnicosAsignados": {
+      "arrayValue": {}
+     },
+     "fechaValidacionMaterialesTaller": {
+      "nullValue": null
+     },
+     "fallaReportada": {
+      "stringValue": ""
+     },
+     "fotosUrls": {
+      "arrayValue": {}
+     },
+     "clienteId": {
+      "stringValue": "Antonio Sola"
+     },
+     "numeroSerie": {
+      "nullValue": null
+     },
+     "codigoProyecto": {
+      "nullValue": null
+     },
+     "historialEventos": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "CREACIÓN DE REQUERIMIENTO"
+           },
+           "usuarioNombre": {
+            "stringValue": "Carolina Fiores"
+           },
+           "usuarioRol": {
+            "stringValue": "COMERCIAL"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-13T14:05:17.322Z"
+           },
+           "proceso": {
+            "stringValue": "recepcion"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "comercial"
+              }
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "COTIZACIÓN GENERADA: Sin observaciones adicionales."
+           },
+           "usuarioNombre": {
+            "stringValue": "Carolina Fiores"
+           },
+           "usuarioRol": {
+            "stringValue": "COMERCIAL"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-13T14:05:54.700Z"
+           },
+           "proceso": {
+            "stringValue": "comercial"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "aprobacionCliente"
+              }
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "APROBACIÓN COMERCIAL - OV registrada (VENTA DE REPUESTO) — PASA A COMPRAS"
+           },
+           "usuarioNombre": {
+            "stringValue": "Carolina Fiores"
+           },
+           "usuarioRol": {
+            "stringValue": "COMERCIAL"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-13T14:09:32.572Z"
+           },
+           "proceso": {
+            "stringValue": "aprobacionCliente"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "compras"
+              }
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "COMPRAS LIBERADAS (ABASTECIMIENTO DIRECTO DESDE STOCK BODEGA)"
+           },
+           "usuarioNombre": {
+            "stringValue": "Viviana Zambrano"
+           },
+           "usuarioRol": {
+            "stringValue": "COMPRAS"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-13T15:19:09.771Z"
+           },
+           "proceso": {
+            "stringValue": "compras"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "validacionBodega"
+              }
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "BODEGA: INICIO DE PICKING"
+           },
+           "usuarioNombre": {
+            "stringValue": "Carlos Moran"
+           },
+           "usuarioRol": {
+            "stringValue": "BODEGA"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-17T14:47:58.713Z"
+           },
+           "proceso": {
+            "stringValue": "bodega"
+           },
+           "hito": {
+            "stringValue": "avance"
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "BODEGA: PICKING PARCIAL REQ-00144-PICK-01 LISTO PARA RETIRO (1 ítems) - 100 % RECOLECTADO, PENDIENTE DE FINALIZAR PICKING"
+           },
+           "usuarioNombre": {
+            "stringValue": "Carlos Moran"
+           },
+           "usuarioRol": {
+            "stringValue": "BODEGA"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-17T14:48:16.436Z"
+           },
+           "proceso": {
+            "stringValue": "bodega"
+           },
+           "hito": {
+            "stringValue": "avance"
+           }
+          }
+         }
+        },
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "BODEGA: FIN DE PICKING — REPUESTOS LISTOS PARA RETIRO, PASA A ENTREGA (VENTA) (1 despacho(s))"
+           },
+           "usuarioNombre": {
+            "stringValue": "Carlos Moran"
+           },
+           "usuarioRol": {
+            "stringValue": "BODEGA"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-17T14:48:28.857Z"
+           },
+           "proceso": {
+            "stringValue": "bodega"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "entrega"
+              }
+             ]
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "pickingFinalizadoPor": {
+      "stringValue": "Carlos Moran"
+     },
+     "urlsAudiosAsistencia": {
+      "arrayValue": {}
+     },
+     "sede": {
+      "stringValue": "NINGUNO"
+     },
+     "tipoRequerimiento": {
+      "stringValue": "ventaRepuesto"
+     },
+     "codigoOrdenCompra": {
+      "arrayValue": {}
+     },
+     "fueModificado": {
+      "booleanValue": false
+     },
+     "lugarAtencion": {
+      "stringValue": "noAplica"
+     },
+     "marca": {
+      "stringValue": "NO ESPECIFICADA"
+     },
+     "esRegistroCompleto": {
+      "booleanValue": true
+     },
+     "telefonoContacto": {
+      "stringValue": "0992833748"
+     },
+     "itemsCompra": {
+      "arrayValue": {}
+     },
+     "pdfActaUrl": {
+      "nullValue": null
+     },
+     "evidenciaTrabajo": {
+      "nullValue": null
+     },
+     "medioContacto": {
+      "stringValue": "whatsapp"
+     },
+     "supervisorValidoMateriales": {
+      "nullValue": null
+     },
+     "urlsCotizacionCompras": {
+      "arrayValue": {}
+     },
+     "tiemposOperativos": {
+      "mapValue": {
+       "fields": {
+        "subEstados": {
+         "mapValue": {
+          "fields": {
+           "bodega": {
+            "stringValue": "DESPACHO_TOTAL"
+           },
+           "compras": {
+            "stringValue": "PENDIENTE"
+           },
+           "taller": {
+            "stringValue": "TRABAJO_EN_CURSO"
+           }
+          }
+         }
+        },
+        "compras": {
+         "mapValue": {
+          "fields": {
+           "tiempoGestionHoras": {
+            "integerValue": "0"
+           },
+           "fechaFin": {
+            "nullValue": null
+           },
+           "totalRepuestos": {
+            "integerValue": "0"
+           },
+           "repuestosValidados": {
+            "integerValue": "0"
+           },
+           "fechaInicio": {
+            "nullValue": null
+           }
+          }
+         }
+        },
+        "taller": {
+         "mapValue": {
+          "fields": {
+           "fechaFinTrabajo": {
+            "nullValue": null
+           },
+           "tiempoNetoTrabajoHoras": {
+            "integerValue": "0"
+           },
+           "tiempoEsperaMaterialHoras": {
+            "integerValue": "0"
+           },
+           "fechaInicioTrabajo": {
+            "nullValue": null
+           }
+          }
+         }
+        },
+        "leadTimeTotalHoras": {
+         "integerValue": "0"
+        },
+        "bodega": {
+         "mapValue": {
+          "fields": {
+           "tiempoNetoDespachoHoras": {
+            "integerValue": "0"
+           },
+           "fechaPrimerDespacho": {
+            "timestampValue": "2026-11-17T14:48:16.436Z"
+           },
+           "totalLotesDespachados": {
+            "integerValue": "1"
+           },
+           "tiempoEsperaPorComprasHoras": {
+            "integerValue": "0"
+           },
+           "fechaUltimoDespacho": {
+            "timestampValue": "2026-11-17T14:48:16.436Z"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "estadoDespacho": {
+      "stringValue": "pickingFinalizado"
+     },
+     "nombreContacto": {
+      "stringValue": "RODRIGO CAZA"
+     },
+     "urlFactura": {
+      "nullValue": null
+     },
+     "horometro": {
+      "nullValue": null
+     },
+     "gestionCompras": {
+      "mapValue": {
+       "fields": {
+        "observacion": {
+         "stringValue": ""
+        },
+        "urlsOrdenCompra": {
+         "arrayValue": {}
+        }
+       }
+      }
+     },
+     "trabajoIniciado": {
+      "booleanValue": false
+     },
+     "accesoriosRecibidos": {
+      "nullValue": null
+     },
+     "supervisorNoRequiereCompras": {
+      "nullValue": null
+     },
+     "isComprasCompletado": {
+      "booleanValue": true
+     },
+     "noRequiereCompras": {
+      "booleanValue": false
+     },
+     "tipoGarantia": {
+      "stringValue": ""
+     },
+     "numeroOrdenVenta": {
+      "stringValue": "OV-SJ-001669"
+     },
+     "urlInformeTecnico": {
+      "nullValue": null
+     },
+     "responsableFacturacion": {
+      "stringValue": ""
+     },
+     "urlsEvidenciasGarantia": {
+      "arrayValue": {}
+     },
+     "emailContacto": {
+      "stringValue": "rcaza@hotmail.com"
+     },
+     "equipoDetalle": {
+      "nullValue": null
+     },
+     "ordenesRecepcion": {
+      "arrayValue": {}
+     },
+     "id": {
+      "stringValue": "REQ-00144"
+     },
+     "campamento": {
+      "stringValue": "CAMASIERRA"
+     },
+     "estadoActual": {
+      "stringValue": "entrega"
+     },
+     "itemsDespachoBodega": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "MEC000069"
+           },
+           "descripcion": {
+            "stringValue": "FILTRO DE COMBUSTIBLE ISUZU REF P505951"
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidadSolicitada": {
+            "integerValue": "3"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "3"
+           },
+           "validadoPorCompras": {
+            "booleanValue": true
+           },
+           "cantidadDespachada": {
+            "integerValue": "3"
+           },
+           "fechaUltimoDespacho": {
+            "timestampValue": "2026-11-17T14:48:14.871Z"
+           },
+           "despachadoPor": {
+            "stringValue": "Carlos Moran"
+           },
+           "fechaSolicitud": {
+            "timestampValue": "2026-11-13T14:05:17.322Z"
+           },
+           "fechaValidadoCompras": {
+            "nullValue": null
+           },
+           "tiempoAbastecimientoHoras": {
+            "nullValue": null
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "pickingIniciadoPor": {
+      "stringValue": "Carlos Moran"
+     },
+     "codigoOrdenVenta": {
+      "arrayValue": {
+       "values": [
+        {
+         "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00144%2Fordenes_venta%2F1794578969335_?alt=media&token=82e8dfda-c555-4189-9970-6952bf8f3ee6"
+        }
+       ]
+      }
+     },
+     "isCostosCompletado": {
+      "booleanValue": true
+     },
+     "motivoNoRequiereCompras": {
+      "nullValue": null
+     },
+     "materialesValidadosEnTaller": {
+      "booleanValue": false
+     },
+     "procesoTrabajoUrls": {
+      "arrayValue": {}
+     },
+     "proforma": {
+      "mapValue": {
+       "fields": {
+        "excelUrls": {
+         "arrayValue": {}
+        },
+        "pdfUrls": {
+         "arrayValue": {
+          "values": [
+           {
+            "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00144%2Fcomercial%2Fproforma_pdf_1794578753835_COT-SJ-01018%20(2).pdf?alt=media&token=6006397f-3a35-4074-83e2-722575db6f51"
+           }
+          ]
+         }
+        },
+        "observacion": {
+         "stringValue": ""
+        }
+       }
+      }
+     },
+     "notasRecepcion": {
+      "nullValue": null
+     },
+     "esGarantia": {
+      "booleanValue": false
+     },
+     "pickingFinalizadoEn": {
+      "timestampValue": "2026-11-17T14:48:28.857Z"
+     },
+     "historialDespachos": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "id": {
+            "stringValue": "REQ-00144-PICK-01"
+           },
+           "fecha": {
+            "timestampValue": "2026-11-17T14:48:16.391Z"
+           },
+           "usuarioNombre": {
+            "stringValue": "Carlos Moran"
+           },
+           "usuarioId": {
+            "stringValue": "zHOeJmRqxlbEAKJoKo2b1sutZ1G3"
+           },
+           "items": {
+            "arrayValue": {
+             "values": [
+              {
+               "mapValue": {
+                "fields": {
+                 "codigo": {
+                  "stringValue": "MEC000069"
+                 },
+                 "descripcion": {
+                  "stringValue": "FILTRO DE COMBUSTIBLE ISUZU REF P505951"
+                 },
+                 "unidad": {
+                  "stringValue": "Unidad"
+                 },
+                 "cantidad": {
+                  "integerValue": "3"
+                 }
+                }
+               }
+              }
+             ]
+            }
+           },
+           "notas": {
+            "nullValue": null
+           },
+           "fotosEvidenciasUrls": {
+            "arrayValue": {}
+           },
+           "stockDescontado": {
+            "booleanValue": false
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "lineasRepuestoVenta": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "MEC000069"
+           },
+           "descripcion": {
+            "stringValue": "FILTRO DE COMBUSTIBLE ISUZU REF P505951"
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidad": {
+            "integerValue": "3"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "3"
+           },
+           "porDeterminar": {
+            "booleanValue": false
+           },
+           "descripcionCliente": {
+            "stringValue": ""
+           },
+           "urlsEvidencia": {
+            "arrayValue": {}
+           },
+           "urlsAudios": {
+            "arrayValue": {}
+           },
+           "existeEnSistema": {
+            "booleanValue": true
+           },
+           "urlsCotizacionProveedor": {
+            "arrayValue": {}
+           },
+           "definidoPor": {
+            "nullValue": null
+           },
+           "definidoEn": {
+            "nullValue": null
+           },
+           "cotizadaPorCompras": {
+            "booleanValue": false
+           },
+           "cotizadaPor": {
+            "nullValue": null
+           },
+           "cotizadaEn": {
+            "nullValue": null
+           },
+           "fichaCreacion": {
+            "nullValue": null
+           },
+           "codigoCreadoPorCostos": {
+            "booleanValue": false
+           },
+           "codigoCreadoPor": {
+            "nullValue": null
+           },
+           "codigoCreadoEn": {
+            "nullValue": null
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "diagnosticoFallas": {
+      "arrayValue": {}
+     },
+     "equipo": {
+      "stringValue": "Cosechadora"
+     },
+     "pickingIniciadoEn": {
+      "timestampValue": "2026-11-17T14:47:58.713Z"
+     },
+     "urlGuiaRemision": {
+      "nullValue": null
+     },
+     "fechaNoRequiereCompras": {
+      "nullValue": null
+     },
+     "necesitaAsistenciaTecnica": {
+      "booleanValue": false
+     }
+    },
+    "createTime": "2026-11-13T14:05:19.850111Z",
+    "updateTime": "2026-11-17T14:48:34.414415Z"
+   },
+   "facturacion": {
+    "name": "projects/aquaspot-postventa/databases/(default)/documents/facturacion_tickets/REQ-00144",
+    "fields": {
+     "dias_ov_a_factura": {
+      "nullValue": null
+     },
+     "factura": {
+      "nullValue": null
+     },
+     "proforma": {
+      "mapValue": {
+       "fields": {
+        "urls": {
+         "arrayValue": {
+          "values": [
+           {
+            "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00144%2Fcomercial%2Fproforma_pdf_1794578753835_COT-SJ-01018%20(2).pdf?alt=media&token=6006397f-3a35-4074-83e2-722575db6f51"
+           }
+          ]
+         }
+        },
+        "existe": {
+         "booleanValue": true
+        }
+       }
+      }
+     },
+     "version_parser": {
+      "stringValue": "2"
+     },
+     "estado": {
+      "stringValue": "aprobado_sin_facturar"
+     },
+     "ovs": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "ruc_cliente": {
+            "stringValue": "1790627780001"
+           },
+           "subtotal": {
+            "doubleValue": 44.55
+           },
+           "fecha": {
+            "stringValue": "2026-11-13"
+           },
+           "items": {
+            "arrayValue": {
+             "values": [
+              {
+               "mapValue": {
+                "fields": {
+                 "codigo": {
+                  "stringValue": "MEC000069"
+                 },
+                 "precio_unitario": {
+                  "nullValue": null
+                 },
+                 "descripcion": {
+                  "stringValue": "FILTRO DE COMBUSTIBLE ISUZU REF"
+                 },
+                 "cantidad": {
+                  "doubleValue": 3
+                 },
+                 "descuento": {
+                  "nullValue": null
+                 },
+                 "total": {
+                  "doubleValue": 44.55
+                 }
+                }
+               }
+              }
+             ]
+            }
+           },
+           "numero": {
+            "stringValue": "OV-SJ-001669"
+           },
+           "iva": {
+            "doubleValue": 6.68
+           },
+           "reqs": {
+            "arrayValue": {}
+           },
+           "tipo": {
+            "stringValue": "ov"
+           },
+           "cliente": {
+            "stringValue": "RUC:"
+           },
+           "total": {
+            "doubleValue": 51.23
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "diferencia_ov_factura": {
+      "nullValue": null
+     },
+     "tipoRequerimiento": {
+      "stringValue": "ventaRepuesto"
+     },
+     "clienteId": {
+      "stringValue": "Antonio Sola"
+     },
+     "errores": {
+      "arrayValue": {}
+     },
+     "equipo": {
+      "stringValue": "Cosechadora"
+     },
+     "ov_subtotal": {
+      "doubleValue": 51.23
+     },
+     "hash_fuentes": {
+      "stringValue": "a63efa666184032b050c3acd64df3c9dcd227cf508cad229d88b54298158c07d"
+     },
+     "ticketId": {
+      "stringValue": "REQ-00144"
+     },
+     "factura_subtotal": {
+      "nullValue": null
+     },
+     "procesado_en": {
+      "timestampValue": "2026-11-13T19:46:02.277Z"
+     }
+    },
+    "createTime": "2026-11-13T19:46:02.293531Z",
+    "updateTime": "2026-11-13T19:46:02.293531Z"
+   }
+  },
+  {
+   "viejo": "REQ-00149",
+   "nuevo": "VENT-00008",
+   "creado": "2026-11-16T20:02:12.919Z",
+   "ticket": {
+    "name": "projects/aquaspot-postventa/databases/(default)/documents/tickets/REQ-00149",
+    "fields": {
+     "esRegistroCompleto": {
+      "booleanValue": true
+     },
+     "urlGuiaRemision": {
+      "nullValue": null
+     },
+     "evaluacionTecnica": {
+      "nullValue": null
+     },
+     "motivoNoRequiereCompras": {
+      "nullValue": null
+     },
+     "numeroSerie": {
+      "nullValue": null
+     },
+     "horometro": {
+      "nullValue": null
+     },
+     "urlsEvidenciasGarantia": {
+      "arrayValue": {}
+     },
+     "fechaNoRequiereCompras": {
+      "nullValue": null
+     },
+     "lugarAtencion": {
+      "stringValue": "noAplica"
+     },
+     "equipoDetalle": {
+      "nullValue": null
+     },
+     "fechaValidacionMaterialesTaller": {
+      "nullValue": null
+     },
+     "fueModificado": {
+      "booleanValue": false
+     },
+     "numeroOrdenVenta": {
+      "nullValue": null
+     },
+     "marca": {
+      "stringValue": "NO ESPECIFICADA"
+     },
+     "codigoOrdenVenta": {
+      "arrayValue": {}
+     },
+     "tiemposOperativos": {
+      "nullValue": null
+     },
+     "lineasRepuestoVenta": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "codigo": {
+            "stringValue": "MEC000063"
+           },
+           "descripcion": {
+            "stringValue": "VENTILADOR MOTOR ISUZU"
+           },
+           "unidad": {
+            "stringValue": "Unidad"
+           },
+           "cantidad": {
+            "integerValue": "1"
+           },
+           "stockDisponibleAlEvaluar": {
+            "integerValue": "0"
+           },
+           "porDeterminar": {
+            "booleanValue": false
+           },
+           "descripcionCliente": {
+            "stringValue": ""
+           },
+           "urlsEvidencia": {
+            "arrayValue": {}
+           },
+           "urlsAudios": {
+            "arrayValue": {}
+           },
+           "existeEnSistema": {
+            "booleanValue": true
+           },
+           "urlsCotizacionProveedor": {
+            "arrayValue": {}
+           },
+           "definidoPor": {
+            "nullValue": null
+           },
+           "definidoEn": {
+            "nullValue": null
+           },
+           "cotizadaPorCompras": {
+            "booleanValue": false
+           },
+           "cotizadaPor": {
+            "nullValue": null
+           },
+           "cotizadaEn": {
+            "nullValue": null
+           },
+           "fichaCreacion": {
+            "nullValue": null
+           },
+           "codigoCreadoPorCostos": {
+            "booleanValue": false
+           },
+           "codigoCreadoPor": {
+            "nullValue": null
+           },
+           "codigoCreadoEn": {
+            "nullValue": null
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "supervisorValidoMateriales": {
+      "nullValue": null
+     },
+     "pdfActaUrl": {
+      "nullValue": null
+     },
+     "tipoRequerimiento": {
+      "stringValue": "ventaRepuesto"
+     },
+     "esGarantia": {
+      "booleanValue": false
+     },
+     "telefonoContacto": {
+      "stringValue": "0991107831"
+     },
+     "tipoGarantia": {
+      "stringValue": ""
+     },
+     "emailContacto": {
+      "stringValue": ""
+     },
+     "trabajoIniciado": {
+      "booleanValue": false
+     },
+     "necesitaAsistenciaTecnica": {
+      "booleanValue": false
+     },
+     "supervisorNoRequiereCompras": {
+      "nullValue": null
+     },
+     "accesoriosRecibidos": {
+      "nullValue": null
+     },
+     "historialDespachos": {
+      "arrayValue": {}
+     },
+     "urlInformeTecnico": {
+      "nullValue": null
+     },
+     "nombreContacto": {
+      "stringValue": "Luis Celi"
+     },
+     "materialesValidadosEnTaller": {
+      "booleanValue": false
+     },
+     "gestionCompras": {
+      "nullValue": null
+     },
+     "procesoTrabajoUrls": {
+      "arrayValue": {}
+     },
+     "fallaReportada": {
+      "stringValue": ""
+     },
+     "responsableFacturacion": {
+      "stringValue": ""
+     },
+     "fotosUrls": {
+      "arrayValue": {}
+     },
+     "campamento": {
+      "stringValue": "MARXHOP"
+     },
+     "tecnicosAsignados": {
+      "arrayValue": {}
+     },
+     "codigoOrdenCompra": {
+      "arrayValue": {}
+     },
+     "ordenesRecepcion": {
+      "arrayValue": {}
+     },
+     "diagnosticoFallas": {
+      "arrayValue": {}
+     },
+     "id": {
+      "stringValue": "REQ-00149"
+     },
+     "isCostosCompletado": {
+      "booleanValue": false
+     },
+     "estadoActual": {
+      "stringValue": "cotizandoRepuesto"
+     },
+     "urlsAudiosAsistencia": {
+      "arrayValue": {}
+     },
+     "sede": {
+      "stringValue": "NINGUNO"
+     },
+     "itemsDespachoBodega": {
+      "arrayValue": {}
+     },
+     "notasRecepcion": {
+      "nullValue": null
+     },
+     "urlsCotizacionCompras": {
+      "arrayValue": {}
+     },
+     "itemsCompra": {
+      "arrayValue": {}
+     },
+     "noRequiereCompras": {
+      "booleanValue": false
+     },
+     "codigoProyecto": {
+      "nullValue": null
+     },
+     "isComprasCompletado": {
+      "booleanValue": false
+     },
+     "evidenciaTrabajo": {
+      "nullValue": null
+     },
+     "proforma": {
+      "nullValue": null
+     },
+     "clienteId": {
+      "stringValue": "MARXHOP"
+     },
+     "medioContacto": {
+      "stringValue": "whatsapp"
+     },
+     "equipo": {
+      "stringValue": "Cosechadora"
+     },
+     "urlFactura": {
+      "nullValue": null
+     },
+     "historialEventos": {
+      "arrayValue": {
+       "values": [
+        {
+         "mapValue": {
+          "fields": {
+           "accion": {
+            "stringValue": "CREACIÓN DE REQUERIMIENTO"
+           },
+           "usuarioNombre": {
+            "stringValue": "Fabian Moran"
+           },
+           "usuarioRol": {
+            "stringValue": "REQUERIMIENTO"
+           },
+           "timestamp": {
+            "timestampValue": "2026-11-16T20:02:12.919Z"
+           },
+           "proceso": {
+            "stringValue": "recepcion"
+           },
+           "hito": {
+            "stringValue": "fin"
+           },
+           "habilita": {
+            "arrayValue": {
+             "values": [
+              {
+               "stringValue": "compras"
+              }
+             ]
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "createTime": "2026-11-16T20:02:14.423983Z",
+    "updateTime": "2026-11-16T20:02:15.789871Z"
+   },
+   "facturacion": null
+  }
+ ],
+ "contadores": {
+  "name": "projects/aquaspot-postventa/databases/(default)/documents/metadata/contadores",
+  "fields": {
+   "ot_count": {
+    "integerValue": "10"
+   },
+   "ticket_count": {
+    "integerValue": "154"
+   }
+  },
+  "createTime": "2026-08-01T14:51:24.599199Z",
+  "updateTime": "2026-11-17T19:14:21.575935Z"
+ },
+ "alias": null
+}

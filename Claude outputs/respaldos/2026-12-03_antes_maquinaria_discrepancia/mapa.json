@@ -1,0 +1,18 @@
+{
+  "tema": "maquinaria_discrepancia",
+  "archivos": {
+    "lib/features/maquinaria/domain/entities/movimiento_maquinaria.dart": "movimiento_maquinaria.dart.respaldo",
+    "lib/features/maquinaria/data/models/movimiento_maquinaria_model.dart": "movimiento_maquinaria_model.dart.respaldo",
+    "lib/features/maquinaria/domain/repositories/maquinaria_repository.dart": "maquinaria_repository.dart.respaldo",
+    "lib/features/maquinaria/data/repositories/maquinaria_repository_impl.dart": "maquinaria_repository_impl.dart.respaldo",
+    "lib/features/maquinaria/data/datasources/maquinaria_remote_datasource.dart": "maquinaria_remote_datasource.dart.respaldo",
+    "lib/features/maquinaria/data/datasources/maquinaria_remote_datasource_impl.dart": "maquinaria_remote_datasource_impl.dart.respaldo",
+    "lib/features/maquinaria/presentation/cubit/confirmar_recepcion_cubit.dart": "confirmar_recepcion_cubit.dart.respaldo",
+    "lib/features/maquinaria/presentation/pages/confirmar_recepcion_page.dart": "confirmar_recepcion_page.dart.respaldo",
+    "firestore.rules": "firestore.rules.respaldo",
+    "lib/injection_container.dart": "injection_container.dart.respaldo",
+    "lib/features/auth/domain/services/menu_principal_service.dart": "menu_principal_service.dart.respaldo",
+    "lib/features/auth/presentation/pages/main_menu_page.dart": "main_menu_page.dart.respaldo"
+  },
+  "nuevos": []
+}

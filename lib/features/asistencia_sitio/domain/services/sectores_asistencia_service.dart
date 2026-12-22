@@ -7,6 +7,7 @@
 // - Validación de sectores, camaroneras y tarifas (nada negativo, nombres
 //   obligatorios y sin repetir).
 // - Horas de viaje sugeridas de una camaronera = minutos ida y vuelta ÷ 60.
+// - Sincronización dinámica de comidas (checks y cantidades).
 
 import '../../../../core/enum/rol_usuario.dart';
 import '../entities/sector_asistencia_entity.dart';
@@ -103,12 +104,19 @@ class SectoresAsistenciaService {
     return const [];
   }
 
-  /// Limpia espacios antes de guardar.
+  /// Limpia espacios antes de guardar preservando coordenadas.
   static SectorAsistencia paraGuardar(SectorAsistencia s) => s.copyWith(
         nombre: s.nombre.trim(),
         descripcion: s.descripcion.trim(),
         notas: [for (final n in s.notas) if (n.trim().isNotEmpty) n.trim()],
-        camaroneras: [for (final c in s.camaroneras) c.copyWith(nombre: c.nombre.trim())],
+        camaroneras: [
+          for (final c in s.camaroneras)
+            c.copyWith(
+              nombre: c.nombre.trim(),
+              latitud: c.latitud != null ? () => c.latitud : null,
+              longitud: c.longitud != null ? () => c.longitud : null,
+            )
+        ],
       );
 
   static List<String> validarTarifas(TarifasAsistencia t) {
@@ -120,5 +128,54 @@ class SectoresAsistenciaService {
       }
     }
     return errores;
+  }
+
+  /// Sincroniza dinámicamente cuando el usuario marca o desmarca el check de una comida:
+  /// - Si [marcado] es true: activa el booleano en [ComidasPorDefecto]; si [cantidadActual]
+  ///   es nulo o <= 0, propone 1.0; de lo contrario conserva [cantidadActual].
+  /// - Si [marcado] es false: desactiva el booleano y retorna cantidad 0.0.
+  static ({ComidasPorDefecto comidas, double cantidad}) alCambiarCheckComida({
+    required ComidasPorDefecto comidasActuales,
+    required String tipo,
+    required bool marcado,
+    required double? cantidadActual,
+  }) {
+    final t = tipo.toLowerCase().trim();
+    final bool nuevoDesayuno = t.startsWith('desayuno') ? marcado : comidasActuales.desayuno;
+    final bool nuevoAlmuerzo = t.startsWith('almuerzo') ? marcado : comidasActuales.almuerzo;
+    final bool nuevaMerienda = t.startsWith('merienda') ? marcado : comidasActuales.merienda;
+
+    final nuevasComidas = ComidasPorDefecto(
+      desayuno: nuevoDesayuno,
+      almuerzo: nuevoAlmuerzo,
+      merienda: nuevaMerienda,
+    );
+
+    double cantidad;
+    if (marcado) {
+      cantidad = (cantidadActual == null || cantidadActual <= 0) ? 1.0 : cantidadActual;
+    } else {
+      cantidad = 0.0;
+    }
+
+    return (comidas: nuevasComidas, cantidad: cantidad);
+  }
+
+  /// Sincroniza dinámicamente cuando el usuario ingresa una cantidad numérica en el campo de comida:
+  /// - Si [nuevaCantidad] > 0, activa el booleano correspondiente en [ComidasPorDefecto].
+  /// - Si [nuevaCantidad] es nulo o <= 0, desactiva el booleano.
+  static ComidasPorDefecto alCambiarCantidadComida({
+    required ComidasPorDefecto comidasActuales,
+    required String tipo,
+    required double? nuevaCantidad,
+  }) {
+    final t = tipo.toLowerCase().trim();
+    final activo = (nuevaCantidad ?? 0.0) > 0;
+
+    return ComidasPorDefecto(
+      desayuno: t.startsWith('desayuno') ? activo : comidasActuales.desayuno,
+      almuerzo: t.startsWith('almuerzo') ? activo : comidasActuales.almuerzo,
+      merienda: t.startsWith('merienda') ? activo : comidasActuales.merienda,
+    );
   }
 }

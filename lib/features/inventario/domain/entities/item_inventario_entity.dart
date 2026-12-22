@@ -14,6 +14,15 @@ class ItemInventarioEntity extends Equatable {
   // lo conoce y la carga masiva por Excel NUNCA lo toca (ver
   // InventarioRemoteDataSourceImpl.guardarLoteInventario / toFirestore).
   final double stockReservado;
+  // NUEVO (2026-11-19): la parte de stockReservado que ya es OFICIAL: lo
+  // apartado por requerimientos que pasaron de Cotizado a Costos (o OT
+  // evaluadas). Es intocable para los demás requerimientos y es lo que manda
+  // la disponibilidad en Compras, Validación Bodega y Despacho. Tampoco lo
+  // toca la carga por Excel.
+  final double stockReservadoAprobado;
+  // Costo unitario en bodega (cargado desde ERP/Excel o retroalimentado desde
+  // la evaluación técnica).
+  final double? costoUnitario;
 
   const ItemInventarioEntity({
     required this.codigo,
@@ -23,6 +32,8 @@ class ItemInventarioEntity extends Equatable {
     this.ubicacion,
     required this.fechaActualizacion,
     this.stockReservado = 0.0,
+    this.stockReservadoAprobado = 0.0,
+    this.costoUnitario,
   });
 
   // Lo realmente disponible para prometerle a un ticket nuevo: el fisico
@@ -37,6 +48,8 @@ class ItemInventarioEntity extends Equatable {
     String? ubicacion,
     DateTime? fechaActualizacion,
     double? stockReservado,
+    double? stockReservadoAprobado,
+    double? costoUnitario,
   }) {
     return ItemInventarioEntity(
       codigo: codigo ?? this.codigo,
@@ -46,6 +59,8 @@ class ItemInventarioEntity extends Equatable {
       ubicacion: ubicacion ?? this.ubicacion,
       fechaActualizacion: fechaActualizacion ?? this.fechaActualizacion,
       stockReservado: stockReservado ?? this.stockReservado,
+      stockReservadoAprobado: stockReservadoAprobado ?? this.stockReservadoAprobado,
+      costoUnitario: costoUnitario ?? this.costoUnitario,
     );
   }
 
@@ -58,5 +73,7 @@ class ItemInventarioEntity extends Equatable {
         ubicacion,
         fechaActualizacion,
         stockReservado,
+        stockReservadoAprobado,
+        costoUnitario,
       ];
 }

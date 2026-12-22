@@ -23,11 +23,14 @@ import '../../../plan_preventivo/domain/usecases/plan_preventivo_usecases.dart';
 import '../../domain/entities/actividad_mantenimiento.dart';
 import '../../domain/entities/archivo_adjunto.dart';
 import '../../domain/entities/ficha_creacion_repuesto_entity.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/entities/origen_inspeccion.dart';
 import '../../domain/entities/ticket_entity.dart';
 import '../../domain/services/borrador_mantenimiento_service.dart';
 import '../../domain/services/creacion_codigos_mantenimiento_service.dart';
 import '../../domain/services/evaluacion_mantenimiento_service.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/usecases/anular_requerimiento_inspeccion_usecase.dart';
 import '../../domain/usecases/borrador_usecases.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/usecases/dar_de_baja_componente_usecase.dart';
 import '../../domain/usecases/guardar_evaluacion_mantenimiento_usecase.dart';
 import '../../domain/usecases/subir_archivo_adjunto_usecase.dart';
 
@@ -56,6 +59,9 @@ class EvaluacionMantenimientoState extends Equatable {
   // descartado): la pantalla vuelve a dibujar sus campos de texto.
   final int versionFormulario;
   final bool borradorRecuperado;
+  // Maquinaria 3b: resultado de dar de baja un componente o de anular el requerimiento.
+  final String mensajeBaja;
+  final bool anulado;
 
   const EvaluacionMantenimientoState({
     this.ticket,
@@ -72,6 +78,8 @@ class EvaluacionMantenimientoState extends Equatable {
     this.errores = const [],
     this.versionFormulario = 0,
     this.borradorRecuperado = false,
+    this.mensajeBaja = '',
+    this.anulado = false,
   });
 
   EvaluacionMantenimientoState copyWith({
@@ -89,6 +97,8 @@ class EvaluacionMantenimientoState extends Equatable {
     List<String>? errores,
     int? versionFormulario,
     bool? borradorRecuperado,
+    String? mensajeBaja,
+    bool? anulado,
   }) {
     return EvaluacionMantenimientoState(
       ticket: ticket ?? this.ticket,
@@ -105,12 +115,14 @@ class EvaluacionMantenimientoState extends Equatable {
       errores: errores ?? this.errores,
       versionFormulario: versionFormulario ?? this.versionFormulario,
       borradorRecuperado: borradorRecuperado ?? this.borradorRecuperado,
+      mensajeBaja: mensajeBaja ?? this.mensajeBaja,
+      anulado: anulado ?? this.anulado,
     );
   }
 
   @override
   List<Object?> get props => [ticket?.id, carga, catalogo, planPreventivo, inventario.length, actividades, fichas, necesitaCompras,
-        motivoNoCompras, envio, mensaje, errores, versionFormulario, borradorRecuperado];
+        motivoNoCompras, envio, mensaje, errores, versionFormulario, borradorRecuperado, mensajeBaja, anulado];
 }
 
 class EvaluacionMantenimientoCubit extends Cubit<EvaluacionMantenimientoState> {
@@ -122,9 +134,16 @@ class EvaluacionMantenimientoCubit extends Cubit<EvaluacionMantenimientoState> {
   final GuardarBorradorUseCase guardarBorrador;
   final ObtenerBorradorUseCase obtenerBorrador;
   final EliminarBorradorUseCase eliminarBorrador;
+  // Maquinaria 3b: baja de componente y anulación (opcionales; sin ellos los
+  // métodos dejan mensajeBaja = 'No disponible').
+  final DarDeBajaComponenteUseCase? darDeBajaComponente;
+  final AnularRequerimientoInspeccionUseCase? anularRequerimientoUseCase;
 
   /// Pausa antes de guardar el borrador (se guarda una vez, no en cada tecla).
   static const Duration pausaBorrador = Duration(seconds: 2);
+
+  /// Texto de la baja que sale bien (la pantalla lo usa para sugerir anular).
+  static const String mensajeBajaOk = 'Componente dado de baja';
 
   Timer? _timerBorrador;
   // Guardados en fila: uno espera al anterior, y borrar espera a ambos.
@@ -140,7 +159,10 @@ class EvaluacionMantenimientoCubit extends Cubit<EvaluacionMantenimientoState> {
     required this.guardarBorrador,
     required this.obtenerBorrador,
     required this.eliminarBorrador,
-  }) : super(const EvaluacionMantenimientoState());
+    this.darDeBajaComponente,
+    AnularRequerimientoInspeccionUseCase? anularRequerimiento,
+  }) : anularRequerimientoUseCase = anularRequerimiento,
+       super(const EvaluacionMantenimientoState());
 
   // ------------------------------------------------------------ Borrador
   String? get _clave => state.ticket == null ? null : BorradorMantenimientoService.claveEvaluacion(state.ticket!.id);
@@ -409,6 +431,77 @@ class EvaluacionMantenimientoCubit extends Cubit<EvaluacionMantenimientoState> {
     if (n == 0) return 'Pasa a Compras.';
     if (CreacionCodigosMantenimientoService.esperaSoloCodigos(t)) return 'Pasa a Costos para crear $n código(s).';
     return 'Pasa a Compras; $n repuesto(s) sin código esperan en Costos.';
+  }
+
+  // ------------------------------------------------------------ Baja y anulación
+  /// Da de baja un componente de la inspección (solo antes de confirmar la
+  /// evaluación). Con éxito, actualiza el origen de la OT en el estado.
+  Future<void> darDeBaja({
+    required String itemId,
+    required String movimientoId,
+    required MotivoBajaComponente motivo,
+    String nota = '',
+    required String usuarioNombre,
+    required RolUsuario rol,
+  }) async {
+    final caso = darDeBajaComponente;
+    final ticket = state.ticket;
+    if (caso == null || ticket == null) {
+      emit(state.copyWith(mensajeBaja: 'No disponible'));
+      return;
+    }
+    emit(state.copyWith(mensajeBaja: ''));
+    final resultado = await caso(
+      ticket,
+      itemId: itemId,
+      movimientoId: movimientoId,
+      motivo: motivo,
+      nota: nota,
+      usuarioNombre: usuarioNombre,
+      rol: rol,
+    );
+    if (isClosed) return;
+    resultado.fold(
+      (falla) => emit(state.copyWith(mensajeBaja: falla.message)),
+      (origen) {
+        // La OT del estado queda con la baja: la confirmación posterior no la pisa.
+        final actual = state.ticket ?? ticket;
+        emit(state.copyWith(
+          ticket: actual.copyWith(
+            mantenimientoInterno: actual.mantenimientoInterno?.copyWith(origenInspeccion: origen),
+          ),
+          mensajeBaja: mensajeBajaOk,
+        ));
+      },
+    );
+  }
+
+  /// Anula el requerimiento de inspección (solo antes de confirmar la evaluación).
+  Future<void> anularRequerimiento({
+    required MotivoBajaComponente motivo,
+    String nota = '',
+    required String usuarioNombre,
+    required RolUsuario rol,
+  }) async {
+    final caso = anularRequerimientoUseCase;
+    final ticket = state.ticket;
+    if (caso == null || ticket == null) {
+      emit(state.copyWith(mensajeBaja: 'No disponible'));
+      return;
+    }
+    emit(state.copyWith(mensajeBaja: ''));
+    final resultado = await caso(
+      ticket,
+      motivo: motivo,
+      nota: nota,
+      usuarioNombre: usuarioNombre,
+      rol: rol,
+    );
+    if (isClosed) return;
+    resultado.fold(
+      (falla) => emit(state.copyWith(mensajeBaja: falla.message)),
+      (actualizado) => emit(state.copyWith(ticket: actualizado, anulado: true)),
+    );
   }
 
   /// Sube un archivo; si falla deja el error a la vista y devuelve null.

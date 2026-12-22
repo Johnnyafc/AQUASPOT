@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 import 'package:dartz/dartz.dart';
 import '../../../../core/errors/failures.dart';
@@ -11,6 +12,17 @@ class InventarioRepositoryImpl implements InventarioRepository {
   final InventarioRemoteDataSource remoteDataSource;
 
   InventarioRepositoryImpl({required this.remoteDataSource});
+
+  @override
+  Stream<Either<Failure, List<ItemInventarioEntity>>> escucharStockInventario() {
+    return remoteDataSource.escucharInventario().transform(
+          StreamTransformer.fromHandlers(
+            handleData: (items, sink) => sink.add(Right<Failure, List<ItemInventarioEntity>>(items)),
+            handleError: (error, _, sink) =>
+                sink.add(Left<Failure, List<ItemInventarioEntity>>(ServerFailure('Error al escuchar inventario: $error'))),
+          ),
+        );
+  }
 
   @override
   Future<Either<Failure, int>> cargarStockDesdeExcel(Uint8List bytes) async {

@@ -17,6 +17,8 @@ import 'package:image_picker/image_picker.dart';
 import '../bloc/ticket_bloc.dart';
 import '../bloc/ticket_state.dart';
 import '../../domain/entities/ticket_entity.dart';
+import '../../domain/services/disponibilidad_stock_service.dart';
+import '../bloc/reservas_stock_cubit.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/utils/web_previsualizador.dart';
 import '../widgets/tarjeta_no_requiere_compras_widget.dart';
@@ -35,6 +37,13 @@ class _GestionComprasPageState extends State<GestionComprasPage> {
   
   // ⚙️ MATRIZ DE ALMACENAMIENTO TEMPORAL (Bornera múltiple)
   List<XFile> _archivosOrdenCompra = [];
+
+  @override
+  void initState() {
+    super.initState();
+    // Reservas de todos los tickets: el stock se reparte por orden de llegada.
+    context.read<ReservasStockCubit>().iniciar();
+  }
 
   @override
   void dispose() {
@@ -164,8 +173,18 @@ class _GestionComprasPageState extends State<GestionComprasPage> {
     final itemsActualizados = baseItems.map((i) {
       final codKey = i.codigo.trim().toUpperCase();
       final stockItem = mapaStock[codKey];
-      final double stockReal = stockItem?.stockDisponible ?? i.stockDisponibleAlEvaluar;
-      final bool tieneStock = stockReal >= i.cantidadSolicitada;
+      // Stock neto PARA ESTE TICKET: físico menos lo apartado por otros tickets.
+      final double stockReal = DisponibilidadStockService.stockParaTicket(
+            ticket: widget.ticket,
+            cantidadPendiente: i.cantidadFaltante,
+            inventario: stockItem,
+            reservasDelCodigo: context.read<ReservasStockCubit>().state.delCodigo(i.codigo),
+          ) ??
+          i.stockDisponibleAlEvaluar;
+      final bool tieneStock = DisponibilidadStockService.alcanza(
+        stockParaTicket: stockReal,
+        cantidadPendiente: i.cantidadFaltante,
+      );
       return i.copyWith(
         stockDisponibleAlEvaluar: stockReal > i.stockDisponibleAlEvaluar ? stockReal : i.stockDisponibleAlEvaluar,
         validadoPorCompras: i.validadoPorCompras || tieneStock || widget.ticket.noRequiereCompras,
@@ -627,6 +646,8 @@ class _GestionComprasPageState extends State<GestionComprasPage> {
 
     return BlocBuilder<InventarioBloc, InventarioState>(
       builder: (context, invState) {
+        // Se redibuja también cuando cambian las reservas de otros tickets.
+        context.watch<ReservasStockCubit>();
         final mapaStock = invState is InventarioLoaded ? invState.mapaPorCodigo : {};
 
         return Card(
@@ -726,8 +747,28 @@ class _GestionComprasPageState extends State<GestionComprasPage> {
                       final und = r['unidad']?.toString() ?? 'UND';
 
                       final stockItem = mapaStock[codigo.toUpperCase().trim()];
-                      final stock = stockItem?.stockDisponible ?? 0.0;
-                      final bool tieneStock = stock >= cant;
+                      final reservas = context.read<ReservasStockCubit>().state.delCodigo(codigo);
+                      // Disponible OFICIAL para este ticket: físico menos lo que
+                      // tienen aprobado (intocable) los otros requerimientos.
+                      final stock = DisponibilidadStockService.stockParaTicket(
+                            ticket: widget.ticket,
+                            cantidadPendiente: cant,
+                            inventario: stockItem,
+                            reservasDelCodigo: reservas,
+                          ) ??
+                          0.0;
+                      // Guía de compra: lo que piden los que aún no llegan a Costos.
+                      final double guia = reservas == null
+                          ? 0.0
+                          : DisponibilidadStockService.guiaSinOv(ticketId: widget.ticket.id, reservas: reservas);
+                      final double? aprobadoOtros = reservas == null
+                          ? null
+                          : DisponibilidadStockService.aprobadoPorOtros(ticketId: widget.ticket.id, reservas: reservas);
+                      String fmt(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
+                      final bool tieneStock = DisponibilidadStockService.alcanza(
+                        stockParaTicket: stock,
+                        cantidadPendiente: cant,
+                      );
 
                       // Descripción en su propia línea; código, cantidad y stock debajo
                       // (en el celular la fila no alcanza para los cuatro).
@@ -785,8 +826,10 @@ class _GestionComprasPageState extends State<GestionComprasPage> {
                               fontSize: 12,
                             ),
                           ),
-                          // Badge de Stock
-                          Container(
+                          // Badge de Stock (disponible OFICIAL)
+                          Tooltip(
+                            message: 'Disponible oficial: stock menos lo aprobado (intocable) por otros requerimientos que ya pasaron a Costos.',
+                            child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: tieneStock
@@ -812,8 +855,38 @@ class _GestionComprasPageState extends State<GestionComprasPage> {
                               ),
                             ),
                           ),
+                          ),
+                          // Guía de compra (no le quita stock a nadie).
+                          if (guia > 0)
+                            Tooltip(
+                              message: 'Otros requerimientos que aún no llegan a Costos piden ${fmt(guia)} más. '
+                                  'No descuenta stock: solo sirve para decidir cuánto comprar.',
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFFF8E1),
+                                  borderRadius: BorderRadius.circular(4),
+                                  border: Border.all(color: const Color(0xFFFFCA28)),
+                                ),
+                                child: Text(
+                                  'Guía de compra: +${fmt(guia)} sin OV',
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF8D6E00),
+                                  ),
+                                ),
+                              ),
+                            ),
                             ],
                           ),
+                          if (stockItem != null && aprobadoOtros != null) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              'Stock físico ${fmt(stockItem.stockDisponible)} · aprobado por otros ${fmt(aprobadoOtros)}',
+                              style: TextStyle(fontSize: 10.5, color: Colors.grey.shade700),
+                            ),
+                          ],
                         ],
                       );
                     },

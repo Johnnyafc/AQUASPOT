@@ -1,0 +1,137 @@
+{
+  "inventario": [
+    {
+      "codigo": "HID00355",
+      "id": "HID00355",
+      "stockReservadoAprobadoAntes": null,
+      "sumado": 1.0
+    },
+    {
+      "codigo": "HID00339",
+      "id": "HID00339",
+      "stockReservadoAprobadoAntes": null,
+      "sumado": 1.0
+    },
+    {
+      "codigo": "PER000119",
+      "id": "PER000119",
+      "stockReservadoAprobadoAntes": null,
+      "sumado": 1.0
+    },
+    {
+      "codigo": "PER000013",
+      "id": "PER000013",
+      "stockReservadoAprobadoAntes": null,
+      "sumado": 1.0
+    },
+    {
+      "codigo": "HID00035",
+      "id": "HID00035",
+      "stockReservadoAprobadoAntes": null,
+      "sumado": 2.0
+    },
+    {
+      "codigo": "PRT000181",
+      "id": "PRT000181",
+      "stockReservadoAprobadoAntes": null,
+      "sumado": 1.0
+    },
+    {
+      "codigo": "INS000065",
+      "id": "INS000065",
+      "stockReservadoAprobadoAntes": null,
+      "sumado": 1.0
+    },
+    {
+      "codigo": "INS000019",
+      "id": "INS000019",
+      "stockReservadoAprobadoAntes": null,
+      "sumado": 1.0
+    },
+    {
+      "codigo": "INS000060",
+      "id": "INS000060",
+      "stockReservadoAprobadoAntes": null,
+      "sumado": 1.0
+    },
+    {
+      "codigo": "INS000132",
+      "id": "INS000132",
+      "stockReservadoAprobadoAntes": null,
+      "sumado": 1.0
+    },
+    {
+      "codigo": "HID00206",
+      "id": "HID00206",
+      "stockReservadoAprobadoAntes": null,
+      "sumado": 2.0
+    },
+    {
+      "codigo": "HID00037",
+      "id": "HID00037",
+      "stockReservadoAprobadoAntes": null,
+      "sumado": 2.0
+    },
+    {
+      "codigo": "HID00072",
+      "id": "HID00072",
+      "stockReservadoAprobadoAntes": null,
+      "sumado": 2.0
+    },
+    {
+      "codigo": "INS000145",
+      "id": "INS000145",
+      "stockReservadoAprobadoAntes": null,
+      "sumado": 1.0
+    },
+    {
+      "codigo": "HID00014",
+      "id": "HID00014",
+      "stockReservadoAprobadoAntes": null,
+      "sumado": 2.0
+    },
+    {
+      "codigo": "MAP000188",
+      "id": "MAP000188",
+      "stockReservadoAprobadoAntes": null,
+      "sumado": 40.0
+    },
+    {
+      "codigo": "HID00127",
+      "id": "HID00127",
+      "stockReservadoAprobadoAntes": null,
+      "sumado": 1.0
+    }
+  ],
+  "tickets": [
+    {
+      "ticket": "REQ-00129",
+      "pendiente": {
+        "HID00355": 1.0,
+        "HID00339": 1.0,
+        "PER000119": 1.0,
+        "PER000013": 1.0,
+        "HID00035": 2.0,
+        "PRT000181": 1.0,
+        "INS000065": 1.0,
+        "INS000019": 1.0,
+        "INS000060": 1.0,
+        "INS000132": 1.0,
+        "HID00206": 2.0,
+        "HID00037": 2.0,
+        "HID00072": 2.0,
+        "INS000145": 1.0,
+        "HID00014": 2.0
+      },
+      "fecha": "2026-11-12T15:21:32.297Z"
+    },
+    {
+      "ticket": "REQ-00133",
+      "pendiente": {
+        "MAP000188": 40.0,
+        "HID00127": 1.0
+      },
+      "fecha": "2026-11-17T14:26:58.782Z"
+    }
+  ]
+}

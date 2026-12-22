@@ -11,6 +11,8 @@ class ItemInventarioModel extends ItemInventarioEntity {
     super.ubicacion,
     required super.fechaActualizacion,
     super.stockReservado,
+    super.stockReservadoAprobado,
+    super.costoUnitario,
   });
 
   factory ItemInventarioModel.fromFirestore(Map<String, dynamic> json) {
@@ -30,15 +32,16 @@ class ItemInventarioModel extends ItemInventarioEntity {
       // Si el documento no trae el campo (aun no se reservo nada, o es
       // un item que solo vino del Excel), se toma como 0.0.
       stockReservado: (json['stockReservado'] as num?)?.toDouble() ?? 0.0,
+      stockReservadoAprobado: (json['stockReservadoAprobado'] as num?)?.toDouble() ?? 0.0,
+      costoUnitario: (json['costoUnitario'] as num?)?.toDouble(),
     );
   }
 
-  // OJO: a proposito NO incluye 'stockReservado'. Este metodo lo usa
-  // unicamente la carga masiva por Excel (guardarLoteInventario) con
-  // SetOptions(merge: true) -- si stockReservado viniera aca, cada carga
-  // pisaria a 0 lo que los tickets Caracol tienen apartado. La reserva
-  // solo se toca via FieldValue.increment() desde las transacciones de
-  // tickets (ver ticket_remote_datasource_impl.dart).
+  // OJO: a proposito NO incluye 'stockReservado', 'stockReservadoAprobado'
+  // ni 'costoUnitario'.
+  // Este metodo lo usa unicamente la carga masiva por Excel (guardarLoteInventario)
+  // con SetOptions(merge: true). Si vinieran aca, cada carga pisaria a 0 o vacio
+  // lo que los tickets o scripts externos han establecido.
   Map<String, dynamic> toFirestore() {
     return {
       'codigo': codigo,
@@ -59,6 +62,8 @@ class ItemInventarioModel extends ItemInventarioEntity {
       ubicacion: entity.ubicacion,
       fechaActualizacion: entity.fechaActualizacion,
       stockReservado: entity.stockReservado,
+      stockReservadoAprobado: entity.stockReservadoAprobado,
+      costoUnitario: entity.costoUnitario,
     );
   }
 }

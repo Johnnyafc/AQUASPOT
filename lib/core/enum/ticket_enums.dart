@@ -30,7 +30,41 @@ String formatearResponsableFacturacion(String? raw) {
   return raw.toUpperCase();
 }
 
-enum TipoEquipo { Caracol, Cosechadora, Contador, Otros}
+enum TipoEquipo { Caracol, Cosechadora, Contador, BombaTransferencia, Otros}
+
+extension TipoEquipoExtension on TipoEquipo {
+  String get nombreLegible => switch (this) {
+        TipoEquipo.Caracol => 'Caracol',
+        TipoEquipo.Cosechadora => 'Cosechadora',
+        TipoEquipo.Contador => 'Contador',
+        TipoEquipo.BombaTransferencia => 'Bomba de transferencia',
+        TipoEquipo.Otros => 'Otros',
+      };
+
+  String get nombreMayusculas => nombreLegible.toUpperCase();
+
+  /// Cosechadora y Bomba de transferencia comparten el mismo Plan Maestro y reglas.
+  bool get esTipoCosechadora =>
+      this == TipoEquipo.Cosechadora || this == TipoEquipo.BombaTransferencia;
+
+  /// Parsea robustamente valores de Firestore o strings variados.
+  static TipoEquipo fromString(dynamic raw) {
+    if (raw == null) return TipoEquipo.Cosechadora;
+    final str = raw.toString().trim();
+    if (str.isEmpty) return TipoEquipo.Cosechadora;
+    final norm = str.toLowerCase().replaceAll(' ', '').replaceAll('_', '');
+    for (final e in TipoEquipo.values) {
+      final nameNorm = e.name.toLowerCase();
+      final legibleNorm = e.nombreLegible.toLowerCase().replaceAll(' ', '');
+      if (nameNorm == norm || legibleNorm == norm) return e;
+      if (e == TipoEquipo.BombaTransferencia &&
+          (norm.contains('bombatransferencia') || norm.contains('bombadetransferencia'))) {
+        return e;
+      }
+    }
+    return TipoEquipo.Cosechadora;
+  }
+}
 
 enum Prioridad { baja, media, alta }
 
@@ -91,9 +125,9 @@ extension EstadoTicketExtension on EstadoTicket {
       case EstadoTicket.cotizandoRepuesto:
         return 'Cotizando repuesto';
       case EstadoTicket.comercial:
-        return 'Comercial';
+        return 'En cotización';
       case EstadoTicket.cotizado:
-        return 'Cotizado';
+        return 'Proforma enviada';
       case EstadoTicket.costos:
         return 'Costos';
       case EstadoTicket.compras:

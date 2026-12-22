@@ -25,6 +25,12 @@ import 'package:url_launcher/url_launcher.dart';
 import '../widgets/copy_icon_button_widget.dart';
 import '../widgets/tarjeta_no_requiere_compras_widget.dart';
 import '../../domain/services/estado_despacho_service.dart';
+import 'package:aquaspot_postventa/core/utils/descargador_archivos.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/entities/archivo_adjunto.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/services/borrador_trabajo_service.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/usecases/borrador_usecases.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/usecases/obtener_ticket_por_id_usecase.dart';
+import '../../../../injection_container.dart' as di;
 
 class SubirEvidenciaTrabajoPage extends StatefulWidget {
   final TicketEntity ticket;
@@ -47,6 +53,10 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
   PlatformFile? _archivoInformeTecnico;
   String? _urlInformeTecnicoExistente;
   Timer? _debounceAutoSave;
+  // Guardados del borrador en fila (web): uno espera al anterior, y borrar espera a todos.
+  Future<void> _colaBorrador = Future.value();
+  // true mientras se lee el ticket del servidor antes de registrar.
+  bool _verificando = false;
 
   @override
   void initState() {
@@ -88,14 +98,81 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
     final eq = widget.ticket.equipo;
     final detalle = (widget.ticket.equipoDetalle ?? '').toLowerCase();
     return eq == TipoEquipo.Contador ||
-        eq == TipoEquipo.Cosechadora ||
+        eq.esTipoCosechadora ||
         // La bomba de transferencia se trabaja como una cosechadora.
         widget.ticket.mantenimientoInterno?.tipoActivo == TipoActivoMantenimiento.bombaTransferencia ||
         detalle.contains('contador') ||
         detalle.contains('cosechadora');
   }
 
+  /// Web: el borrador con los archivos en IndexedDB. Si no hay, se intenta el formato
+  /// antiguo (el que guardaba los archivos en base64 y perdía los videos grandes).
   Future<void> _cargarBorradorLocal() async {
+    if (kIsWeb && await _cargarBorradorWeb()) return;
+    await _cargarBorradorLegacy();
+  }
+
+  /// true si había un borrador web (aunque estuviera vacío).
+  Future<bool> _cargarBorradorWeb() async {
+    final guardado = await di.sl<ObtenerBorradorUseCase>()(BorradorTrabajoService.clave(widget.ticket.id));
+    if (guardado == null || !mounted) return false;
+    final b = BorradorTrabajoService.desdeBorrador(guardado);
+    if (b == null) return false;
+    PlatformFile comoPlatform(ArchivoAdjunto a) =>
+        PlatformFile(name: a.nombre, size: a.bytes.length, bytes: a.bytes);
+    var huboCambios = false;
+    setState(() {
+      if (b.nombreTecnico.isNotEmpty && _tecnicoController.text.isEmpty) {
+        _tecnicoController.text = b.nombreTecnico;
+        huboCambios = true;
+      }
+      if (b.notas.isNotEmpty && _notasController.text.isEmpty) {
+        _notasController.text = b.notas;
+        huboCambios = true;
+      }
+      if (b.fotos.isNotEmpty) {
+        _fotosSeleccionadas
+          ..clear()
+          ..addAll(b.fotos.map(comoPlatform));
+        huboCambios = true;
+      }
+      if (b.videos.isNotEmpty) {
+        _videosSeleccionados
+          ..clear()
+          ..addAll(b.videos.map(comoPlatform));
+        huboCambios = true;
+      }
+      if (b.tecnicos.isNotEmpty) {
+        _tecnicosAsignados
+          ..clear()
+          ..addAll(b.tecnicos);
+        _tecnicoController.text = _tecnicosAsignados.join(', ');
+        huboCambios = true;
+      }
+      if (b.diagnosticoFallas.isNotEmpty) {
+        _diagnosticoFallas
+          ..clear()
+          ..addAll(b.diagnosticoFallas.map(DiagnosticoFallaModel.fromJson));
+        huboCambios = true;
+      }
+      if (b.informe != null) {
+        _archivoInformeTecnico = comoPlatform(b.informe!);
+        huboCambios = true;
+      }
+    });
+    if (huboCambios && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('💾 Se restauró el borrador guardado en el dispositivo.'),
+          backgroundColor: Color(0xFF005A9C),
+          duration: Duration(seconds: 3),
+        ),
+      );
+    }
+    return true;
+  }
+
+  Future<void> _cargarBorradorLegacy() async {
     final draft = await BorradorStorageService.obtenerBorrador(
       BorradorStorageService.claveDraftTrabajo(widget.ticket.id),
     );
@@ -198,8 +275,50 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
     }
   }
 
+  /// Web: toma YA una foto del formulario y la guarda en fila. Los archivos van a IndexedDB
+  /// (sin límite de tamaño); los que no tienen contenido (restos de un borrador viejo) no
+  /// se guardan.
+  void _guardarBorradorWeb() {
+    ArchivoAdjunto? comoAdjunto(PlatformFile f) {
+      final bytes = f.bytes;
+      if (bytes == null || bytes.isEmpty) return null;
+      return ArchivoAdjunto(bytes: bytes, nombre: f.name, tipoContenido: _tipoContenidoDe(f.name));
+    }
+
+    List<ArchivoAdjunto> comoAdjuntos(List<PlatformFile> lista) =>
+        [for (final f in lista) ?comoAdjunto(f)];
+
+    final borrador = BorradorTrabajoService.aBorrador(
+      nombreTecnico: _tecnicoController.text,
+      notas: _notasController.text,
+      tecnicos: List<String>.of(_tecnicosAsignados),
+      diagnosticoFallas: [for (final f in _diagnosticoFallas) f.toJson()],
+      fotos: comoAdjuntos(_fotosSeleccionadas),
+      videos: comoAdjuntos(_videosSeleccionados),
+      informe: _archivoInformeTecnico == null ? null : comoAdjunto(_archivoInformeTecnico!),
+    );
+    final guardar = di.sl<GuardarBorradorUseCase>();
+    _colaBorrador = _colaBorrador
+        .then((_) => guardar(BorradorTrabajoService.clave(widget.ticket.id), borrador))
+        .catchError((_) {});
+  }
+
+  /// Borra el borrador (los dos formatos) después del guardado en curso.
+  Future<void> _eliminarBorradores() async {
+    final eliminar = di.sl<EliminarBorradorUseCase>();
+    await _colaBorrador;
+    await BorradorStorageService.eliminarBorrador(
+      BorradorStorageService.claveDraftTrabajo(widget.ticket.id),
+    );
+    await eliminar(BorradorTrabajoService.clave(widget.ticket.id));
+  }
+
   void _guardarBorrador() {
     _debounceAutoSave?.cancel();
+    if (kIsWeb) {
+      _guardarBorradorWeb();
+      return;
+    }
     BorradorStorageService.guardarBorrador(
       clave: BorradorStorageService.claveDraftTrabajo(widget.ticket.id),
       datos: {
@@ -863,6 +982,58 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
         ]),
       );
 
+  /// Tipo de contenido según la extensión (para que el navegador lo guarde bien).
+  static String? _tipoContenidoDe(String nombre) {
+    final punto = nombre.lastIndexOf('.');
+    final extension = punto < 0 ? '' : nombre.substring(punto + 1).toLowerCase();
+    return switch (extension) {
+      'mp4' => 'video/mp4',
+      'mov' => 'video/quicktime',
+      'webm' => 'video/webm',
+      '3gp' => 'video/3gpp',
+      'jpg' || 'jpeg' => 'image/jpeg',
+      'png' => 'image/png',
+      'heic' => 'image/heic',
+      'webp' => 'image/webp',
+      'pdf' => 'application/pdf',
+      _ => null,
+    };
+  }
+
+  /// Descarga los archivos al dispositivo (carpeta de descargas del navegador). Avisa una
+  /// sola vez con el resultado; los que no tienen contenido se cuentan aparte.
+  Future<void> _descargarArchivos(List<PlatformFile> archivos) async {
+    final mensajero = ScaffoldMessenger.of(context);
+    void avisar(String texto, {bool error = false}) => mensajero.showSnackBar(
+          SnackBar(content: Text(texto), backgroundColor: error ? Colors.red : Colors.green.shade700),
+        );
+    if (!soportaDescarga) {
+      avisar('La descarga está disponible desde el navegador.', error: true);
+      return;
+    }
+    var descargados = 0;
+    var sinContenido = 0;
+    for (final f in archivos) {
+      final bytes = f.bytes;
+      if (bytes == null || bytes.isEmpty) {
+        sinContenido++;
+        continue;
+      }
+      if (await descargarArchivo(bytes: bytes, nombre: f.name, tipoContenido: _tipoContenidoDe(f.name))) {
+        descargados++;
+      }
+    }
+    if (!mounted) return;
+    final partes = [
+      if (descargados > 0) 'Descargados: $descargados',
+      if (sinContenido > 0) '$sinContenido sin contenido (se perdieron del borrador)',
+    ];
+    avisar(
+      partes.isEmpty ? 'No se pudo descargar.' : partes.join(' · '),
+      error: descargados == 0,
+    );
+  }
+
   Future<void> _seleccionarArchivos(FileType tipo) async {
     final result = await FilePicker.pickFiles(
       type: tipo,
@@ -882,15 +1053,32 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
     }
   }
 
-  void _ejecutarEnvio() {
+  /// El ticket como está hoy en el servidor; si no se puede leer, la copia en memoria. Así
+  /// no se decide (ni se escribe) con una copia vieja si otra pestaña u otro usuario ya
+  /// validó el despacho.
+  Future<TicketEntity> _ticketActual() async {
     final ticketState = context.read<TicketBloc>().state;
-    final liveTicket = ticketState.tickets.firstWhere(
+    final enMemoria = ticketState.tickets.firstWhere(
       (t) => t.id == widget.ticket.id,
       orElse: () => ticketState.historial.firstWhere(
         (t) => t.id == widget.ticket.id,
         orElse: () => widget.ticket,
       ),
     );
+    final resultado = await di.sl<ObtenerTicketPorIdUseCase>()(widget.ticket.id);
+    return resultado.fold((_) => enMemoria, (fresco) => fresco);
+  }
+
+  Future<void> _ejecutarEnvio() async {
+    if (_verificando) return;
+    setState(() => _verificando = true);
+    final TicketEntity liveTicket;
+    try {
+      liveTicket = await _ticketActual();
+    } finally {
+      if (mounted) setState(() => _verificando = false);
+    }
+    if (!mounted) return;
 
     if (!liveTicket.trabajoIniciado) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -998,9 +1186,8 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
     );
 
     if (confirmar == true && mounted) {
-      await BorradorStorageService.eliminarBorrador(
-        BorradorStorageService.claveDraftTrabajo(widget.ticket.id),
-      );
+      await _eliminarBorradores();
+      if (!mounted) return;
       setState(() {
         _fotosSeleccionadas.clear();
         _videosSeleccionados.clear();
@@ -1069,9 +1256,7 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
         listener: (context, state) {
           if (state.status == TicketStatus.operationSuccess) {
             if (state.message.contains('Evidencia procesada') || state.message.contains('finalizar')) {
-              BorradorStorageService.eliminarBorrador(
-                BorradorStorageService.claveDraftTrabajo(widget.ticket.id),
-              );
+              _eliminarBorradores();
               Navigator.pop(context);
             } else {
               // Notificaciones de éxito para Asignar Técnicos, Diagnóstico o Informe Técnico
@@ -1122,6 +1307,11 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
                     leading: const Icon(Icons.add_a_photo, color: Colors.blueGrey),
                     title: const Text('Adjuntar Fotografías'),
                     subtitle: Text('${_fotosSeleccionadas.length} fotos seleccionadas'),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.download_outlined),
+                      tooltip: 'Descargar todas las fotos',
+                      onPressed: _fotosSeleccionadas.isEmpty ? null : () => _descargarArchivos(_fotosSeleccionadas),
+                    ),
                   ),
                   _botonesEvidencia(video: false),
                 ]),
@@ -1139,6 +1329,11 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
                     leading: const Icon(Icons.video_call, color: Colors.blueGrey),
                     title: const Text('Adjuntar Videos'),
                     subtitle: Text('${_videosSeleccionados.length} videos seleccionados'),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.download_outlined),
+                      tooltip: 'Descargar todos los videos',
+                      onPressed: _videosSeleccionados.isEmpty ? null : () => _descargarArchivos(_videosSeleccionados),
+                    ),
                   ),
                   _botonesEvidencia(video: true),
                 ]),
@@ -1164,7 +1359,7 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
                   return SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
-                      onPressed: procesando ? null : _ejecutarEnvio,
+                      onPressed: (procesando || _verificando) ? null : _ejecutarEnvio,
                       icon: procesando ? const CircularProgressIndicator(color: Colors.white) : const Icon(Icons.cloud_upload),
                       label: Text(procesando ? state.message : 'REGISTRAR TRABAJO Y FINALIZAR'),
                       style: ElevatedButton.styleFrom(
@@ -1749,6 +1944,18 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
                 ),
               ),
               Positioned(
+                top: 12,
+                left: 6,
+                child: GestureDetector(
+                  onTap: () => _descargarArchivos([foto]),
+                  child: Container(
+                    decoration: BoxDecoration(color: Colors.blueGrey.shade800, shape: BoxShape.circle),
+                    padding: const EdgeInsets.all(4),
+                    child: const Icon(Icons.download, size: 14, color: Colors.white),
+                  ),
+                ),
+              ),
+              Positioned(
                 top: 0,
                 right: 0,
                 child: GestureDetector(
@@ -1794,7 +2001,7 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
           final idx = entry.key;
           final video = entry.value;
           final sizeMb = (video.size / (1024 * 1024)).toStringAsFixed(1);
-          return Chip(
+          final chip = Chip(
             avatar: const CircleAvatar(
               backgroundColor: Colors.blueGrey,
               radius: 12,
@@ -1816,6 +2023,18 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
               borderRadius: BorderRadius.circular(8),
               side: BorderSide(color: Colors.blueGrey.shade200),
             ),
+          );
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(child: chip),
+              IconButton(
+                icon: const Icon(Icons.download_outlined, size: 20),
+                tooltip: 'Descargar video',
+                visualDensity: VisualDensity.compact,
+                onPressed: () => _descargarArchivos([video]),
+              ),
+            ],
           );
         }).toList(),
       ),

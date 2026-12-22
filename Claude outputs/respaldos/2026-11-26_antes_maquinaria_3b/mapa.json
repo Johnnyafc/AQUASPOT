@@ -1,0 +1,27 @@
+{
+  "tema": "maquinaria_3b",
+  "archivos": {
+    "lib/features/maquinaria/presentation/pages/salida_maquinaria_page.dart": "salida_maquinaria_page.dart.respaldo",
+    "lib/features/maquinaria/presentation/pages/confirmar_recepcion_page.dart": "confirmar_recepcion_page.dart.respaldo",
+    "lib/features/maquinaria/presentation/cubit/confirmar_recepcion_cubit.dart": "confirmar_recepcion_cubit.dart.respaldo",
+    "lib/features/tickets/presentation/bloc/evaluacion_mantenimiento_cubit.dart": "evaluacion_mantenimiento_cubit.dart.respaldo",
+    "lib/features/tickets/presentation/pages/evaluacion_mantenimiento_page.dart": "evaluacion_mantenimiento_page.dart.respaldo",
+    "lib/features/tickets/domain/entities/mantenimiento_interno_entity.dart": "mantenimiento_interno_entity.dart.respaldo"
+  },
+  "nuevos": [
+    "lib/features/tickets/domain/usecases/dar_de_baja_componente_usecase.dart",
+    "lib/features/tickets/domain/usecases/anular_requerimiento_inspeccion_usecase.dart",
+    "lib/features/tickets/presentation/widgets/hallazgos_inspeccion_card.dart",
+    "lib/features/tickets/presentation/widgets/dialogo_motivo_baja.dart",
+    "lib/features/maquinaria/presentation/cubit/generar_requerimiento_cubit.dart",
+    "lib/features/maquinaria/presentation/pages/generar_requerimiento_page.dart",
+    "lib/features/maquinaria/presentation/widgets/tarjeta_propuesta_requerimiento_widget.dart",
+    "lib/features/maquinaria/presentation/widgets/aviso_hallazgos_dialog.dart",
+    "test/features/maquinaria/generar_requerimiento_cubit_test.dart",
+    "test/features/maquinaria/tarjeta_propuesta_requerimiento_widget_test.dart",
+    "test/features/maquinaria/aviso_hallazgos_dialog_test.dart",
+    "test/features/tickets/baja_y_anulacion_usecases_test.dart",
+    "test/features/tickets/hallazgos_inspeccion_card_test.dart",
+    "test/features/tickets/evaluacion_cubit_baja_test.dart"
+  ]
+}

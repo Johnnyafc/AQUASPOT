@@ -24,8 +24,14 @@ import '../../domain/services/borrador_evaluacion_codec.dart';
 import '../../domain/services/flujo_reportes_automaticos_service.dart';
 import '../../../catalogo/domain/services/codigo_actividad_service.dart';
 import '../../../catalogo/presentation/widgets/editar_actividad_dialog.dart';
+import '../../../catalogo/presentation/widgets/editar_costo_repuesto_dialog.dart';
+import '../../../catalogo/domain/services/costo_repuesto_service.dart';
 import '../widgets/copy_icon_button_widget.dart';
 import '../widgets/tarjeta_no_requiere_compras_widget.dart';
+import '../widgets/tarjeta_diagnostico_falla_evaluacion.dart';
+import '../../domain/services/diagnostico_evaluacion_service.dart';
+import '../../../fallas/domain/entities/metrica_falla_entity.dart';
+import 'agregar_diagnostico_falla_page.dart';
 
 // 🔌 INTEGRACIÓN CON CATÁLOGO Y GENERADORES AUTOMÁTICOS
 import '../../../catalogo/domain/entities/actividad_catalogo_entity.dart';
@@ -35,6 +41,15 @@ import '../../../catalogo/presentation/bloc/catalogo_state.dart';
 import '../services/generador_excel_evaluacion.dart';
 import '../services/generador_pdf_evaluacion.dart';
 import 'revision_evaluacion_tecnica_page.dart';
+import '../../../asistencia_sitio/domain/entities/asistencia_sitio_evaluacion_entity.dart';
+import '../../../asistencia_sitio/domain/services/calculo_asistencia_sitio_service.dart';
+import '../../../asistencia_sitio/domain/services/sectores_asistencia_service.dart';
+import '../../../asistencia_sitio/presentation/widgets/seccion_asistencia_sitio_evaluacion.dart';
+import '../../../inventario/presentation/bloc/inventario_bloc.dart';
+import '../../../inventario/presentation/bloc/inventario_event.dart';
+import '../../../inventario/presentation/bloc/inventario_state.dart';
+import '../../domain/services/costo_desde_inventario_service.dart';
+import '../../domain/services/servicio_pintura_service.dart';
 
 class EvaluacionTecnicaPage extends StatefulWidget {
   final TicketEntity ticket;
@@ -67,6 +82,17 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
   bool get _esGarantiaMaquina => widget.ticket.tipoGarantia == 'maquinaNueva';
   bool get _requiereCamposGarantia => _esGarantiaServicio || _esGarantiaMaquina;
 
+  // 📍 Memoria volátil para Asistencia en Sitio y Viáticos
+  AsistenciaSitioEvaluacion? _asistenciaSitio;
+  bool get _aplicaAsistenciaSitio => CalculoAsistenciaSitioService.aplicaParaTicket(widget.ticket);
+  bool get _puedeEditarAsistencia {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is Authenticated) {
+      return SectoresAsistenciaService.puedeAdministrar(authState.usuario.rol);
+    }
+    return false;
+  }
+
   // ⚙️ Memoria volátil para CARACOL (Automatizado)
   final List<ActividadEvaluacionSeleccionada> _actividadesCaracol = [];
   // Actividad recién creada con "Agregar actividad al Plan Maestro": se
@@ -77,6 +103,13 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
   String get _equipoPlan => FlujoReportesAutomaticosService.equipoPlanMaestro(widget.ticket.equipo);
   final ImagePicker _imagePicker = ImagePicker();
   bool _generandoDocumentos = false;
+
+  // Diagnóstico de falla (opcional): copia editable del ticket y bandera del envío.
+  late List<DiagnosticoFallaEntity> _diagnosticoFallas;
+  bool _envioIniciado = false;
+
+  TicketEntity get _ticketConDiagnostico =>
+      DiagnosticoEvaluacionService.conDiagnostico(widget.ticket, _diagnosticoFallas);
 
   // 💾 BORRADOR LOCAL: todo se guarda solo (tras ~1 s sin cambios) y se
   // restaura al volver: actividades de Caracol (horas, hallazgo, repuestos
@@ -103,6 +136,7 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
   @override
   void initState() {
     super.initState();
+    _diagnosticoFallas = List.of(widget.ticket.diagnosticoFallas);
     if (widget.ticket.noRequiereCompras) {
       _necesitaCompras = false;
       if (widget.ticket.motivoNoRequiereCompras != null) {
@@ -117,6 +151,12 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
 
     if (_esCaracol) {
       context.read<CatalogoBloc>().add(CargarCatalogoPorEquipoEvent(_equipoPlan));
+    }
+    if (CostoDesdeInventarioService.aplica(widget.ticket.equipo.name)) {
+      final invState = context.read<InventarioBloc>().state;
+      if (invState is! InventarioLoaded) {
+        context.read<InventarioBloc>().add(const CargarInventarioEvent());
+      }
     }
   }
 
@@ -139,6 +179,7 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
   void _encolarGuardado() {
     if (_borradorFinalizado) return;
     final vacio = _actividadesCaracol.isEmpty &&
+        _asistenciaSitio == null &&
         _observacionController.text.trim().isEmpty &&
         _proformaExcel == null &&
         _adjuntosPdf.isEmpty &&
@@ -151,6 +192,7 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
       'observacion': _observacionController.text,
       'motivoNoCompras': _motivoNoComprasController.text,
       'necesitaCompras': _necesitaCompras,
+      'asistenciaSitio': BorradorEvaluacionCodec.asistenciaSitioToJson(_asistenciaSitio),
     };
     final actividades = [
       for (final a in _actividadesCaracol) (BorradorEvaluacionCodec.actividadToJson(a), List<XFile>.from(a.fotos)),
@@ -336,6 +378,8 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
       } else if (draft['adjuntosPdfPaths'] is List) {
         adjuntos.addAll(BorradorStorageService.pathsToPlatformFiles(draft['adjuntosPdfPaths'] as List));
       }
+      final asistenciaSitio = BorradorEvaluacionCodec.asistenciaSitioFromJson(draft['asistenciaSitio']);
+
       if (!mounted) return;
 
       super.setState(() {
@@ -359,6 +403,7 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
         _adjuntosPdf
           ..clear()
           ..addAll(adjuntos);
+        _asistenciaSitio = asistenciaSitio;
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -490,6 +535,11 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
   bool _isFormularioValido(bool isProcesando) {
     if (isProcesando || _generandoDocumentos) return false;
 
+    // Si aplica asistencia en sitio, debe ser válida y completa
+    if (_aplicaAsistenciaSitio) {
+      if (!CalculoAsistenciaSitioService.esValida(_asistenciaSitio)) return false;
+    }
+
     // Si es garantía, el circuito exige estrictamente el documento de la OV
     if (_requiereCamposGarantia) {
       if (_documentoOVGarantia == null) return false;
@@ -500,7 +550,7 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
       if (_actividadesCaracol.isEmpty) return false;
       for (final a in _actividadesCaracol) {
         if (a.observacion.trim().isEmpty) return false;
-        if (a.horasHombre <= 0) return false;
+        if (!ServicioPinturaService.horasValidas(equipo: widget.ticket.equipo.name, codigo: a.actividad.codigo, horasHombre: a.horasHombre)) return false;
       }
       return true;
     } else {
@@ -568,6 +618,21 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
   // ==========================================
   // ⚙️ GESTIÓN DE ACTIVIDADES (CARACOL)
   // ==========================================
+  ActividadEvaluacionSeleccionada _crearActividadSeleccionada(ActividadCatalogoEntity act) {
+    final sel = ActividadEvaluacionSeleccionada(
+      actividad: act,
+      horasHombre: ServicioPinturaService.esServicioPintura(equipo: widget.ticket.equipo.name, codigo: act.codigo) ? 0.0 : (act.horasHombre ?? 0.0),
+      observacion: '',
+    );
+    if (!CostoDesdeInventarioService.aplica(widget.ticket.equipo.name)) return sel;
+    final invState = context.read<InventarioBloc>().state;
+    if (invState is! InventarioLoaded) return sel;
+    final mapa = CostoDesdeInventarioService.mapaCostos(invState.items);
+    if (mapa.isEmpty) return sel;
+    sel.itemsInternos = CostoDesdeInventarioService.aplicarALista(sel.itemsInternos, mapa);
+    return sel;
+  }
+
   void _mostrarSelectorActividades(List<ActividadCatalogoEntity> catalogo) {
     showModalBottomSheet(
       context: context,
@@ -659,11 +724,7 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
                                           : () {
                                               setState(() {
                                                 _actividadesCaracol.add(
-                                                  ActividadEvaluacionSeleccionada(
-                                                    actividad: act,
-                                                    horasHombre: act.horasHombre ?? 0.0,
-                                                    observacion: '',
-                                                  ),
+                                                  _crearActividadSeleccionada(act),
                                                 );
                                               });
                                               Navigator.pop(ctx);
@@ -729,6 +790,7 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
       final Uint8List excelBytes = GeneradorExcelEvaluacion.generarExcel(
         ticket: widget.ticket,
         actividadesSeleccionadas: _actividadesCaracol,
+        asistenciaSitio: _aplicaAsistenciaSitio ? _asistenciaSitio : null,
       );
 
       // 2. Generar PDF institucional en memoria
@@ -740,13 +802,15 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
 
       setState(() => _generandoDocumentos = false);
 
+
       if (!mounted) return;
 
       // 3. Abrir Pantalla de Revisión Previa
+      _envioIniciado = true;
       final result = await Navigator.of(context).push<bool>(
         MaterialPageRoute(
           builder: (_) => RevisionEvaluacionTecnicaPage(
-            ticket: widget.ticket,
+            ticket: _ticketConDiagnostico,
             actividadesSeleccionadas: _actividadesCaracol,
             excelBytes: excelBytes,
             pdfBytes: pdfBytes,
@@ -754,9 +818,13 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
             motivoNoRequiereCompras: !_necesitaCompras ? _motivoNoComprasController.text.trim() : null,
             documentoOVGarantia: _documentoOVGarantia,
             documentoRevisionAntigua: _documentoRevisionAntigua,
+            asistenciaSitio: _aplicaAsistenciaSitio ? _asistenciaSitio : null,
           ),
         ),
       );
+
+      // Si no se confirmó el envío desde la revisión, vuelve a no reaccionar a éxitos ajenos
+      if (result != true && mounted) setState(() => _envioIniciado = false);
 
       // Si el usuario confirmó y subió en la pantalla de revisión, cerramos esta vista
       if (result == true && mounted) {
@@ -787,9 +855,10 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
       rol = authState.usuario.rol.name.toUpperCase();
     }
 
+    _envioIniciado = true;
     context.read<TicketBloc>().add(
       ProcesarEvaluacionDocumentalEvent(
-        ticket: widget.ticket,
+        ticket: _ticketConDiagnostico,
         proformaExcel: _proformaExcel,
         documentosPdf: _adjuntosPdf,
         observacion: _observacionController.text.trim(),
@@ -800,8 +869,19 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
         documentoRevisionAntigua: _documentoRevisionAntigua,
         noRequiereCompras: !_necesitaCompras,
         motivoNoRequiereCompras: !_necesitaCompras ? _motivoNoComprasController.text.trim() : null,
+        asistenciaSitio: _aplicaAsistenciaSitio ? _asistenciaSitio : null,
       ),
     );
+  }
+
+  Future<void> _abrirDiagnostico() async {
+    final resultado = await Navigator.push<List<DiagnosticoFallaEntity>>(
+      context,
+      MaterialPageRoute(builder: (_) => AgregarDiagnosticoFallaPage(ticket: _ticketConDiagnostico)),
+    );
+    if (mounted && resultado != null) {
+      setState(() => _diagnosticoFallas = resultado);
+    }
   }
 
   @override
@@ -822,12 +902,14 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
       body: BlocConsumer<TicketBloc, TicketState>(
         listener: (context, state) {
           if (state.status == TicketStatus.operationSuccess) {
+            if (!DiagnosticoEvaluacionService.debeReaccionar(envioIniciado: _envioIniciado)) return;
             _finalizarBorrador();
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text("✅ Evaluación técnica procesada con éxito"), backgroundColor: Colors.green),
             );
             Navigator.of(context).pop();
           } else if (state.status == TicketStatus.error) {
+            _envioIniciado = false;
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(state.message), backgroundColor: Colors.red),
             );
@@ -882,6 +964,33 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
                         ),
                       ),
                       const SizedBox(height: 24),
+
+                      // DIAGNÓSTICO DE FALLA (opcional)
+                      TarjetaDiagnosticoFallaEvaluacion(
+                        fallas: _diagnosticoFallas,
+                        habilitado: !(isProcesando || _generandoDocumentos),
+                        onAbrir: _abrirDiagnostico,
+                      ),
+                      const SizedBox(height: 16),
+
+                      // ASISTENCIA EN SITIO Y VIÁTICOS (Cosechadora / Contador en campo)
+                      if (_aplicaAsistenciaSitio) ...[
+                        SeccionAsistenciaSitioEvaluacion(
+                          ticket: widget.ticket,
+                          borradorInicial: _asistenciaSitio,
+                          esEditable: _puedeEditarAsistencia,
+                          onChanged: (asistencia) {
+                            final eraValida = CalculoAsistenciaSitioService.esValida(_asistenciaSitio);
+                            final esValidaAhora = CalculoAsistenciaSitioService.esValida(asistencia);
+                            _asistenciaSitio = asistencia;
+                            if (eraValida != esValidaAhora && mounted) {
+                              setState(() {});
+                            }
+                            _encolarGuardado();
+                          },
+                        ),
+                        const SizedBox(height: 24),
+                      ],
 
                       // REQUISITOS DE GARANTÍA
                       if (_requiereCamposGarantia) ...[
@@ -1058,7 +1167,7 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
           final act = state.actividades.where((a) => a.codigo.trim().toUpperCase() == codigo).firstOrNull;
           if (act == null || _actividadesCaracol.any((a) => a.actividad.codigo == act.codigo)) return;
           setState(() => _actividadesCaracol.add(
-                ActividadEvaluacionSeleccionada(actividad: act, horasHombre: act.horasHombre ?? 0.0, observacion: ''),
+                _crearActividadSeleccionada(act),
               ));
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('✅ ${act.codigo} agregada al Plan Maestro y a esta evaluación.'), backgroundColor: Colors.green),
@@ -1211,7 +1320,21 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
                           const Divider(height: 20),
 
                           // HORAS HOMBRE (Editable por Supervisor o si es variable)
-                          if (esSupervisorOAdmin || actSel.actividad.esVariable) ...[
+                          if (ServicioPinturaService.esServicioPintura(equipo: widget.ticket.equipo.name, codigo: actSel.actividad.codigo)) ...[
+                            Row(
+                              children: const [
+                                Icon(Icons.attach_money, size: 18, color: Color(0xFF005A9C)),
+                                SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    'Valor fijo: \$250 (este servicio no lleva horas hombre)',
+                                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF005A9C)),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                          ] else if (esSupervisorOAdmin || actSel.actividad.esVariable) ...[
                             // Wrap: en el celular el campo baja de línea en vez de desbordarse.
                             Wrap(
                               crossAxisAlignment: WrapCrossAlignment.center,
@@ -1539,6 +1662,9 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
                     }
                   });
                 },
+                onItemEditado: (editado) {
+                  setState(() => actSel.itemsInternos[idx] = editado);
+                },
                 onEliminar: () {
                   setState(() {
                     actSel.itemsInternos.removeAt(idx);
@@ -1553,6 +1679,7 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
                 },
               );
             }),
+            if (_mostrarCostos(esSupervisorOAdmin)) _buildSubtotalCostos(actSel.itemsInternos),
           ],
           if (!sinPropuesta && actSel.itemsComerciales.isNotEmpty) ...[
             const SizedBox(height: 8),
@@ -1610,13 +1737,44 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
     );
   }
 
+  // Costo U / PVP U por repuesto: solo Cosechadora y Contador, y solo supervisor / admin.
+  bool _mostrarCostos(bool esSupervisorOAdmin) =>
+      esSupervisorOAdmin && CostoRepuestoService.aplicaParaEquipo(widget.ticket.equipo.name);
+
+  Widget _buildSubtotalCostos(List<ItemCatalogoEntity> items) {
+    var costo = 0.0;
+    var pvp = 0.0;
+    var sinCosto = 0;
+    for (final it in items) {
+      if (it.cantidad <= 0) continue;
+      if (it.costoUnitario == null) {
+        sinCosto++;
+        continue;
+      }
+      costo += it.costoTotal ?? 0;
+      pvp += it.pvpTotal ?? 0;
+    }
+    return Container(
+      margin: const EdgeInsets.only(top: 2, bottom: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(color: Colors.teal.shade50, borderRadius: BorderRadius.circular(6)),
+      child: Text(
+        'Subtotal repuestos  ·  Costo: \$${costo.toStringAsFixed(2)}  ·  PVP: \$${pvp.toStringAsFixed(2)}'
+        '${sinCosto > 0 ? '  ·  ($sinCosto sin costo)' : ''}',
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.teal.shade900),
+      ),
+    );
+  }
+
   Widget _buildFilaRepuestoEditable({
     required ItemCatalogoEntity item,
     required bool esSupervisorOAdmin,
     required bool isProcesando,
     required ValueChanged<double> onCantidadChanged,
     required VoidCallback onEliminar,
+    ValueChanged<ItemCatalogoEntity>? onItemEditado,
   }) {
+    final verCostos = onItemEditado != null && _mostrarCostos(esSupervisorOAdmin);
     return Container(
       margin: const EdgeInsets.only(bottom: 6),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -1641,6 +1799,18 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
                   'Unidad: ${item.unidad}',
                   style: const TextStyle(fontSize: 11, color: Colors.grey),
                 ),
+                if (verCostos)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      item.costoUnitario == null
+                          ? 'Sin costo (toque ✏️ para agregar Costo U)'
+                          : 'Costo U: \$${item.costoUnitario!.toStringAsFixed(2)} (Tot: \$${item.costoTotal!.toStringAsFixed(2)})'
+                              '  •  Factor: ${item.factorPvp}'
+                              '  •  PVP U: \$${(item.pvpUnitario ?? 0).toStringAsFixed(2)} (Tot: \$${(item.pvpTotal ?? 0).toStringAsFixed(2)})',
+                      style: TextStyle(fontSize: 11, color: item.costoUnitario == null ? Colors.orange.shade800 : Colors.teal.shade800, fontWeight: FontWeight.w600),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -1714,6 +1884,21 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
                   : () => onCantidadChanged(item.cantidad + 1.0),
             ),
             const SizedBox(width: 4),
+            if (verCostos)
+              IconButton(
+                key: Key('btn_editar_costos_${item.codigo}_${item.descripcion}'),
+                icon: const Icon(Icons.edit_outlined, size: 18, color: Color(0xFF005A9C)),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                tooltip: 'Editar cantidad, Costo U y PVP U',
+                onPressed: isProcesando || _generandoDocumentos
+                    ? null
+                    : () async {
+                        final res = await EditarCostoRepuestoDialog.mostrar(context, item);
+                        if (res != null) onItemEditado(res);
+                      },
+              ),
+            if (verCostos) const SizedBox(width: 4),
             IconButton(
               icon: const Icon(Icons.delete_outline, size: 18, color: Colors.grey),
               padding: EdgeInsets.zero,

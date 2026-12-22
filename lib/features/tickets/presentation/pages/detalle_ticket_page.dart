@@ -3,6 +3,7 @@
 import '../../domain/services/flujo_reportes_automaticos_service.dart';
 import '../widgets/resumen_mantenimiento_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart'; // ⚙️ LIBRERÍA DE VIDEO
 import '../../../../core/enum/ticket_enums.dart';
 import '../../domain/entities/ticket_entity.dart';
@@ -12,6 +13,9 @@ import '../widgets/copy_icon_button_widget.dart';
 import '../widgets/tarjeta_no_requiere_compras_widget.dart';
 import '../widgets/trazabilidad_grafica_widget.dart';
 import '../widgets/cambios_materiales_widget.dart';
+import '../widgets/tabla_desplazable_widget.dart';
+import '../widgets/repuestos_solicitados_historial_widget.dart';
+import '../../domain/services/historial_ticket_service.dart';
 
 class DetalleTicketPage extends StatelessWidget {
   final TicketEntity ticket;
@@ -68,6 +72,16 @@ class DetalleTicketPage extends StatelessWidget {
               _buildRepuestosReservadosCard(context),
             ],
 
+            // 📜 Repuestos que se están solicitando (Venta de Repuesto y OT).
+            // En el Historial NADIE ve costos: aquí iba la "Proforma de
+            // Costos y PVP" y se quitó a propósito.
+            if (HistorialTicketService.repuestosSolicitados(ticket).isNotEmpty) ...[
+              const SizedBox(height: 24),
+              const Text("Repuestos Solicitados", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF003366))),
+              const SizedBox(height: 12),
+              RepuestosSolicitadosDetalleWidget(ticket: ticket),
+            ],
+
             const SizedBox(height: 24),
 
             // ✅ MÓDULO VISUAL: Visualización de telemetría (fotos y videos mezclados)
@@ -89,7 +103,9 @@ class DetalleTicketPage extends StatelessWidget {
 
             // 🧾 Registro aparte de la auditoría.
             const SizedBox(height: 24),
-            CambiosMaterialesWidget(cambios: ticket.historialCambiosMateriales),
+            // Sin los cambios de precio: en el Historial nadie ve costos.
+            CambiosMaterialesWidget(
+                cambios: HistorialTicketService.cambiosMaterialesSinCostos(ticket.historialCambiosMateriales)),
           ],
         ),
       ),
@@ -117,58 +133,123 @@ class DetalleTicketPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Estos repuestos siguen apartados en inventario para este ticket, pendientes de que bodega los despache.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Estos repuestos siguen apartados en inventario para este ticket, pendientes de que bodega los despache.',
+                    style: TextStyle(fontSize: 12, color: Colors.black54),
+                  ),
+                ),
+                TextButton.icon(
+                  key: const Key('btn_copiar_repuestos_reservados_tsv'),
+                  onPressed: () {
+                    final buffer = StringBuffer();
+                    buffer.writeln('Código\tDescripción\tReservado');
+                    for (final item in items) {
+                      final cantStr =
+                          '${item.cantidadFaltante.toStringAsFixed(item.cantidadFaltante.truncateToDouble() == item.cantidadFaltante ? 0 : 2)} ${item.unidad}';
+                      buffer.writeln(
+                          '${item.codigo}\t${item.descripcion}\t$cantStr');
+                    }
+                    Clipboard.setData(ClipboardData(text: buffer.toString()));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                            '📋 Tabla de repuestos apartados copiada al portapapeles.'),
+                        backgroundColor: Color(0xFF003366),
+                        duration: Duration(seconds: 2),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.copy_all, size: 16),
+                  label: const Text('Copiar Tabla'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF003366),
+                    textStyle: const TextStyle(
+                        fontSize: 12, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 12),
-            Table(
-              columnWidths: const {
-                0: FlexColumnWidth(2),
-                1: FlexColumnWidth(3),
-                2: FlexColumnWidth(1.4),
-              },
-              border: TableBorder(
-                horizontalInside: BorderSide(color: Colors.grey.shade300),
-              ),
-              children: [
-                const TableRow(
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: 6),
-                      child: Text('Código', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: 6),
-                      child: Text('Descripción', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: 6),
-                      child: Text('Reservado', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                    ),
-                  ],
+            TablaDesplazableWidget(
+              anchoMinimo: 560,
+              child: Table(
+                columnWidths: const {
+                  0: FlexColumnWidth(2),
+                  1: FlexColumnWidth(3),
+                  2: FlexColumnWidth(1.4),
+                },
+                border: TableBorder(
+                  horizontalInside: BorderSide(color: Colors.grey.shade300),
                 ),
-                for (final item in items)
-                  TableRow(
+                children: [
+                  const TableRow(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: Text(item.codigo, style: const TextStyle(fontSize: 12)),
+                        padding: EdgeInsets.symmetric(vertical: 6),
+                        child: Text('Código',
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 12)),
                       ),
                       Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: Text(item.descripcion, style: const TextStyle(fontSize: 12)),
+                        padding: EdgeInsets.symmetric(vertical: 6),
+                        child: Text('Descripción',
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 12)),
                       ),
                       Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: Text(
-                          '${item.cantidadFaltante.toStringAsFixed(item.cantidadFaltante.truncateToDouble() == item.cantidadFaltante ? 0 : 2)} ${item.unidad}',
-                          style: const TextStyle(fontSize: 12),
-                        ),
+                        padding: EdgeInsets.symmetric(vertical: 6),
+                        child: Text('Reservado',
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 12)),
                       ),
                     ],
                   ),
-              ],
+                  for (final item in items)
+                    TableRow(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Expanded(
+                                child: Text(item.codigo,
+                                    style: const TextStyle(fontSize: 12)),
+                              ),
+                              CopyIconButtonWidget(
+                                  etiqueta: 'Código', valor: item.codigo),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Expanded(
+                                child: Text(item.descripcion,
+                                    style: const TextStyle(fontSize: 12)),
+                              ),
+                              CopyIconButtonWidget(
+                                  etiqueta: 'Descripción',
+                                  valor: item.descripcion),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Text(
+                            '${item.cantidadFaltante.toStringAsFixed(item.cantidadFaltante.truncateToDouble() == item.cantidadFaltante ? 0 : 2)} ${item.unidad}',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
             ),
           ],
         ),

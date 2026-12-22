@@ -100,7 +100,12 @@ class VentaRepuestoFormWidget extends StatelessWidget {
           CustomDropdownField<TipoEquipo>(
             label: 'Este repuesto es de:',
             icon: Icons.precision_manufacturing,
-            items: const [TipoEquipo.Contador, TipoEquipo.Caracol, TipoEquipo.Cosechadora],
+            items: const [
+              TipoEquipo.Contador,
+              TipoEquipo.Caracol,
+              TipoEquipo.Cosechadora,
+              TipoEquipo.BombaTransferencia,
+            ],
             value: segmento,
             onChanged: onSegmentoChanged,
           ),

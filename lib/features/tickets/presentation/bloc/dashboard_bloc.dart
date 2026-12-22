@@ -19,8 +19,11 @@ import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/ticket_entity.dart';
 import '../../domain/services/documentos_ticket_service.dart';
+import '../../domain/services/flujo_reportes_automaticos_service.dart';
+import '../../domain/services/nombre_equipo_service.dart';
 import '../../domain/services/tiempos_por_proceso_service.dart';
 import '../../../../core/enum/ticket_enums.dart';
+import '../../../../core/enum/proceso_auditoria.dart';
 import 'dashboard_event.dart';
 import 'dashboard_state.dart';
 
@@ -150,7 +153,7 @@ ResumenTicketDash _resumirTicketBloc(TicketEntity t) {
   return ResumenTicketDash(
     id: t.id,
     clienteId: t.clienteId,
-    equipo: t.equipo.name,
+    equipo: NombreEquipoService.deTicket(t),
     // Sin distinguir mayúsculas: "aquaspot" (tickets viejos) y "AQUASPOT" son la misma marca.
     marca: t.marca.trim().toUpperCase(),
     fallaReportada: t.fallaReportada,
@@ -182,6 +185,31 @@ ResumenTicketDash _resumirTicketBloc(TicketEntity t) {
               razones: d.razonesProblema,
             ))
         .toList(),
+    estadoCodigo: t.estadoActual.name,
+    enProcesoTrabajo: FlujoReportesAutomaticosService.estaEnProcesoDeTrabajo(t),
+    trabajoIniciado: t.trabajoIniciado,
+    esMantenimientoInterno: t.esMantenimientoInterno,
+    esVentaRepuesto: t.tipoRequerimiento == TipoRequerimiento.ventaRepuesto,
+    evaluado: t.evaluacionTecnica != null,
+    horasHombre: t.evaluacionTecnica?.totalHorasHombre,
+    fechaEvaluacion: () {
+      DateTime? fecha;
+      for (final e in t.historialEventos) {
+        if (e.proceso == ProcesoAuditoria.evaluacion &&
+            e.hito == HitoProceso.fin) {
+          fecha = e.timestamp;
+          break;
+        }
+      }
+      return fecha;
+    }(),
+    actividadesHH: t.evaluacionTecnica?.actividades
+            .map((a) => ActividadHHDash(
+                  nombre: a.nombre,
+                  horas: a.horasHombre,
+                ))
+            .toList() ??
+        const [],
   );
 }
 
@@ -213,7 +241,12 @@ List<String> _valoresUnicosBloc(Iterable<String> valores) {
 // 🚀 Punto de entrada para `compute()`: recibe TODOS los tickets ya
 // cargados en memoria (sin ninguna lectura nueva a Firestore) y devuelve
 // los DTOs planos listos para pintar el dashboard.
-DashboardDatos _procesarDashboardEnHilo(List<TicketEntity> tickets) {
+DashboardDatos _procesarDashboardEnHilo(List<TicketEntity> todos) {
+  // Este dashboard es solo de requerimientos (REQ): las ventas de repuesto
+  // y las OT de mantenimiento interno tendrán el suyo.
+  final tickets = todos
+      .where((t) => !t.esMantenimientoInterno && t.tipoRequerimiento != TipoRequerimiento.ventaRepuesto)
+      .toList();
   final resumen = tickets.map(_resumirTicketBloc).toList();
 
   final segmentos = <SegmentoTiempoDash>[];

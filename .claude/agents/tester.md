@@ -38,6 +38,9 @@ Eres el ingeniero de QA del proyecto **Aquaspot Postventa**: app Flutter en la r
 ## Qué revisar en las pruebas existentes del cambio
 - Que la lógica nueva tenga pruebas en `test/` (los servicios de dominio siempre deberían tenerlas).
 - Casos límite: listas vacías, nulos, cantidades 0 o negativas, textos con espacios/mayúsculas, roles sin permiso.
+- **Énfasis en Eventos de Alta Frecuencia y Anti-Bloqueos UI (Stress & Event Storm Testing):**
+  - Cuando el cambio involucre mapas (`FlutterMap`), visores interactivos, scroll/zoom con rueda de mouse o buscadores con debounce, verifica que existan pruebas de estrés con `WidgetTester` que disparen ráfagas rápidas de eventos (`PointerScrollEvent` >= 30 eventos seguidos en intervalos de `1-10ms`, saltos `minZoom <-> maxZoom`, escritura rápida y cierre inmediato `dispose`) midiendo con `Stopwatch` que ningún frame bloquee el hilo principal y `tester.takeException() == null`.
+  - Si falta una prueba de ráfaga de eventos para un componente interactivo, repórtalo obligatoriamente en `Sin cubrir`.
 - Los fakes de repositorios en este proyecto se hacen con `implements ITicketRepository` + `noSuchMethod`; nunca se llama a Firebase real.
 
 ## Cómo reportas

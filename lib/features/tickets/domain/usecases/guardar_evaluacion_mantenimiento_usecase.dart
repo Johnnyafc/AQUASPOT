@@ -53,7 +53,7 @@ class GuardarEvaluacionMantenimientoUseCase {
       return repository.actualizarTicket(evaluado);
     }
     // Solo se aparta lo que tiene código (los sin código aún no existen en bodega).
-    return repository.guardarEvaluacionConReservaYDestino(
+    final guardado = await repository.guardarEvaluacionConReservaYDestino(
       ticket: evaluado,
       itemsAReservar: [
         for (final r in evaluado.evaluacionTecnica!.repuestosTaller)
@@ -61,5 +61,11 @@ class GuardarEvaluacionMantenimientoUseCase {
       ],
       ajustarConStock: (stock) => EvaluacionMantenimientoService.conDestino(evaluado, stock),
     );
+    if (guardado.isLeft()) return guardado;
+    // OT: interna, su reserva es OFICIAL desde la evaluación (ver
+    // ReservaAprobadaService). Si falla, la evaluación igual quedó guardada;
+    // la skill auditar-reservas lo detecta y corrige.
+    await repository.aplicarReservaAprobada(ticketId: evaluado.id);
+    return guardado;
   }
 }

@@ -31,7 +31,13 @@ import '../../domain/services/evaluacion_mantenimiento_service.dart';
 import '../bloc/evaluacion_mantenimiento_cubit.dart';
 import '../services/generador_excel_mantenimiento.dart';
 import '../services/generador_pdf_mantenimiento.dart';
+import '../../../../core/enum/rol_usuario.dart';
+import '../../../../core/enum/ticket_enums.dart';
+import '../../domain/entities/origen_inspeccion.dart';
+import '../../domain/services/origen_inspeccion_service.dart';
+import '../widgets/dialogo_motivo_baja.dart';
 import '../widgets/ficha_creacion_repuesto_dialog.dart';
+import '../widgets/hallazgos_inspeccion_card.dart';
 import '../widgets/resumen_mantenimiento_widget.dart';
 import 'revision_evaluacion_mantenimiento_page.dart';
 
@@ -48,9 +54,38 @@ class EvaluacionMantenimientoPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => di.sl<EvaluacionMantenimientoCubit>()..cargar(ticket),
-      child: const _VistaEvaluacionMantenimiento(),
+      child: BlocListener<EvaluacionMantenimientoCubit, EvaluacionMantenimientoState>(
+        listenWhen: _cambioDeBaja,
+        listener: _avisarBaja,
+        child: const _VistaEvaluacionMantenimiento(),
+      ),
     );
   }
+}
+
+/// Avisa solo cuando cambia el resultado de una baja o cuando se anula.
+bool _cambioDeBaja(EvaluacionMantenimientoState antes, EvaluacionMantenimientoState ahora) =>
+    (ahora.mensajeBaja.isNotEmpty && ahora.mensajeBaja != antes.mensajeBaja) ||
+    (ahora.anulado && !antes.anulado);
+
+/// Muestra el resultado de la baja (con la sugerencia si ya no quedan componentes)
+/// y, si se anuló el requerimiento, avisa y cierra la Evaluación Técnica.
+void _avisarBaja(BuildContext context, EvaluacionMantenimientoState s) {
+  final mensajero = ScaffoldMessenger.of(context);
+  if (s.anulado) {
+    mensajero.showSnackBar(const SnackBar(content: Text('Requerimiento anulado.')));
+    Navigator.of(context).pop(true);
+    return;
+  }
+  final origen = s.ticket?.mantenimientoInterno?.origenInspeccion;
+  final bajaOk = s.mensajeBaja == EvaluacionMantenimientoCubit.mensajeBajaOk;
+  final sugerir = bajaOk && origen != null && OrigenInspeccionService.todosDadosDeBaja(origen);
+  mensajero.showSnackBar(SnackBar(
+    backgroundColor: bajaOk ? null : Colors.red,
+    content: Text(sugerir
+        ? '${s.mensajeBaja}. Ya no quedan componentes: considera anular el requerimiento.'
+        : s.mensajeBaja),
+  ));
 }
 
 class _VistaEvaluacionMantenimiento extends StatefulWidget {
@@ -66,6 +101,59 @@ class _VistaEvaluacionMantenimientoState extends State<_VistaEvaluacionMantenimi
   String _nombreUsuario() {
     final auth = context.read<AuthBloc>().state;
     return auth is Authenticated ? auth.usuario.nombre : 'SISTEMA';
+  }
+
+  /// Rol de la sesión (null si no hay sesión).
+  RolUsuario? _rolSesion() {
+    final auth = context.read<AuthBloc>().state;
+    return auth is Authenticated ? auth.usuario.rol : null;
+  }
+
+  /// Supervisor o admin, con una OT de inspección todavía sin confirmar.
+  bool _puedeGestionarBaja(TicketEntity ticket) {
+    final rol = _rolSesion();
+    final esSupervisor = rol == RolUsuario.supervisor || rol == RolUsuario.admin;
+    return esSupervisor &&
+        ticket.mantenimientoInterno?.origenInspeccion != null &&
+        ticket.estadoActual == EstadoTicket.recepcionFisica;
+  }
+
+  /// Pide el motivo y da de baja el componente elegido.
+  Future<void> _pedirBaja(ComponenteInspeccion componente) async {
+    final motivo = await mostrarDialogoMotivoBaja(
+      context,
+      titulo: 'Dar de baja: ${componente.nombre}',
+      anular: false,
+    );
+    if (motivo == null || !mounted) return;
+    final rol = _rolSesion();
+    if (rol == null) return;
+    await context.read<EvaluacionMantenimientoCubit>().darDeBaja(
+          itemId: componente.itemId,
+          movimientoId: componente.movimientoId,
+          motivo: motivo.motivo,
+          nota: motivo.nota,
+          usuarioNombre: _nombreUsuario(),
+          rol: rol,
+        );
+  }
+
+  /// Pide el motivo y anula el requerimiento de la inspección.
+  Future<void> _pedirAnulacion() async {
+    final motivo = await mostrarDialogoMotivoBaja(
+      context,
+      titulo: 'Anular requerimiento',
+      anular: true,
+    );
+    if (motivo == null || !mounted) return;
+    final rol = _rolSesion();
+    if (rol == null) return;
+    await context.read<EvaluacionMantenimientoCubit>().anularRequerimiento(
+          motivo: motivo.motivo,
+          nota: motivo.nota,
+          usuarioNombre: _nombreUsuario(),
+          rol: rol,
+        );
   }
 
   /// Arma el informe PDF y la Solicitud de materiales y abre su revisión;
@@ -116,9 +204,19 @@ class _VistaEvaluacionMantenimientoState extends State<_VistaEvaluacionMantenimi
       builder: (context, s) {
         final ticket = s.ticket;
         final enviando = s.envio == EnvioEvaluacionMantenimiento.enviando || _generando;
+        final puedeBaja = ticket != null && _puedeGestionarBaja(ticket);
+        final origen = ticket?.mantenimientoInterno?.origenInspeccion;
         return Scaffold(
           appBar: AppBar(
             title: Text('Evaluación Técnica — Mantenimiento: ${ticket?.id ?? ''}'),
+            actions: [
+              if (puedeBaja)
+                IconButton(
+                  tooltip: 'Anular requerimiento',
+                  icon: const Icon(Icons.block),
+                  onPressed: enviando ? null : _pedirAnulacion,
+                ),
+            ],
             backgroundColor: _azul,
             foregroundColor: Colors.white,
           ),
@@ -138,6 +236,14 @@ class _VistaEvaluacionMantenimientoState extends State<_VistaEvaluacionMantenimi
                               _Aviso(texto: 'No se pudo cargar todo:\n${s.mensaje}', color: Colors.red),
                             _FichaMantenimiento(ticket: ticket),
                             const SizedBox(height: 20),
+                            if (origen != null) ...[
+                              HallazgosInspeccionCard(
+                                origen,
+                                puedeDarDeBaja: puedeBaja,
+                                onDarDeBaja: _pedirBaja,
+                              ),
+                              const SizedBox(height: 20),
+                            ],
                             _SeccionActividades(estado: s),
                             const SizedBox(height: 20),
                             _TarjetaCompras(estado: s),

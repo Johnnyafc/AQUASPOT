@@ -29,7 +29,12 @@ export const notificarNuevoTicket = onDocumentCreated(
     if (!snap) return;
 
     const ticket = snap.data();
-    
+
+    // 2026-11-17: un ticket que solo cambió de código (migración REQ -> VENT)
+    // no es un requerimiento nuevo: no se avisa. Los cambios de estado
+    // posteriores sí notifican normalmente.
+    if (ticket.migradoDesde) return;
+
     // ⚙️ EXTRACCIÓN Y NORMALIZACIÓN: El "equipo" define el "segmento"
     const segmentoDestino = segmentosDelTicket(ticket);
 
@@ -406,7 +411,16 @@ function pendientesCodigoMantenimiento(ticket: any): number {
 // ============================================================================
 function segmentosDelTicket(ticket: any): string[] {
   const equipo = String(ticket?.equipo || "indefinido").toLowerCase().trim();
-  if (ticket?.tipoRequerimiento !== "mantenimientoInterno") return [equipo];
+  if (ticket?.tipoRequerimiento !== "mantenimientoInterno") {
+    if (
+      equipo === "bombatransferencia" ||
+      equipo === "bomba de transferencia" ||
+      equipo === "bomba_transferencia"
+    ) {
+      return ["cosechadora"];
+    }
+    return [equipo];
+  }
   const tipo = ticket?.mantenimientoInterno?.tipoActivo;
   if (tipo === "contador") return ["contador"];
   if (tipo === "cosechadora") return ["cosechadora", "caracol"];
@@ -511,6 +525,12 @@ export const orquestadorNotificacionesTicket = onDocumentWritten(
 
     const docAfter = snap.after.data() as any;
     const docBefore = snap.before.exists ? snap.before.data() as any : null;
+
+    // 2026-11-17: la CREACIÓN de un ticket que solo cambió de código
+    // (migración REQ -> VENT) no es un cambio de estado: no se notifica.
+    // Desde su siguiente cambio de estado (el documento ya existe) todo
+    // notifica normalmente.
+    if (!docBefore && docAfter.migradoDesde) return;
 
     const estadoNuevo = docAfter.estadoActual;
     const estadoAnterior = docBefore ? docBefore.estadoActual : null;
@@ -773,3 +793,10 @@ function _generarPlantillaFinalizado(nombre: string, ticketId: string, datos: an
     </div>
   `;
 }
+
+// Avisos push del circuito de maquinaria (ver maquinaria_avisos.ts).
+export {
+  notificarMovimientoMaquinariaNuevo,
+  notificarMovimientoMaquinariaActualizado,
+  notificarDisponibilidadActivo,
+} from "./maquinaria_avisos";

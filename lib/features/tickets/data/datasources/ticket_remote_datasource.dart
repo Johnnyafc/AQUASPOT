@@ -7,6 +7,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../clientes/data/models/cliente_model.dart';
 import '../models/ticket_model.dart';
+import '../../domain/entities/evento_auditoria_entity.dart';
+import '../../domain/entities/origen_inspeccion.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/enum/ticket_enums.dart';
 import '../../../../core/enum/segmento_operativo.dart';
@@ -18,6 +20,7 @@ abstract class TicketRemoteDataSource {
   Future<TicketModel> crearTicket(TicketModel ticket);
   Future<TicketModel> actualizarTicket(TicketModel ticket);
   // NUEVO: escritura parcial -- solo los campos que se le pasen.
+  Future<TicketModel> obtenerTicketPorId(String ticketId);
   Future<TicketModel> actualizarCampos(String ticketId, Map<String, dynamic> campos);
   // NUEVO: escritura parcial con candado de estado (transaccion atomica).
   // Solo se usa en el flujo de "requerimiento" editable por comercial
@@ -103,6 +106,17 @@ abstract class TicketRemoteDataSource {
     required TicketModel ticket,
   });
 
+  // Al cerrar Proceso de Trabajo: libera lo apartado sin despachar
+  // (idempotente, marca reservaPendienteLiberada en el ticket).
+  Future<void> liberarReservaPendiente({required String ticketId});
+
+  // Reserva oficial: suma lo pendiente a stockReservadoAprobado y marca el
+  // ticket (reservaAprobadaAplicada + fechaReservaAprobada). Idempotente.
+  Future<void> aplicarReservaAprobada({required String ticketId});
+
+  // Tickets activos (no anulados ni finalizados) en tiempo real.
+  Stream<List<TicketModel>> escucharTicketsActivos();
+
   Future<String> subirActaPdfStorage(String ticketId, Uint8List pdfBytes);
   
   // ✅ NUEVO: Sonda de extracción para el historial
@@ -113,4 +127,17 @@ abstract class TicketRemoteDataSource {
 Future<String> subirOrdenCompra(XFile file, String ticketId);
 Future<void> anularTicket(String ticketId, Map<String, dynamic> data);
 Stream<String?> escucharEstadoExcel(String ticketId);
+
+// 🛠️ Maquinaria 3a: OT abierta (no anulada ni finalizada) de correctivo con
+// origen de inspección, de esa serie; la de id mayor. Null si no hay ninguna.
+Future<TicketModel?> buscarOtAbiertaPorSerie(String serie);
+// 🛠️ Maquinaria 3a: origen de inspección, evento de auditoría y URLs de
+// evidencia en una sola escritura (arrayUnion); el resto del ticket no se toca.
+Future<void> actualizarOrigenInspeccion({
+  required String ticketId,
+  required OrigenInspeccion origen,
+  required EventoAuditoriaEntity evento,
+  List<String> fotosUrls = const [],
+  List<String> videosUrls = const [],
+});
 }

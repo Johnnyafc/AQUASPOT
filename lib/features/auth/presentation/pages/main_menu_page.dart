@@ -19,6 +19,7 @@ import 'package:aquaspot_postventa/features/tickets/presentation/pages/bandeja_r
 import 'package:aquaspot_postventa/features/tickets/presentation/pages/bandeja_despacho_bodega_page.dart';
 import 'package:aquaspot_postventa/features/tickets/presentation/pages/bandeja_recepcion_bodega_page.dart';
 import 'package:aquaspot_postventa/features/inventario/presentation/pages/gestion_stock_bodega_page.dart';
+import 'package:aquaspot_postventa/features/solicitud_materiales/presentation/pages/solicitud_materiales_page.dart';
 import 'package:aquaspot_postventa/features/catalogo/presentation/pages/gestion_catalogo_actividades_page.dart';
 import 'package:aquaspot_postventa/features/catalogo/presentation/pages/revision_codigos_plan_maestro_page.dart';
 import 'package:aquaspot_postventa/features/tecnicos/presentation/pages/gestion_tecnicos_page.dart';
@@ -42,6 +43,15 @@ import '../../../tickets/domain/services/grupo_requerimiento_service.dart';
 import '../../../tickets/presentation/pages/bandeja_recepcion_page.dart';
 import '../../../tickets/presentation/pages/biblioteca_documentos_page.dart';
 import '../../../../core/enum/rol_usuario.dart';
+import '../../../reportes/presentation/pages/reporte_semanal_page.dart';
+import '../../../maquinaria/presentation/pages/confirmar_recepcion_page.dart';
+import '../../../maquinaria/presentation/pages/validar_discrepancias_page.dart';
+import '../../../maquinaria/presentation/pages/accesorios_faltantes_page.dart';
+import '../../../maquinaria/presentation/pages/salida_maquinaria_page.dart';
+import '../../../maquinaria/domain/entities/tipo_movimiento.dart';
+import '../../../maquinaria/presentation/pages/estado_inicial_maquinaria_page.dart';
+import '../../../maquinaria/presentation/pages/estado_maquinaria_page.dart';
+import '../../../maquinaria/presentation/pages/reporte_maquinaria_page.dart';
 import '../pages/registro_usuario_page.dart';
 
 class MainMenuPage extends StatefulWidget {
@@ -265,6 +275,11 @@ const _azulOscuro = Color(0xFF003057);
           color: const Color(0xFF2E7D32),
           pagina: () => const GestionStockBodegaPage()
         ),
+      OpcionMenu.solicitudMateriales => (
+          icono: Icons.playlist_add_check_outlined,
+          color: const Color(0xFF558B2F),
+          pagina: () => const SolicitudMaterialesPage()
+        ),
       OpcionMenu.catalogoActividades =>
         (icono: Icons.menu_book, color: _azulMenu, pagina: () => const GestionCatalogoActividadesPage()),
       OpcionMenu.revisionCodigosPlanMaestro => (
@@ -284,6 +299,40 @@ const _azulOscuro = Color(0xFF003057);
       OpcionMenu.modificarTicket => (icono: Icons.edit_note, color: Colors.deepOrange, pagina: () => const ModificarTicketPage()),
       OpcionMenu.inconsistencias =>
         (icono: Icons.rule, color: Colors.amber.shade800, pagina: () => const InconsistenciasTrazabilidadPage()),
+      OpcionMenu.reporteSemanal =>
+        (icono: Icons.request_quote, color: Colors.teal.shade700, pagina: () => const ReporteSemanalPage()),
+      OpcionMenu.salidaMaquina => (
+          icono: Icons.local_shipping_outlined,
+          color: Colors.indigo,
+          pagina: () => const SalidaMaquinariaPage()),
+      OpcionMenu.retornoMaquina => (
+          icono: Icons.assignment_return_outlined,
+          color: Colors.indigo.shade400,
+          pagina: () => const SalidaMaquinariaPage(tipo: TipoMovimiento.retorno)),
+      OpcionMenu.estadoMaquinaria => (
+          icono: Icons.precision_manufacturing_outlined,
+          color: Colors.indigo.shade600,
+          pagina: () => const EstadoMaquinariaPage()),
+      OpcionMenu.reporteMaquinaria => (
+          icono: Icons.table_view_outlined,
+          color: Colors.indigo.shade700,
+          pagina: () => const ReporteMaquinariaPage()),
+      OpcionMenu.estadoInicialMaquinaria => (
+          icono: Icons.edit_location_alt_outlined,
+          color: Colors.indigo.shade200,
+          pagina: () => const EstadoInicialMaquinariaPage()),
+      OpcionMenu.confirmarRecepcionMaquina => (
+          icono: Icons.fact_check_outlined,
+          color: Colors.indigo.shade300,
+          pagina: () => const ConfirmarRecepcionPage()),
+      OpcionMenu.accesoriosFaltantes => (
+          icono: Icons.inventory_2_outlined,
+          color: Colors.deepOrange.shade300,
+          pagina: () => const AccesoriosFaltantesPage()),
+      OpcionMenu.validarDiscrepanciaMaquina => (
+          icono: Icons.report_problem_outlined,
+          color: Colors.deepOrange.shade400,
+          pagina: () => const ValidarDiscrepanciasPage()),
     };
 
 class _InicioView extends StatefulWidget {

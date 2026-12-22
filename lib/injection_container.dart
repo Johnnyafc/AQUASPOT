@@ -20,9 +20,11 @@ import 'package:aquaspot_postventa/features/tickets/domain/usecases/guardar_repu
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/confirmar_aceptacion_cliente_venta_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/registrar_codigos_creados_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/cerrar_entrega_venta_usecase.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/usecases/sincronizar_reserva_stock_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/crear_mantenimiento_interno_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/obtener_catalogo_activos_mantenimiento_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/borrador_usecases.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/usecases/obtener_ticket_por_id_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/repositories/borrador_repository.dart';
 import 'package:aquaspot_postventa/features/tickets/data/repositories/borrador_repository_impl.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/repositories/catalogo_activos_mantenimiento_repository.dart';
@@ -91,16 +93,55 @@ import 'features/asistencia_sitio/data/repositories/sectores_asistencia_reposito
 import 'features/asistencia_sitio/domain/repositories/sectores_asistencia_repository.dart';
 import 'features/asistencia_sitio/domain/usecases/sectores_asistencia_usecases.dart';
 import 'features/asistencia_sitio/presentation/bloc/sectores_asistencia_cubit.dart';
+import 'features/asistencia_sitio/presentation/cubit/asistencia_sitio_evaluacion_cubit.dart';
 
 // --- FEATURE: INVENTARIO ---
 import 'features/inventario/data/datasources/inventario_remote_datasource.dart';
 import 'features/inventario/data/datasources/inventario_remote_datasource_impl.dart';
 import 'features/inventario/data/repositories/inventario_repository_impl.dart';
 import 'features/inventario/domain/repositories/inventario_repository.dart';
+import 'features/solicitud_materiales/presentation/cubit/solicitud_materiales_cubit.dart';
 import 'features/inventario/domain/usecases/cargar_stock_desde_excel_usecase.dart';
 import 'features/inventario/domain/usecases/obtener_stock_inventario_usecase.dart';
 import 'features/inventario/domain/usecases/consultar_stock_items_usecase.dart';
+import 'features/inventario/domain/usecases/escuchar_stock_inventario_usecase.dart';
+import 'features/tickets/domain/usecases/escuchar_reservas_activas_usecase.dart';
+import 'features/tickets/presentation/bloc/reservas_stock_cubit.dart';
 import 'features/inventario/presentation/bloc/inventario_bloc.dart';
+
+// --- FEATURE: REPORTES ---
+import 'features/reportes/data/datasources/facturacion_remote_datasource.dart';
+import 'features/reportes/data/datasources/facturacion_remote_datasource_impl.dart';
+import 'features/reportes/data/repositories/facturacion_repository_impl.dart';
+import 'features/reportes/domain/repositories/facturacion_repository.dart';
+import 'features/reportes/domain/usecases/obtener_facturacion_usecase.dart';
+import 'features/reportes/presentation/bloc/reporte_semanal_cubit.dart';
+import 'features/maquinaria/data/datasources/maquinaria_remote_datasource.dart';
+import 'features/maquinaria/data/datasources/maquinaria_remote_datasource_impl.dart';
+import 'features/maquinaria/data/repositories/maquinaria_repository_impl.dart';
+import 'features/maquinaria/domain/repositories/maquinaria_repository.dart';
+import 'features/maquinaria/domain/usecases/confirmar_recepcion_usecase.dart';
+import 'features/maquinaria/domain/usecases/generar_requerimiento_usecase.dart';
+import 'features/maquinaria/domain/usecases/cambiar_disponibilidad_activo_usecase.dart';
+import 'features/maquinaria/domain/usecases/anular_ot_discrepancia_usecase.dart';
+import 'features/maquinaria/domain/usecases/accesorios_faltantes_usecases.dart';
+import 'features/maquinaria/domain/usecases/listar_discrepancias_pendientes_usecase.dart';
+import 'features/maquinaria/domain/usecases/reportar_discrepancia_usecase.dart';
+import 'features/maquinaria/domain/usecases/resolver_discrepancia_usecase.dart';
+import 'features/maquinaria/domain/usecases/guardar_estado_activo_usecase.dart';
+import 'features/maquinaria/domain/usecases/preparar_requerimientos_usecase.dart';
+import 'features/tickets/domain/usecases/anular_requerimiento_inspeccion_usecase.dart';
+import 'features/tickets/domain/usecases/dar_de_baja_componente_usecase.dart';
+import 'features/maquinaria/domain/usecases/listar_activos_en_camaronera_usecase.dart';
+import 'features/maquinaria/domain/usecases/listar_estados_activos_usecase.dart';
+import 'features/maquinaria/domain/usecases/listar_movimientos_activo_usecase.dart';
+import 'features/maquinaria/domain/usecases/listar_movimientos_entre_usecase.dart';
+import 'features/maquinaria/domain/usecases/obtener_salidas_referencia_usecase.dart';
+import 'features/maquinaria/domain/usecases/listar_recepciones_pendientes_usecase.dart';
+import 'features/maquinaria/domain/usecases/obtener_configuracion_maquinaria_usecase.dart';
+import 'features/maquinaria/domain/usecases/obtener_personal_por_rol_usecase.dart';
+import 'features/maquinaria/domain/usecases/obtener_ultimo_horometro_usecase.dart';
+import 'features/maquinaria/domain/usecases/registrar_movimiento_usecase.dart';
 
 final sl = GetIt.instance;
 
@@ -223,6 +264,14 @@ Future<void> init() async {
         cambiarActivoUseCase: sl(),
         guardarTarifasUseCase: sl(),
       ));
+  sl.registerFactoryParam<AsistenciaSitioEvaluacionCubit, String, void>(
+    (equipo, _) => AsistenciaSitioEvaluacionCubit(
+      escucharSectores: sl(),
+      escucharTarifas: sl(),
+      equipo: equipo,
+      guardarSector: sl(),
+    ),
+  );
 
   // --- INVENTARIO ---
   sl.registerLazySingleton<InventarioRemoteDataSource>(
@@ -241,7 +290,8 @@ Future<void> init() async {
   sl.registerLazySingleton(() => CrearTicketUseCase(sl()));
   sl.registerLazySingleton(() => ActualizarTicketUseCase(sl()));
   sl.registerLazySingleton(() => NotificarYGenerarActaUseCase(sl()));
-  sl.registerLazySingleton(() => ObtenerTicketsUseCase(sl())); 
+  sl.registerLazySingleton(() => ObtenerTicketsUseCase(sl()));
+  sl.registerLazySingleton(() => ObtenerTicketPorIdUseCase(sl())); 
   sl.registerLazySingleton(() => SubirEvidenciaUseCase(sl()));
   sl.registerLazySingleton(() => SubirActaPdfUseCase(sl())); 
   sl.registerLazySingleton(() => GenerarActaPdfUseCase(sl()));
@@ -267,6 +317,7 @@ sl.registerLazySingleton(() => SubirOrdenCompraUseCase(sl()));
   sl.registerLazySingleton(() => ConfirmarAceptacionClienteVentaUseCase(sl()));
   sl.registerLazySingleton(() => RegistrarCodigosCreadosUseCase(sl()));
   sl.registerLazySingleton(() => CerrarEntregaVentaUseCase(sl()));
+  sl.registerLazySingleton(() => SincronizarReservaStockUseCase(sl()));
   sl.registerLazySingleton(() => CrearMantenimientoInternoUseCase(sl()));
   sl.registerLazySingleton(() => ObtenerCatalogoActivosMantenimientoUseCase(sl()));
   sl.registerLazySingleton(() => GuardarBorradorUseCase(sl()));
@@ -299,6 +350,8 @@ sl.registerLazySingleton(() => EscucharEstadoExcelUseCase(sl()));
         guardarBorrador: sl(),
         obtenerBorrador: sl(),
         eliminarBorrador: sl(),
+        darDeBajaComponente: sl(),
+        anularRequerimiento: sl(),
       ));
   sl.registerFactory(() => CreacionCodigosMantenimientoCubit(registrar: sl()));
   sl.registerFactory(() => TicketBloc(
@@ -321,6 +374,7 @@ sl.registerLazySingleton(() => EscucharEstadoExcelUseCase(sl()));
         confirmarAceptacionClienteVenta: sl(),
         registrarCodigosCreados: sl(),
         cerrarEntregaVenta: sl(),
+        sincronizarReservaStock: sl(),
         ticketRepository: sl(),
         
       ));
@@ -356,10 +410,76 @@ sl.registerLazySingleton(() => EscucharEstadoExcelUseCase(sl()));
   sl.registerLazySingleton(() => CargarStockDesdeExcelUseCase(sl()));
   sl.registerLazySingleton(() => ObtenerStockInventarioUseCase(sl()));
   sl.registerLazySingleton(() => ConsultarStockItemsUseCase(sl()));
+  sl.registerLazySingleton(() => EscucharStockInventarioUseCase(sl()));
+  // Generación de solicitud de materiales (sin ticket; solo lee el inventario).
+  sl.registerFactory(() => SolicitudMaterialesCubit(escucharStock: sl()));
+  // Reparto del stock apartado por orden de llegada (tickets activos en vivo).
+  sl.registerLazySingleton(() => EscucharReservasActivasUseCase(sl()));
+  sl.registerFactory(() => ReservasStockCubit(escucharReservasActivas: sl()));
 
   sl.registerFactory(() => InventarioBloc(
         cargarStockDesdeExcel: sl(),
         obtenerStockInventario: sl(),
         consultarStockItems: sl(),
+        escucharStockInventario: sl(),
       ));
+
+  // --- REPORTES ---
+  sl.registerLazySingleton<FacturacionRemoteDataSource>(
+    () => FacturacionRemoteDataSourceImpl(firestore: sl()),
+  );
+  sl.registerLazySingleton<FacturacionRepository>(
+    () => FacturacionRepositoryImpl(remoteDataSource: sl()),
+  );
+  sl.registerLazySingleton(() => ObtenerFacturacionUseCase(sl()));
+  sl.registerFactory(() => ReporteSemanalCubit(
+        obtenerTickets: sl(),
+        obtenerClientes: sl(),
+        obtenerFacturacion: sl(),
+      ));
+
+  // --- Maquinaria: salida/retorno de máquinas ---
+  sl.registerLazySingleton<MaquinariaRemoteDataSource>(
+    () => MaquinariaRemoteDataSourceImpl(firestore: sl(), storage: sl()),
+  );
+  sl.registerLazySingleton<IMaquinariaRepository>(
+    () => MaquinariaRepositoryImpl(dataSource: sl(), catalogoActivos: sl()),
+  );
+  sl.registerLazySingleton(() => ObtenerConfiguracionMaquinariaUseCase(sl()));
+  sl.registerLazySingleton(() => ObtenerPersonalPorRolUseCase(sl()));
+  sl.registerLazySingleton(() => ObtenerUltimoHorometroUseCase(sl()));
+  sl.registerLazySingleton(() => RegistrarMovimientoUseCase(sl()));
+  sl.registerLazySingleton(() => ListarRecepcionesPendientesUseCase(sl()));
+  sl.registerLazySingleton(() => ConfirmarRecepcionUseCase(sl()));
+  sl.registerLazySingleton(() => ListarActivosEnCamaroneraUseCase(sl()));
+  sl.registerLazySingleton(() => ObtenerSalidasReferenciaUseCase(sl()));
+  sl.registerLazySingleton(() => ListarEstadosActivosUseCase(sl()));
+  sl.registerLazySingleton(() => GuardarEstadoActivoUseCase(sl()));
+  sl.registerLazySingleton(() => CambiarDisponibilidadActivoUseCase(sl()));
+  sl.registerLazySingleton(() => ListarDiscrepanciasPendientesUseCase(sl()));
+  sl.registerLazySingleton(() => ListarAccesoriosFaltantesUseCase(sl()));
+  sl.registerLazySingleton(() => MarcarAccesoriosRevisadosUseCase(sl()));
+  sl.registerLazySingleton(() => AnularOtDiscrepanciaUseCase(sl()));
+  sl.registerLazySingleton(() => ResolverDiscrepanciaUseCase(maquinaria: sl(), anularOt: sl()));
+  sl.registerLazySingleton(() => ReportarDiscrepanciaUseCase(
+        maquinaria: sl(),
+        crear: sl(),
+        adjuntar: sl(),
+        catalogo: sl(),
+        anularOt: sl(),
+      ));
+  // Estado, historial y reporte de maquinaria.
+  sl.registerLazySingleton(() => ListarMovimientosActivoUseCase(sl()));
+  sl.registerLazySingleton(() => ListarMovimientosEntreUseCase(sl()));
+  // Requerimiento (OT) desde los hallazgos de una inspección.
+  sl.registerLazySingleton(() => PrepararRequerimientosUseCase(sl()));
+  sl.registerLazySingleton(() => GenerarRequerimientoUseCase(
+        tickets: sl(),
+        maquinaria: sl(),
+        crear: sl(),
+        adjuntar: sl(),
+        catalogo: sl(),
+      ));
+  sl.registerLazySingleton(() => DarDeBajaComponenteUseCase(sl()));
+  sl.registerLazySingleton(() => AnularRequerimientoInspeccionUseCase(sl()));
 }

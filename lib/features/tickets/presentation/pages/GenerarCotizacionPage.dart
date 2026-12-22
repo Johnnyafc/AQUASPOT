@@ -10,6 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart'; 
 import 'package:file_picker/file_picker.dart' as fp;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import '../../domain/constant/tarifa_mano_obra.dart';
 import '../../../../core/enum/segmento_operativo.dart';
 import '../../domain/entities/evaluacion_tecnica_entity.dart';
 import '../widgets/copy_icon_button_widget.dart';
@@ -27,6 +28,20 @@ import '../../../catalogo/domain/entities/item_catalogo_entity.dart';
 import '../../../catalogo/presentation/bloc/catalogo_bloc.dart';
 import '../../../catalogo/presentation/bloc/catalogo_event.dart';
 import '../../../catalogo/presentation/bloc/catalogo_state.dart';
+import 'package:printing/printing.dart';
+import '../widgets/tabla_desplazable_widget.dart';
+import '../widgets/panel_proforma_costos_evaluacion_widget.dart';
+import '../services/generador_excel_evaluacion.dart';
+import '../../../catalogo/domain/services/costo_repuesto_service.dart';
+import '../../../catalogo/domain/entities/actividad_catalogo_entity.dart';
+import '../../domain/entities/actividad_registrada_entity.dart';
+import '../../domain/services/proforma_editable_service.dart';
+import '../../domain/services/cambios_proforma_service.dart';
+import '../../domain/services/proforma_costos_evaluacion_service.dart';
+import '../widgets/proforma_editable_widget.dart';
+import '../widgets/dialogo_linea_proforma.dart';
+import '../widgets/dialogo_agregar_actividad_proforma.dart';
+import '../../domain/services/servicio_pintura_service.dart';
 
 class GenerarCotizacionPage extends StatefulWidget {
   final TicketEntity ticket;
@@ -55,6 +70,18 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
   double? _totalHorasHombre;
   bool _propuestaModificada = false;
 
+  // ✏️ Proforma editable (cosechadora, contador y bomba con flujo): la
+  // proforma de 10 columnas se edita aquí. Cada cambio mantiene la lista de
+  // Taller / Bodega (la que ve Compras) y el total de horas.
+  late ProformaEditable _proforma;
+  late List<ActividadRegistradaEntity> _actividadesOriginal;
+  late final List<ActividadRegistradaEntity> _actividadesAlAbrir;
+  bool get _proformaEditable =>
+      FlujoReportesAutomaticosService.sinPropuestaComercial(widget.ticket) &&
+      CostoRepuestoService.aplicaParaEquipo(widget.ticket.equipo.name) &&
+      // Sin actividades se usa la pantalla anterior: guardar no puede borrar líneas de Compras.
+      (widget.ticket.evaluacionTecnica?.actividades.isNotEmpty ?? false);
+
   // 🛒 Venta de Repuesto: lista editable por Comercial (agregar, quitar,
   // cambiar cantidad). Se guarda con "Guardar cambios" antes de finalizar.
   late List<LineaRepuestoVentaEntity> _lineasVenta;
@@ -63,9 +90,6 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
 
   // Flujo de reportes automáticos (antes solo Caracol).
   bool get _esCaracol => FlujoReportesAutomaticosService.usa(widget.ticket);
-
-  /// 💲 Tarifa por hora hombre para el costo de mano de obra (USD).
-  static const int _tarifaHoraHombre = 25;
 
   // Candado de etapa: SOLO aplica a Caracol. Cualquier otro equipo se
   // comporta exactamente igual que antes (siempre editable en esta pantalla).
@@ -91,9 +115,15 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
     _totalHorasHombre = evaluacion?.totalHorasHombre ??
         evaluacion?.actividades.fold<double>(0.0, (acc, a) => acc + a.horasHombre);
     _lineasVenta = List<LineaRepuestoVentaEntity>.from(widget.ticket.lineasRepuestoVenta);
+    _proforma = ProformaEditableService.normalizar(
+      actividades: evaluacion?.actividades ?? const <ActividadRegistradaEntity>[],
+      repuestosTaller: _repuestosTaller,
+    );
+    _actividadesOriginal = List<ActividadRegistradaEntity>.from(_proforma.actividades);
+    _actividadesAlAbrir = List<ActividadRegistradaEntity>.unmodifiable(_proforma.actividades);
 
     // Precargar catálogo del equipo correspondiente para autocompletado rápido
-    final equipoStr = widget.ticket.equipo.name.toLowerCase();
+    final equipoStr = FlujoReportesAutomaticosService.equipoPlanMaestro(widget.ticket.equipo);
     context.read<CatalogoBloc>().add(CargarCatalogoPorEquipoEvent(equipoStr));
   }
 
@@ -589,8 +619,9 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
   /// 🧾 Cambios de materiales (taller y comerciales) respecto de las bases dadas.
   List<CambioMaterialEntity> _cambiosDesde(
     List<RepuestoRegistradoEntity> tallerBase,
-    List<RepuestoRegistradoEntity> comercialBase,
-  ) {
+    List<RepuestoRegistradoEntity> comercialBase, {
+    List<ActividadRegistradaEntity>? actividadesBase,
+  }) {
     final u = _usuarioActual();
     final ahora = DateTime.now();
     final momento =
@@ -614,12 +645,187 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
         usuarioRol: u.rol,
         fecha: ahora,
       ),
+      if (_proformaEditable)
+        ...CambiosProformaService.diferenciasExtra(
+          antesActividades: actividadesBase ?? _actividadesOriginal,
+          despuesActividades: _proforma.actividades,
+          tallerAntes: tallerBase,
+          tallerDespues: _repuestosTaller,
+          momento: momento,
+          usuarioNombre: u.nombre,
+          usuarioRol: u.rol,
+          fecha: ahora,
+        ),
     ];
   }
 
   void _reiniciarBasesDeComparacion() {
     _repuestosTallerOriginal = List<RepuestoRegistradoEntity>.from(_repuestosTaller);
     _repuestosComercialesOriginal = List<RepuestoRegistradoEntity>.from(_repuestosComerciales);
+    _actividadesOriginal = List<ActividadRegistradaEntity>.from(_proforma.actividades);
+  }
+
+  // ✏️ ACCIONES DE LA PROFORMA EDITABLE
+  bool _bloquearPorEtapa() {
+    if (_puedeEditarRequerimiento) return false;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Este requerimiento ya no se puede editar: el ticket avanzó más allá de comercial.'),
+        backgroundColor: Colors.red,
+      ),
+    );
+    return true;
+  }
+
+  void _aplicarProforma(ProformaEditable nuevo) {
+    setState(() {
+      _proforma = nuevo;
+      _repuestosTaller = ProformaEditableService.repuestosTaller(nuevo);
+      _totalHorasHombre = ProformaEditableService.totalHoras(nuevo.actividades);
+      _propuestaModificada = true;
+    });
+  }
+
+  Future<void> _agregarActividadProforma() async {
+    if (_bloquearPorEtapa()) return;
+    final catalogoState = context.read<CatalogoBloc>().state;
+    final catalogo = catalogoState is CatalogoLoaded ? catalogoState.actividades : <ActividadCatalogoEntity>[];
+    final nueva = await DialogoAgregarActividadProforma.mostrar(
+      context,
+      catalogo: catalogo,
+      codigosYaAgregados: {for (final a in _proforma.actividades) a.codigo.trim().toUpperCase()},
+    );
+    if (nueva == null || !mounted) return;
+    _aplicarProforma(ProformaEditableService.agregarActividad(_proforma, nueva));
+  }
+
+  Future<void> _quitarActividadProforma(int indice) async {
+    if (_bloquearPorEtapa()) return;
+    if (indice < 0 || indice >= _proforma.actividades.length) return;
+    final act = _proforma.actividades[indice];
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Quitar actividad'),
+        content: Text(
+          'Se quitará "${act.codigo} - ${act.nombre}" y sus ${act.repuestos.length} repuesto(s) de la lista que ve Compras.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Quitar')),
+        ],
+      ),
+    );
+    if (confirmar != true || !mounted) return;
+    _aplicarProforma(ProformaEditableService.quitarActividad(_proforma, indice));
+  }
+
+  Future<void> _editarHorasProforma(int indice) async {
+    if (_bloquearPorEtapa()) return;
+    if (indice < 0 || indice >= _proforma.actividades.length) return;
+    final act = _proforma.actividades[indice];
+    final actual = act.horasHombre;
+    final controller = TextEditingController(text: actual % 1 == 0 ? actual.toInt().toString() : actual.toString());
+    final horas = await showDialog<double>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Horas-hombre: ${act.codigo}'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(labelText: 'HH de la actividad', border: OutlineInputBorder()),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          TextButton(
+            onPressed: () {
+              final v = double.tryParse(controller.text.trim().replaceAll(',', '.'));
+              if (v != null && v >= 0) Navigator.pop(ctx, v);
+            },
+            child: const Text('Guardar'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (horas == null || !mounted) return;
+    _aplicarProforma(ProformaEditableService.cambiarHoras(_proforma, indice, horas));
+  }
+
+  Future<void> _agregarRepuestoProforma(int destino) async {
+    if (_bloquearPorEtapa()) return;
+    final r = await DialogoLineaProforma.mostrar(context);
+    if (r == null || !mounted) return;
+    _aplicarProforma(ProformaEditableService.agregarRepuesto(_proforma, destino, r));
+  }
+
+  RepuestoRegistradoEntity? _lineaProforma(int destino, int linea) {
+    final List<RepuestoRegistradoEntity> lista = destino == ProformaEditableService.destinoAdicionales
+        ? _proforma.adicionales
+        : (destino >= 0 && destino < _proforma.actividades.length
+            ? _proforma.actividades[destino].repuestos
+            : const <RepuestoRegistradoEntity>[]);
+    return linea >= 0 && linea < lista.length ? lista[linea] : null;
+  }
+
+  Future<void> _editarRepuestoProforma(int destino, int linea) async {
+    if (_bloquearPorEtapa()) return;
+    final actual = _lineaProforma(destino, linea);
+    if (actual == null) return;
+    final r = await DialogoLineaProforma.mostrar(context, inicial: actual);
+    if (r == null || !mounted) return;
+    _aplicarProforma(ProformaEditableService.modificarRepuesto(_proforma, destino, linea, r));
+  }
+
+  void _quitarRepuestoProforma(int destino, int linea) {
+    if (_bloquearPorEtapa()) return;
+    _aplicarProforma(ProformaEditableService.quitarRepuesto(_proforma, destino, linea));
+  }
+
+  Widget _buildPanelProformaEditable(BuildContext context, EvaluacionTecnicaEntity evaluacion) {
+    final evaluacionVista = evaluacion.copyWith(actividades: _proforma.actividades);
+    final resumen = ProformaCostosEvaluacionService.calcularDesdeEvaluacion(
+      evaluacion: evaluacionVista,
+      repuestosTallerOverride: _repuestosTaller,
+    );
+    final tarifas = ProformaCostosEvaluacionService.tarifasHoraHombre(evaluacionVista);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_propuestaModificada) _BalizaGuardarCambios(onGuardar: _guardarCambiosPropuesta),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 20),
+          child: ProformaEditableWidget(
+            modelo: _proforma,
+            resumen: resumen,
+            costoHH: tarifas.costoHH,
+            pvpHH: tarifas.pvpHH,
+            editable: _puedeEditarRequerimiento,
+            avisoBloqueo: _puedeEditarRequerimiento
+                ? null
+                : 'Este requerimiento ya no se puede editar: el ticket avanzó más allá de comercial.',
+            onAgregarActividad: _agregarActividadProforma,
+            onQuitarActividad: _quitarActividadProforma,
+            onEditarHoras: _editarHorasProforma,
+            onAgregarRepuesto: _agregarRepuestoProforma,
+            onEditarRepuesto: _editarRepuestoProforma,
+            onQuitarRepuesto: _quitarRepuestoProforma,
+            onDescargarExcel: () async {
+              final excelBytes = GeneradorExcelEvaluacion.generarExcelDesdeEvaluacion(
+                ticket: widget.ticket,
+                evaluacion: evaluacionVista,
+                repuestosTallerOverride: _repuestosTaller,
+              );
+              await Printing.sharePdf(
+                bytes: excelBytes,
+                filename: 'Proforma_Costos_${widget.ticket.id}.xlsx',
+              );
+            },
+          ),
+        ),
+      ],
+    );
   }
 
   void _guardarCambiosPropuesta() {
@@ -638,6 +844,7 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
         repuestosComercial: _repuestosComerciales,
         repuestosTaller: _repuestosTaller,
         totalHorasHombre: _totalHorasHombre,
+        actividades: _proformaEditable ? _proforma.actividades : null,
       ),
     );
 
@@ -684,6 +891,7 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
         repuestosComercial: _repuestosComerciales,
         repuestosTaller: _repuestosTaller,
         totalHorasHombre: _totalHorasHombre,
+        actividades: _proformaEditable ? _proforma.actividades : null,
       ),
       // 🛒 Venta: la lista ya guardada por Comercial, no la que se abrió.
       lineasRepuestoVenta: _esVentaRepuesto ? _lineasVenta : null,
@@ -693,7 +901,7 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
     // ticket regresó a Comercial: único evento de auditoría).
     final cambiosPendientes = _cambiosDesde(_repuestosTallerOriginal, _repuestosComercialesOriginal);
     final cambiosTrasRegreso =
-        _esRegresoAComercial ? _cambiosDesde(_tallerAlAbrir, _comercialAlAbrir).length : null;
+        _esRegresoAComercial ? _cambiosDesde(_tallerAlAbrir, _comercialAlAbrir, actividadesBase: _actividadesAlAbrir).length : null;
     _reiniciarBasesDeComparacion();
 
     context.read<TicketBloc>().add(
@@ -1635,6 +1843,7 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
   // 💼 PANEL DE PROPUESTA COMERCIAL SOLICITADA (Editable por Comercial)
   // ==========================================
   Widget _buildPanelPropuestaComercial(BuildContext context, EvaluacionTecnicaEntity evaluacion) {
+    if (_proformaEditable) return _buildPanelProformaEditable(context, evaluacion);
     if (evaluacion.actividades.isEmpty && _repuestosComerciales.isEmpty && _repuestosTaller.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -1643,7 +1852,46 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
         (evaluacion.totalHorasHombre ??
             evaluacion.actividades.fold<double>(0.0, (acc, a) => acc + a.horasHombre));
 
-    return Card(
+    final List<String> codigosMO = evaluacion.actividades.map((a) => a.codigo).toList();
+    final double costoMO = ServicioPinturaService.costoManoObra(
+      equipo: widget.ticket.equipo.name,
+      totalHorasHombre: totalHH,
+      codigos: codigosMO,
+    );
+    final double pinturaFijaMO = ServicioPinturaService.manoObraFijaTotal(
+      equipo: widget.ticket.equipo.name,
+      codigos: codigosMO,
+    );
+    final String textoPinturaMO = pinturaFijaMO > 0
+        ? ' + \$${pinturaFijaMO.toStringAsFixed(2)} de servicio de pintura (fijo)'
+        : '';
+
+    final bool esProforma10Col = CostoRepuestoService.aplicaParaEquipo(widget.ticket.equipo.name);
+
+    final Widget? panelProforma = esProforma10Col
+        ? Padding(
+            padding: const EdgeInsets.only(bottom: 20),
+            child: PanelProformaCostosEvaluacionWidget.desdeEvaluacion(
+              evaluacion: evaluacion,
+              repuestosTallerOverride: _repuestosTaller,
+              totalHorasHombreOverride: _totalHorasHombre,
+              onDescargarExcel: () async {
+                final excelBytes = GeneradorExcelEvaluacion.generarExcelDesdeEvaluacion(
+                  ticket: widget.ticket,
+                  evaluacion: evaluacion,
+                  repuestosTallerOverride: _repuestosTaller,
+                  totalHorasHombreOverride: _totalHorasHombre,
+                );
+                await Printing.sharePdf(
+                  bytes: excelBytes,
+                  filename: 'Proforma_Costos_${widget.ticket.id}.xlsx',
+                );
+              },
+            ),
+          )
+        : null;
+
+    final Widget panelBase = Card(
       elevation: 2,
       margin: const EdgeInsets.only(bottom: 20),
       color: Colors.white,
@@ -1701,7 +1949,8 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
                 // 💲 Costo de mano de obra = Total HH × $25 por hora (se
                 // recalcula al editar las horas).
                 Tooltip(
-                  message: 'Costo de mano de obra: ${totalHH.toStringAsFixed(1)} HH × \$$_tarifaHoraHombre',
+                  message:
+                      'Costo de mano de obra: ${totalHH.toStringAsFixed(1)} HH × \$${TarifaManoObra.precioHoraCotizado.toInt()}$textoPinturaMO',
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
@@ -1710,7 +1959,7 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
                       border: Border.all(color: Colors.blue.shade600),
                     ),
                     child: Text(
-                      'Costo M.O.: \$${(totalHH * _tarifaHoraHombre).toStringAsFixed(2)}',
+                      'Costo M.O.: \$${costoMO.toStringAsFixed(2)}',
                       style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue.shade900, fontSize: 13),
                     ),
                   ),
@@ -1775,7 +2024,7 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
                     onPressed: () {
                       final buffer = StringBuffer();
                       for (final act in evaluacion.actividades) {
-                        buffer.writeln('${act.codigo} - ${act.nombre} (${act.horasHombre} HH)');
+                        buffer.writeln('${act.codigo} - ${act.nombre} (${ServicioPinturaService.esServicioPintura(equipo: widget.ticket.equipo.name, codigo: act.codigo) ? ServicioPinturaService.textoValorFijo : '${act.horasHombre} HH'})');
                         if (act.incluye != null && act.incluye!.isNotEmpty) {
                           buffer.writeln('  ${act.incluye}');
                         }
@@ -1845,7 +2094,7 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
                               borderRadius: BorderRadius.circular(4),
                               border: Border.all(color: Colors.blue.shade300),
                             ),
-                            child: Text('${act.horasHombre} HH', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.blue.shade900)),
+                            child: Text(ServicioPinturaService.esServicioPintura(equipo: widget.ticket.equipo.name, codigo: act.codigo) ? ServicioPinturaService.textoValorFijo : '${act.horasHombre} HH', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.blue.shade900)),
                           ),
                         ],
                       ),
@@ -1998,7 +2247,9 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
                     border: Border.all(color: Colors.grey.shade300),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: Table(
+                  child: TablaDesplazableWidget(
+                    anchoMinimo: 680,
+                    child: Table(
                     columnWidths: const {
                       0: FlexColumnWidth(2.2), // Código
                       1: FlexColumnWidth(4.5), // Descripción
@@ -2151,6 +2402,7 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
                     ],
                   ),
                 ),
+                ),
               ],
             ],
 
@@ -2260,7 +2512,9 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
                       border: Border.all(color: Colors.blueGrey.shade200),
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: Table(
+                    child: TablaDesplazableWidget(
+                      anchoMinimo: 680,
+                      child: Table(
                       columnWidths: const {
                         0: FlexColumnWidth(2.2),
                         1: FlexColumnWidth(4.5),
@@ -2413,6 +2667,7 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
                       ],
                     ),
                   ),
+                  ),
                 ],
               ],
             ),
@@ -2420,6 +2675,18 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
         ),
       ),
     );
+
+    if (panelProforma != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          panelProforma,
+          panelBase,
+        ],
+      );
+    }
+
+    return panelBase;
   }
 }
 
@@ -2612,6 +2879,51 @@ class _DialogoAgregarRepuestoState extends State<_DialogoAgregarRepuesto> {
           },
         ),
       ],
+    );
+  }
+}
+
+// ==========================================
+// 💾 BALIZA: CAMBIOS DE LA PROFORMA PENDIENTES DE GUARDAR
+// ==========================================
+class _BalizaGuardarCambios extends StatelessWidget {
+  final VoidCallback onGuardar;
+
+  const _BalizaGuardarCambios({required this.onGuardar});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.amber.shade50,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: Colors.amber.shade400),
+      ),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        runSpacing: 6,
+        children: [
+          Icon(Icons.info_outline, size: 20, color: Colors.amber.shade900),
+          Text(
+            'Modificaste la proforma. Puedes guardar cambios ahora o al enviar la cotización.',
+            style: TextStyle(fontSize: 12, color: Colors.amber.shade900, fontWeight: FontWeight.w600),
+          ),
+          ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.green.shade700,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+            ),
+            icon: const Icon(Icons.save, size: 14),
+            label: const Text('Guardar'),
+            onPressed: onGuardar,
+          ),
+        ],
+      ),
     );
   }
 }

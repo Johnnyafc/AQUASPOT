@@ -1,0 +1,1526 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.4 2390de5a",
+  "osm3s": {
+    "timestamp_osm_base": "2026-11-11T21:12:34Z",
+    "timestamp_areas_base": "2026-11-11T20:23:41Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 261696516,
+      "lat": -0.2435934,
+      "lon": -78.4854849,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "ESTACION DE PEAJE RUMIÑAHUI"
+      }
+    },
+    {
+      "type": "node",
+      "id": 261696524,
+      "lat": -0.243548,
+      "lon": -78.4852691,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "ESTACION DE PEAJE RUMIÑAHUI"
+      }
+    },
+    {
+      "type": "node",
+      "id": 321437573,
+      "lat": -1.0741191,
+      "lon": -78.5961448,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 339124544,
+      "lat": -1.9480138,
+      "lon": -80.012142,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 387869700,
+      "lat": -0.3528861,
+      "lon": -78.8413013,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 387870408,
+      "lat": -0.2753846,
+      "lon": -79.0781619,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "Peaje de Santo Domingo"
+      }
+    },
+    {
+      "type": "node",
+      "id": 608630200,
+      "lat": -2.7846519,
+      "lon": -79.1930021,
+      "tags": {
+        "barrier": "toll_booth",
+        "bicycle": "yes",
+        "foot": "yes",
+        "horse": "yes",
+        "motor_vehicle": "yes",
+        "motorcar": "yes",
+        "motorcycle": "yes",
+        "name": "Control Integrado",
+        "operator": "Etapa"
+      }
+    },
+    {
+      "type": "node",
+      "id": 644620851,
+      "lat": -2.9670241,
+      "lon": -79.003951,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "Peaje El verde",
+        "payment:cash": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 644786723,
+      "lat": -2.9621819,
+      "lon": -79.0514745,
+      "tags": {
+        "barrier": "toll_booth",
+        "payment:cash": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 780315388,
+      "lat": -2.2323659,
+      "lon": -79.640346,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 931485539,
+      "lat": -1.5748411,
+      "lon": -78.7161836,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "San Andres",
+        "operator": "Panavial"
+      }
+    },
+    {
+      "type": "node",
+      "id": 940968360,
+      "lat": -2.2022169,
+      "lon": -79.7534019,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "Peaje Boliche",
+        "operator": "Panavial"
+      }
+    },
+    {
+      "type": "node",
+      "id": 979891069,
+      "lat": -3.1565883,
+      "lon": -79.1542689,
+      "tags": {
+        "barrier": "toll_booth",
+        "fee": ".30 centavos",
+        "name": "Peaje de El Chorro",
+        "wpt_description": "02-NOV-10 1:40:52PM"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1196998310,
+      "lat": 0.2892571,
+      "lon": -78.2362274,
+      "tags": {
+        "barrier": "toll_booth",
+        "currency:USD": "yes",
+        "fee": "1.00",
+        "name": "San Roque",
+        "operator": "Panavial"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1275491719,
+      "lat": 0.4689182,
+      "lon": -78.0413081,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "Control de Mascarilla",
+        "operator": "Peaje Ambuqui"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1344524299,
+      "lat": -2.2023067,
+      "lon": -79.7535551,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "peaje Boliche",
+        "operator": "Panavial"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1352333188,
+      "lat": -0.5457976,
+      "lon": -78.585357,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "Machachi",
+        "operator": "Panavial - Machachi"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1352333191,
+      "lat": -0.5458721,
+      "lon": -78.5851184,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "Machachi",
+        "operator": "Panavial - Machachi"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1585171111,
+      "lat": 0.2892761,
+      "lon": -78.2363507,
+      "tags": {
+        "barrier": "toll_booth",
+        "currency:USD": "yes",
+        "fee": "1.00",
+        "name": "San Roque",
+        "operator": "Panavial"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1844579183,
+      "lat": -0.0771865,
+      "lon": -78.7546385,
+      "tags": {
+        "barrier": "toll_booth",
+        "fee": "3 USD"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2152446207,
+      "lat": -0.0510365,
+      "lon": -78.7719063,
+      "tags": {
+        "barrier": "toll_booth",
+        "toll": "$ 6"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2380735652,
+      "lat": 0.6046282,
+      "lon": -77.8005889,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "Peaje"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2380735653,
+      "lat": 0.6047205,
+      "lon": -77.8005648,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "Peaje"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2681403836,
+      "lat": -2.232435,
+      "lon": -79.639873,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3175659773,
+      "lat": 0.0045955,
+      "lon": -78.2012718,
+      "tags": {
+        "barrier": "toll_booth",
+        "operator": "Peaje Cangahua"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3175659774,
+      "lat": 0.004686,
+      "lon": -78.201132,
+      "tags": {
+        "barrier": "toll_booth",
+        "operator": "Peaje Cangahua"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3214357537,
+      "lat": -2.3026511,
+      "lon": -79.2386923,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "El Triunfo"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3409804362,
+      "lat": -2.7846364,
+      "lon": -79.270388,
+      "tags": {
+        "barrier": "toll_booth",
+        "bicycle": "yes",
+        "foot": "yes",
+        "horse": "yes",
+        "motor_vehicle": "yes",
+        "motorcar": "yes",
+        "name": "Control Integrado",
+        "operator": "Etapa"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3446054834,
+      "lat": -1.0740454,
+      "lon": -78.5963602,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3662519811,
+      "lat": -2.6143877,
+      "lon": -79.4701623,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3706010276,
+      "lat": -1.5748034,
+      "lon": -78.7160839,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3740583127,
+      "lat": 0.3765157,
+      "lon": -78.1111629,
+      "tags": {
+        "barrier": "toll_booth",
+        "fee": "$0.50/Car",
+        "name": "Laguna de Yahuarcocha",
+        "operator": "Empresa de Economía Mixta Yahuarcocha"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3814031400,
+      "lat": 0.4689676,
+      "lon": -78.041295,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3814064712,
+      "lat": 0.0048802,
+      "lon": -78.2927697,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3814064713,
+      "lat": 0.0047848,
+      "lon": -78.292788,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3815535572,
+      "lat": -1.5748901,
+      "lon": -78.716316,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3815535573,
+      "lat": -1.5747601,
+      "lon": -78.715994,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3815553184,
+      "lat": 0.2892871,
+      "lon": -78.2364598,
+      "tags": {
+        "barrier": "toll_booth",
+        "currency:USD": "yes",
+        "fee": "1.00",
+        "name": "San Roque",
+        "operator": "Panavial",
+        "payment:cards": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3815553185,
+      "lat": 0.289239,
+      "lon": -78.2361069,
+      "tags": {
+        "barrier": "toll_booth",
+        "currency:USD": "yes",
+        "fee": "1.00",
+        "name": "San Roque",
+        "operator": "Panavial"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3819991853,
+      "lat": -0.0990959,
+      "lon": -78.4072292,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3819991856,
+      "lat": -0.0993019,
+      "lon": -78.4070587,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4016911532,
+      "lat": -0.868989,
+      "lon": -78.9165826,
+      "tags": {
+        "barrier": "toll_booth",
+        "charge": "2 USD",
+        "currency:USD": "yes",
+        "fee": "yes",
+        "name": "Control Quilotoa",
+        "payment:cash": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4068377751,
+      "lat": 0.4688746,
+      "lon": -78.041322,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4077539069,
+      "lat": 0.4688191,
+      "lon": -78.041338,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4580566152,
+      "lat": -0.1922503,
+      "lon": -78.4603925,
+      "tags": {
+        "addr:city": "Quito",
+        "addr:street": "Vía Interoceánica",
+        "barrier": "toll_booth",
+        "name:en": "Peaje Guayasamin"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4691617060,
+      "lat": -2.1279395,
+      "lon": -79.7450648,
+      "tags": {
+        "alt_name": "PEAJE YAGUACHI",
+        "barrier": "toll_booth",
+        "designation": "PEAJE YAGUACHI",
+        "name": "Peaje Yaguachi"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4691617102,
+      "lat": -2.0463162,
+      "lon": -79.7972283,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "Peaje El P. A. N."
+      }
+    },
+    {
+      "type": "node",
+      "id": 4938633413,
+      "lat": -2.0461789,
+      "lon": -79.7971988,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "Peaje El P. A. N."
+      }
+    },
+    {
+      "type": "node",
+      "id": 4940398708,
+      "lat": -2.1278211,
+      "lon": -79.7451931,
+      "tags": {
+        "alt_name": "PEAJE YAGUACHI",
+        "barrier": "toll_booth",
+        "designation": "PEAJE YAGUACHI",
+        "name": "Peaje Yaguachi"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5107070162,
+      "lat": -2.2221458,
+      "lon": -80.0898131,
+      "tags": {
+        "access": "yes",
+        "barrier": "toll_booth",
+        "motor_vehicle": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5128314081,
+      "lat": -1.0691422,
+      "lon": -80.5556564,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5128314085,
+      "lat": -1.0691124,
+      "lon": -80.5556162,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5128314089,
+      "lat": -1.069092,
+      "lon": -80.5555914,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5128314093,
+      "lat": -1.0690651,
+      "lon": -80.5555531,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5128314095,
+      "lat": -1.0689565,
+      "lon": -80.5554103,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5128314096,
+      "lat": -1.0689854,
+      "lon": -80.5554492,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5128314097,
+      "lat": -1.0690383,
+      "lon": -80.5555142,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5128314103,
+      "lat": -1.0690081,
+      "lon": -80.5554841,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5130594787,
+      "lat": -0.4445328,
+      "lon": -78.6037586,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "Aloag oeste",
+        "operator": "Peaje HCPP"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5130594789,
+      "lat": -0.44462,
+      "lon": -78.6038102,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "Aloag oeste",
+        "operator": "Peaje HCPP"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5130926354,
+      "lat": 0.2892492,
+      "lon": -78.2361687,
+      "tags": {
+        "barrier": "toll_booth",
+        "currency:USD": "yes",
+        "fee": "1.00",
+        "name": "San Roque",
+        "operator": "Panavial"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5130926355,
+      "lat": 0.2892769,
+      "lon": -78.2364009,
+      "tags": {
+        "barrier": "toll_booth",
+        "currency:USD": "yes",
+        "fee": "1.00",
+        "name": "San Roque",
+        "operator": "Panavial"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5134500538,
+      "lat": -0.2457744,
+      "lon": -78.4420056,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5137211834,
+      "lat": -1.5318349,
+      "lon": -79.9543259,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5137211835,
+      "lat": -1.5318316,
+      "lon": -79.9542394,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5137211836,
+      "lat": -1.5318289,
+      "lon": -79.9542025,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5137211838,
+      "lat": -1.5318322,
+      "lon": -79.954289,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5137243702,
+      "lat": -1.9480071,
+      "lon": -80.0123319,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5137243703,
+      "lat": -1.9480076,
+      "lon": -80.012299,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5137243704,
+      "lat": -1.9480083,
+      "lon": -80.0122552,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5137243705,
+      "lat": -1.9480125,
+      "lon": -80.0120003,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5137243706,
+      "lat": -1.9480116,
+      "lon": -80.0120551,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5137243707,
+      "lat": -1.9480107,
+      "lon": -80.0121099,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5137243708,
+      "lat": -1.9480092,
+      "lon": -80.0122004,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5137326569,
+      "lat": -1.1621396,
+      "lon": -79.7259447,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "Peaje Guayas Norte"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5137326572,
+      "lat": -1.1622165,
+      "lon": -79.7258345,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "Peaje Guayas Norte"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5137326575,
+      "lat": -1.1621831,
+      "lon": -79.7258816,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "Peaje Guayas Norte"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5137326578,
+      "lat": -1.1621607,
+      "lon": -79.7259159,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "Peaje Guayas Norte"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5144479305,
+      "lat": -2.1279585,
+      "lon": -79.7450449,
+      "tags": {
+        "alt_name": "PEAJE YAGUACHI",
+        "barrier": "toll_booth",
+        "designation": "PEAJE YAGUACHI",
+        "name": "Peaje Yaguachi"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5144479309,
+      "lat": -2.1279176,
+      "lon": -79.7450851,
+      "tags": {
+        "alt_name": "PEAJE YAGUACHI",
+        "barrier": "toll_booth",
+        "designation": "PEAJE YAGUACHI",
+        "name": "Peaje Yaguachi"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5144479313,
+      "lat": -2.127799,
+      "lon": -79.7452128,
+      "tags": {
+        "alt_name": "PEAJE YAGUACHI",
+        "barrier": "toll_booth",
+        "designation": "PEAJE YAGUACHI",
+        "name": "Peaje Yaguachi"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5144479317,
+      "lat": -2.1278446,
+      "lon": -79.7451689,
+      "tags": {
+        "alt_name": "PEAJE YAGUACHI",
+        "barrier": "toll_booth",
+        "designation": "PEAJE YAGUACHI",
+        "name": "Peaje Yaguachi"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5145125847,
+      "lat": -1.9411938,
+      "lon": -79.8875114,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5145125848,
+      "lat": -1.9412085,
+      "lon": -79.8875637,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5145125849,
+      "lat": -1.94123,
+      "lon": -79.8876201,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5145125850,
+      "lat": -1.9412487,
+      "lon": -79.887667,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5160776134,
+      "lat": -2.5538815,
+      "lon": -79.5508654,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "Peaje Puerto Inca"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5160776139,
+      "lat": -2.5539874,
+      "lon": -79.5507842,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "Peaje Puerto Inca"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5190989696,
+      "lat": 0.6046739,
+      "lon": -77.8005818,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "Peaje"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5190989699,
+      "lat": 0.6045802,
+      "lon": -77.800599,
+      "tags": {
+        "barrier": "toll_booth",
+        "name": "Peaje"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5503286921,
+      "lat": -2.9747708,
+      "lon": -79.0614522,
+      "tags": {
+        "barrier": "toll_booth",
+        "toll": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7176028793,
+      "lat": -2.2223172,
+      "lon": -80.0897369,
+      "tags": {
+        "access": "yes",
+        "barrier": "toll_booth",
+        "motor_vehicle": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7181923976,
+      "lat": -3.124953,
+      "lon": -79.7759584,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7181923984,
+      "lat": -3.1250093,
+      "lon": -79.7757813,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8279907777,
+      "lat": -0.3163476,
+      "lon": -78.3678066,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8279907778,
+      "lat": -0.3162432,
+      "lon": -78.3679298,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9279103102,
+      "lat": -0.1823048,
+      "lon": -78.487857,
+      "tags": {
+        "highway": "toll_gantry"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9634171484,
+      "lat": -2.3917645,
+      "lon": -80.4351755,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9634171485,
+      "lat": -2.3918869,
+      "lon": -80.4352067,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9786503610,
+      "lat": -0.1424238,
+      "lon": -78.4934476,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9809433021,
+      "lat": -0.099415,
+      "lon": -78.4069638,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9809651635,
+      "lat": 0.0047432,
+      "lon": -78.2927933,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9809651640,
+      "lat": 0.0048379,
+      "lon": -78.2927796,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9809651646,
+      "lat": 0.0049271,
+      "lon": -78.2927574,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9809651651,
+      "lat": 0.004973,
+      "lon": -78.2927497,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9818626876,
+      "lat": -0.1510659,
+      "lon": -78.4931429,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9818730256,
+      "lat": -0.1409944,
+      "lon": -78.4975916,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10289377925,
+      "lat": -2.3917061,
+      "lon": -80.4354415,
+      "tags": {
+        "highway": "toll_gantry",
+        "name": "Olmedo"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10565779622,
+      "lat": -2.146119,
+      "lon": -79.8844583,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10565779645,
+      "lat": -2.1455861,
+      "lon": -79.8832404,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10940164872,
+      "lat": -2.0360721,
+      "lon": -79.8276351,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10947474334,
+      "lat": -2.2187956,
+      "lon": -79.7749631,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10963562717,
+      "lat": -2.7902928,
+      "lon": -79.703697,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10963562723,
+      "lat": -2.7902285,
+      "lon": -79.7038633,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10974497271,
+      "lat": -1.7786604,
+      "lon": -80.2944104,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 11868622293,
+      "lat": -2.347659,
+      "lon": -78.1464066,
+      "tags": {
+        "highway": "toll_gantry"
+      }
+    },
+    {
+      "type": "node",
+      "id": 11895986246,
+      "lat": -0.1450336,
+      "lon": -78.490731,
+      "tags": {
+        "barrier": "toll_booth",
+        "mofa": "yes",
+        "moped": "yes",
+        "motorcar": "yes",
+        "motorcycle": "yes",
+        "wheelchair": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 11895986247,
+      "lat": -0.1450148,
+      "lon": -78.4906304,
+      "tags": {
+        "barrier": "toll_booth",
+        "mofa": "yes",
+        "moped": "yes",
+        "motorcar": "yes",
+        "motorcycle": "yes",
+        "wheelchair": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 12774326545,
+      "lat": -2.2224966,
+      "lon": -80.089628,
+      "tags": {
+        "barrier": "toll_booth",
+        "motor_vehicle": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13150204726,
+      "lat": -1.7786114,
+      "lon": -80.2943886,
+      "tags": {
+        "barrier": "toll_booth",
+        "payment:cash": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13150204728,
+      "lat": -1.7785547,
+      "lon": -80.2943633,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13150204729,
+      "lat": -1.7787051,
+      "lon": -80.2944303,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13174613556,
+      "lat": -3.2722824,
+      "lon": -79.0633058,
+      "tags": {
+        "highway": "toll_gantry",
+        "opening_hours": "24/7",
+        "ref": "peaje"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13243859837,
+      "lat": -2.202178,
+      "lon": -79.7533837,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13243859839,
+      "lat": -2.202147,
+      "lon": -79.7533682,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13243859841,
+      "lat": -2.2021105,
+      "lon": -79.7533522,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13243859846,
+      "lat": -2.202373,
+      "lon": -79.753586,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13243859849,
+      "lat": -2.2022729,
+      "lon": -79.7535393,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13243859852,
+      "lat": -2.2022379,
+      "lon": -79.7535231,
+      "tags": {
+        "barrier": "toll_booth"
+      }
+    },
+    {
+      "type": "way",
+      "id": 329896278,
+      "center": {
+        "lat": -1.5748472,
+        "lon": -78.7161999
+      },
+      "tags": {
+        "area": "yes",
+        "barrier": "toll_booth",
+        "building": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 413615393,
+      "center": {
+        "lat": -0.6839157,
+        "lon": -79.649023
+      },
+      "tags": {
+        "barrier": "toll_booth",
+        "bicycle": "yes",
+        "building": "yes",
+        "foot": "yes",
+        "motor_vehicle": "no",
+        "motorcycle": "yes",
+        "note": "50¢ one way $1 round trip"
+      }
+    },
+    {
+      "type": "way",
+      "id": 423453513,
+      "center": {
+        "lat": -0.1239416,
+        "lon": -78.4721893
+      },
+      "tags": {
+        "barrier": "toll_booth",
+        "building": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 423453519,
+      "center": {
+        "lat": -0.1272798,
+        "lon": -78.4716487
+      },
+      "tags": {
+        "barrier": "toll_booth",
+        "building": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 426586485,
+      "center": {
+        "lat": -2.1455901,
+        "lon": -79.8832324
+      },
+      "tags": {
+        "barrier": "toll_booth",
+        "building": "roof",
+        "source": "Reconocimiento cartográfico por KG 2016"
+      }
+    },
+    {
+      "type": "way",
+      "id": 536185314,
+      "center": {
+        "lat": -1.7786158,
+        "lon": -80.2944432
+      },
+      "tags": {
+        "area": "yes",
+        "barrier": "toll_booth",
+        "building": "yes",
+        "layer": "1"
+      }
+    },
+    {
+      "type": "way",
+      "id": 606180023,
+      "center": {
+        "lat": 0.6446481,
+        "lon": -77.8962585
+      },
+      "tags": {
+        "area": "yes",
+        "barrier": "toll_booth",
+        "building": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 758276594,
+      "center": {
+        "lat": -1.0690582,
+        "lon": -80.555535
+      },
+      "tags": {
+        "area": "yes",
+        "barrier": "toll_booth",
+        "building": "yes",
+        "layer": "1"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1106415324,
+      "center": {
+        "lat": -0.6897538,
+        "lon": -79.4624841
+      },
+      "tags": {
+        "area": "yes",
+        "barrier": "toll_booth",
+        "building": "yes",
+        "currency:USD": "yes",
+        "layer": "1",
+        "name": "PEAJE \"LOS ANGELES\"",
+        "payment:cash": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1106452713,
+      "center": {
+        "lat": -0.3597218,
+        "lon": -79.2570063
+      },
+      "tags": {
+        "barrier": "toll_booth",
+        "building": "roof",
+        "layer": "1",
+        "name": "PEAJE \"CONGOMA\""
+      }
+    },
+    {
+      "type": "way",
+      "id": 1182746164,
+      "center": {
+        "lat": -3.9780749,
+        "lon": -79.2056091
+      },
+      "tags": {
+        "barrier": "toll_booth",
+        "building": "guardhouse"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1379620328,
+      "center": {
+        "lat": -2.2222578,
+        "lon": -80.0897431
+      },
+      "tags": {
+        "area": "yes",
+        "barrier": "toll_booth",
+        "building": "yes",
+        "layer": "1"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1381835475,
+      "center": {
+        "lat": -1.9412617,
+        "lon": -79.8875504
+      },
+      "tags": {
+        "area": "yes",
+        "barrier": "toll_booth",
+        "building": "yes",
+        "layer": "1"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1436603234,
+      "center": {
+        "lat": -1.9479813,
+        "lon": -80.0121338
+      },
+      "tags": {
+        "area": "yes",
+        "barrier": "toll_booth",
+        "building": "yes",
+        "layer": "1",
+        "name": "Peaje Chivería"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1443279636,
+      "center": {
+        "lat": -2.2022335,
+        "lon": -79.7534646
+      },
+      "tags": {
+        "area": "yes",
+        "barrier": "toll_booth",
+        "building": "yes",
+        "layer": "1"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1456994351,
+      "center": {
+        "lat": -2.0362032,
+        "lon": -79.8276025
+      },
+      "tags": {
+        "area": "yes",
+        "barrier": "toll_booth",
+        "building": "yes",
+        "layer": "1",
+        "name": "Estación de Peaje - Samborondón"
+      }
+    }
+  ]
+}

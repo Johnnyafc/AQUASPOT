@@ -1,6 +1,8 @@
 // lib/features/tickets/domain/entities/actividad_registrada_entity.dart
 import 'package:equatable/equatable.dart';
 
+import 'repuesto_registrado_entity.dart';
+
 class ActividadRegistradaEntity extends Equatable {
   final String codigo;
   final String nombre;
@@ -8,6 +10,7 @@ class ActividadRegistradaEntity extends Equatable {
   final String observacion;
   final List<String> fotosUrls;
   final String? incluye;
+  final List<RepuestoRegistradoEntity> repuestos;
 
   const ActividadRegistradaEntity({
     required this.codigo,
@@ -16,6 +19,7 @@ class ActividadRegistradaEntity extends Equatable {
     required this.observacion,
     this.fotosUrls = const [],
     this.incluye,
+    this.repuestos = const [],
   });
 
   ActividadRegistradaEntity copyWith({
@@ -25,6 +29,7 @@ class ActividadRegistradaEntity extends Equatable {
     String? observacion,
     List<String>? fotosUrls,
     String? incluye,
+    List<RepuestoRegistradoEntity>? repuestos,
   }) {
     return ActividadRegistradaEntity(
       codigo: codigo ?? this.codigo,
@@ -33,9 +38,10 @@ class ActividadRegistradaEntity extends Equatable {
       observacion: observacion ?? this.observacion,
       fotosUrls: fotosUrls ?? this.fotosUrls,
       incluye: incluye ?? this.incluye,
+      repuestos: repuestos ?? this.repuestos,
     );
   }
 
   @override
-  List<Object?> get props => [codigo, nombre, horasHombre, observacion, fotosUrls, incluye];
+  List<Object?> get props => [codigo, nombre, horasHombre, observacion, fotosUrls, incluye, repuestos];
 }

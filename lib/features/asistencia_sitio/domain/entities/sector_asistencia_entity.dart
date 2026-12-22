@@ -7,39 +7,109 @@
 import 'package:equatable/equatable.dart';
 
 class CamaroneraAsistencia extends Equatable {
+  final String? id;
   final String nombre;
   final double? kmIdaVuelta;
   final double? minutosIdaVuelta;
   final double? peajes;
+  final double? latitud;
+  final double? longitud;
   final bool activa;
+  final double? kmIda;
+  final double? peajesIda;
+  final double? horasConduccionIda;
+  final double? hotelPorPersona;
+  final String? direccionReferencia;
+  final double? desayunos;
+  final double? almuerzos;
+  final double? meriendas;
 
   const CamaroneraAsistencia({
+    this.id,
     required this.nombre,
     this.kmIdaVuelta,
     this.minutosIdaVuelta,
     this.peajes,
+    this.latitud,
+    this.longitud,
     this.activa = true,
+    this.kmIda,
+    this.peajesIda,
+    this.horasConduccionIda,
+    this.hotelPorPersona,
+    this.direccionReferencia,
+    this.desayunos,
+    this.almuerzos,
+    this.meriendas,
   });
 
+  bool get tieneCoordenadas => latitud != null && longitud != null;
+
+  double? get kmIdaEfectivo => kmIda ?? (kmIdaVuelta != null ? kmIdaVuelta! / 2 : null);
+  double? get peajesIdaEfectivo => peajesIda ?? (peajes != null ? peajes! / 2 : null);
+  double? get horasConduccionIdaEfectivo =>
+      horasConduccionIda ?? (minutosIdaVuelta != null ? minutosIdaVuelta! / 60 / 2 : null);
+
   CamaroneraAsistencia copyWith({
+    String? id,
     String? nombre,
     double? Function()? kmIdaVuelta,
     double? Function()? minutosIdaVuelta,
     double? Function()? peajes,
+    double? Function()? latitud,
+    double? Function()? longitud,
     bool? activa,
+    double? Function()? kmIda,
+    double? Function()? peajesIda,
+    double? Function()? horasConduccionIda,
+    double? Function()? hotelPorPersona,
+    String? Function()? direccionReferencia,
+    double? Function()? desayunos,
+    double? Function()? almuerzos,
+    double? Function()? meriendas,
   }) {
     return CamaroneraAsistencia(
+      id: id ?? this.id,
       nombre: nombre ?? this.nombre,
       kmIdaVuelta: kmIdaVuelta != null ? kmIdaVuelta() : this.kmIdaVuelta,
       minutosIdaVuelta: minutosIdaVuelta != null ? minutosIdaVuelta() : this.minutosIdaVuelta,
       peajes: peajes != null ? peajes() : this.peajes,
+      latitud: latitud != null ? latitud() : this.latitud,
+      longitud: longitud != null ? longitud() : this.longitud,
       activa: activa ?? this.activa,
+      kmIda: kmIda != null ? kmIda() : this.kmIda,
+      peajesIda: peajesIda != null ? peajesIda() : this.peajesIda,
+      horasConduccionIda: horasConduccionIda != null ? horasConduccionIda() : this.horasConduccionIda,
+      hotelPorPersona: hotelPorPersona != null ? hotelPorPersona() : this.hotelPorPersona,
+      direccionReferencia: direccionReferencia != null ? direccionReferencia() : this.direccionReferencia,
+      desayunos: desayunos != null ? desayunos() : this.desayunos,
+      almuerzos: almuerzos != null ? almuerzos() : this.almuerzos,
+      meriendas: meriendas != null ? meriendas() : this.meriendas,
     );
   }
 
   @override
-  List<Object?> get props => [nombre, kmIdaVuelta, minutosIdaVuelta, peajes, activa];
+  List<Object?> get props => [
+        id,
+        nombre,
+        kmIdaVuelta,
+        minutosIdaVuelta,
+        peajes,
+        activa,
+        latitud,
+        longitud,
+        kmIda,
+        peajesIda,
+        horasConduccionIda,
+        hotelPorPersona,
+        direccionReferencia,
+        desayunos,
+        almuerzos,
+        meriendas,
+      ];
 }
+
+typedef CamaroneraAsistenciaEntity = CamaroneraAsistencia;
 
 /// Cantidades por defecto del sector (las del Excel o las que ponga el
 /// supervisor). null = sin valor.

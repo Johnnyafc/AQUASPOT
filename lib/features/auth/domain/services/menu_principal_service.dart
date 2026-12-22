@@ -13,12 +13,13 @@
 import '../../../../core/enum/rol_usuario.dart';
 import '../../../../core/utils/constants.dart' show esAdministradorMaestro;
 
-enum SeccionMenu { tickets, taller, comercial, costosCompras, bodega, catalogos, administracion }
+enum SeccionMenu { tickets, taller, maquinaria, comercial, costosCompras, bodega, catalogos, administracion }
 
 extension SeccionMenuX on SeccionMenu {
   String get etiqueta => switch (this) {
         SeccionMenu.tickets => 'Tickets',
         SeccionMenu.taller => 'Taller',
+        SeccionMenu.maquinaria => 'Maquinaria',
         SeccionMenu.comercial => 'Comercial',
         SeccionMenu.costosCompras => 'Costos y Compras',
         SeccionMenu.bodega => 'Bodega',
@@ -39,6 +40,14 @@ enum OpcionMenu {
   recepcionBodega,
   garantias,
   fallasTicketsAntiguos,
+  salidaMaquina,
+  retornoMaquina,
+  confirmarRecepcionMaquina,
+  validarDiscrepanciaMaquina,
+  accesoriosFaltantes,
+  estadoInicialMaquinaria,
+  estadoMaquinaria,
+  reporteMaquinaria,
   clientes,
   crearProforma,
   proformasEnviadas,
@@ -50,6 +59,7 @@ enum OpcionMenu {
   validacionBodegaCompras,
   despachoBodega,
   inventario,
+  solicitudMateriales,
   catalogoActividades,
   revisionCodigosPlanMaestro,
   planPreventivo,
@@ -59,6 +69,7 @@ enum OpcionMenu {
   operarios,
   modificarTicket,
   inconsistencias,
+  reporteSemanal,
 }
 
 class DatosOpcionMenu {
@@ -116,6 +127,9 @@ class MenuPrincipalService {
         SeccionMenu.bodega, ['picking', 'despacho', 'entregar', 'pick']),
     OpcionMenu.inventario: DatosOpcionMenu('Inventario y Stock Bodega', 'Existencias y carga del inventario',
         SeccionMenu.bodega, ['stock', 'existencias', 'inventario', 'repuestos']),
+    OpcionMenu.solicitudMateriales: DatosOpcionMenu('Generación de solicitud de materiales',
+        'Armar la solicitud en Excel buscando repuestos en el inventario', SeccionMenu.bodega,
+        ['solicitud', 'materiales', 'repuestos', 'excel', 'bodega', 'inventario', 'buscar', 'formato']),
     OpcionMenu.catalogoActividades: DatosOpcionMenu('Catálogo de Actividades y Repuestos', 'Plan Maestro por equipo',
         SeccionMenu.catalogos, ['plan maestro', 'actividades', 'catalogo', 'mano de obra']),
     OpcionMenu.revisionCodigosPlanMaestro: DatosOpcionMenu('Revisión de Códigos del Plan Maestro',
@@ -129,21 +143,49 @@ class MenuPrincipalService {
         ['tecnicos', 'personal']),
     OpcionMenu.metricasFallas: DatosOpcionMenu('Métricas de Fallas', 'Categorías, partes y razones de falla',
         SeccionMenu.catalogos, ['fallas', 'metricas', 'categorias', 'partes', 'razones']),
+    OpcionMenu.salidaMaquina: DatosOpcionMenu('Salida de máquina',
+        'Registrar la salida a camaronera con su inspección', SeccionMenu.maquinaria,
+        ['maquinaria', 'maquina', 'salida', 'camaronera', 'inspeccion', 'checklist', 'horometro']),
+    OpcionMenu.retornoMaquina: DatosOpcionMenu('Retorno de máquina',
+        'Registrar el regreso de camaronera con su inspección', SeccionMenu.maquinaria,
+        ['maquinaria', 'maquina', 'retorno', 'regreso', 'camaronera', 'inspeccion', 'checklist']),
+    OpcionMenu.estadoMaquinaria: DatosOpcionMenu('Estado de maquinaria',
+        'Dónde está cada máquina, caracol y contador, con su historial', SeccionMenu.maquinaria,
+        ['maquinaria', 'estado', 'ubicacion', 'historial', 'camaronera', 'taller']),
+    OpcionMenu.reporteMaquinaria: DatosOpcionMenu('Reporte de maquinaria',
+        'Excel de movimientos por rango de fechas', SeccionMenu.maquinaria,
+        ['maquinaria', 'reporte', 'excel', 'movimientos', 'inspecciones']),
+    OpcionMenu.validarDiscrepanciaMaquina: DatosOpcionMenu('Discrepancias de recepción',
+        'Validar o rechazar los desacuerdos con el estado de una máquina', SeccionMenu.maquinaria,
+        ['maquinaria', 'discrepancia', 'desacuerdo', 'ot', 'validar', 'recepcion']),
+    OpcionMenu.accesoriosFaltantes: DatosOpcionMenu('Discrepancias de accesorios',
+        'Retornos que volvieron con menos accesorios de los que salieron', SeccionMenu.maquinaria,
+        ['maquinaria', 'accesorios', 'faltantes', 'discrepancia', 'retorno', 'logistica']),
+    OpcionMenu.estadoInicialMaquinaria: DatosOpcionMenu('Estado inicial de maquinaria',
+        'Dónde está hoy cada máquina, caracol y contador', SeccionMenu.maquinaria,
+        ['maquinaria', 'estado', 'inicial', 'ubicacion', 'horometro', 'taller']),
+    OpcionMenu.confirmarRecepcionMaquina: DatosOpcionMenu('Confirmar recepción de máquina',
+        'Movimientos de maquinaria pendientes de recibir', SeccionMenu.maquinaria,
+        ['maquinaria', 'maquina', 'recepcion', 'confirmar', 'recibir', 'retorno']),
     OpcionMenu.operarios: DatosOpcionMenu('Gestión de Operarios', 'Usuarios y roles de la app',
         SeccionMenu.administracion, ['usuarios', 'roles', 'operarios', 'registro']),
     OpcionMenu.modificarTicket: DatosOpcionMenu('Modificar Ticket', 'Cambiar el estado de un ticket con motivo',
         SeccionMenu.administracion, ['estado', 'admin', 'modificar']),
     OpcionMenu.inconsistencias: DatosOpcionMenu('Inconsistencias de Trazabilidad', 'Revisar tickets con trazabilidad rota',
         SeccionMenu.administracion, ['trazabilidad', 'auditoria', 'inconsistencias']),
+    OpcionMenu.reporteSemanal: DatosOpcionMenu('Reporte semanal · OV vs facturación',
+        'Proforma, OV y facturación por semana', SeccionMenu.administracion,
+        ['reporte', 'facturacion', 'ov', 'semanal']),
   };
 
   // ------------------------------------------------------------ Permisos
   static bool puedeVer(OpcionMenu o, {required RolUsuario rol, required String email}) {
     bool es(List<RolUsuario> roles) => rol == RolUsuario.admin || roles.contains(rol);
     return switch (o) {
-      OpcionMenu.biblioteca => rol != RolUsuario.tecnico,
+      OpcionMenu.biblioteca =>
+          rol != RolUsuario.tecnico && rol != RolUsuario.operador && rol != RolUsuario.logistica,
       OpcionMenu.modificarTicket || OpcionMenu.inconsistencias => esAdministradorMaestro(email),
-      OpcionMenu.operarios => rol == RolUsuario.admin,
+      OpcionMenu.operarios || OpcionMenu.reporteSemanal => rol == RolUsuario.admin,
       OpcionMenu.crearTicket => es([RolUsuario.requerimiento, RolUsuario.supervisor, RolUsuario.comercial]),
       OpcionMenu.tickets => es([RolUsuario.supervisor, RolUsuario.recepcion]),
       OpcionMenu.recepcionGuabo ||
@@ -172,6 +214,15 @@ class MenuPrincipalService {
       OpcionMenu.compras || OpcionMenu.validacionBodegaCompras => es([RolUsuario.compras]),
       OpcionMenu.inventario => es([RolUsuario.compras, RolUsuario.bodega]),
       OpcionMenu.despachoBodega => es([RolUsuario.bodega]),
+      OpcionMenu.solicitudMateriales => es([RolUsuario.bodega, RolUsuario.supervisor, RolUsuario.tecnico]),
+      OpcionMenu.salidaMaquina => es([RolUsuario.tecnico, RolUsuario.supervisor]),
+      OpcionMenu.retornoMaquina => es([RolUsuario.operador, RolUsuario.tecnico, RolUsuario.supervisor]),
+      OpcionMenu.estadoInicialMaquinaria => rol == RolUsuario.admin,
+      OpcionMenu.estadoMaquinaria => es([RolUsuario.supervisor, RolUsuario.logistica]),
+      OpcionMenu.validarDiscrepanciaMaquina => es([RolUsuario.supervisor]),
+      OpcionMenu.accesoriosFaltantes => es([RolUsuario.logistica]),
+      OpcionMenu.reporteMaquinaria => es([RolUsuario.supervisor]),
+      OpcionMenu.confirmarRecepcionMaquina => es([RolUsuario.operador, RolUsuario.tecnico, RolUsuario.supervisor]),
     };
   }
 

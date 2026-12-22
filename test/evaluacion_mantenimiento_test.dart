@@ -112,6 +112,15 @@ class _RepoFalso implements ITicketRepository {
     return Right(actualizado!);
   }
 
+  /// Tickets cuya reserva se marcó como oficial.
+  final List<String> aprobados = [];
+
+  @override
+  Future<Either<Failure, void>> aplicarReservaAprobada({required String ticketId}) async {
+    aprobados.add(ticketId);
+    return const Right(null);
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

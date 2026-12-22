@@ -14,7 +14,14 @@
 // le habilitan el ticket hasta "BODEGA: INICIO DE PICKING"), "Picking"
 // (hasta el fin de Bodega) y "Validación simple" (tickets que Bodega cierra
 // con la validación simple, sin picking). Sin "INICIO DE PICKING" (tickets
-// anteriores al picking) todo va en "Antes del picking".
+// anteriores al picking) todo va en "Antes del picking". Si Bodega nunca
+// registró "FIN DE PICKING" (pickings parciales sin cierre), el Despacho
+// termina en el último picking parcial listo para retiro.
+//
+// Guía/factura cargadas antes de "REVISIÓN COMERCIAL COMPLETADA" no cuentan
+// en ninguna etapa; Entrega mide desde esa revisión hasta la última pieza que
+// falte. Tickets antiguos con Compras antes de Costos (reloj mal puesto)
+// descartan Costos, Compras, Validación Bodega y Proceso de Trabajo.
 //
 // Dos formas de medir, según cómo se creó el ticket:
 //
@@ -118,7 +125,12 @@ class TiemposPorProcesoService {
       _calcularSecuencial(eventos, sumar);
     }
 
+    // Tickets antiguos con la hora de algún equipo mal puesta: se descartan
+    // las etapas cuyo orden no es confiable (ver _comprasAntesDeCostos).
+    final descartar = (!usaEtiquetas(eventos) && _comprasAntesDeCostos(eventos)) ? _etapasConRelojDudoso : const <String>{};
+
     return acumulado.values
+        .where((a) => !descartar.contains(a.proceso))
         .map((a) => TiempoProcesoTicket(
               proceso: a.proceso,
               subproceso: a.subproceso,
@@ -146,6 +158,7 @@ class TiemposPorProcesoService {
     DateTime? inicioTaller;        // "Iniciar trabajo" del ciclo de taller en curso
     DateTime? ultimoFinBodega;     // último despacho total (fin de la espera de material)
     DateTime? inicioPicking;       // "BODEGA: INICIO DE PICKING" del ciclo de Bodega en curso
+    EventoAuditoriaEntity? ultimoPickingParcial; // último "PICKING PARCIAL … LISTO PARA RETIRO"
 
     for (final e in eventos) {
       final p = e.proceso;
@@ -173,6 +186,9 @@ class TiemposPorProcesoService {
       if (p == ProcesoAuditoria.bodega && e.accion.toUpperCase().startsWith('BODEGA: INICIO DE PICKING')) {
         inicioPicking ??= e.timestamp;
       }
+      if (p == ProcesoAuditoria.bodega && e.accion.toUpperCase().startsWith('BODEGA: PICKING PARCIAL')) {
+        ultimoPickingParcial = e;
+      }
 
       if (e.hito == HitoProceso.inicio) {
         abiertos.putIfAbsent(p, () => e.timestamp);
@@ -182,7 +198,10 @@ class TiemposPorProcesoService {
         if (etiqueta != null) sumar(etiqueta, e, abiertos[p]!, e.timestamp);
         abiertos[p] = e.timestamp;
       } else if (e.hito == HitoProceso.fin) {
-        final desde = abiertos.remove(p) ?? anterior;
+        // Entrega solo se mide desde que la habilita la revisión comercial:
+        // si la última guía/factura se cargó antes (Entrega aún no abierta),
+        // ese cierre no cuenta en ninguna etapa.
+        final desde = abiertos.remove(p) ?? (p == ProcesoAuditoria.entrega ? null : anterior);
         if (desde != null && etiqueta != null) {
           if (p == ProcesoAuditoria.taller) {
             // Taller = antes de iniciar + espera de material + trabajo.
@@ -230,19 +249,69 @@ class TiemposPorProcesoService {
 
       anterior = e.timestamp;
     }
+
+    // Picking sin cierre (tickets de antes del botón "Finalizar picking", o
+    // que siguieron con puros pickings parciales): Bodega nunca registró
+    // "FIN DE PICKING". El Despacho termina en el último picking parcial
+    // listo para retiro.
+    final desdeBodega = abiertos[ProcesoAuditoria.bodega];
+    final parcial = ultimoPickingParcial;
+    final etiquetaBodega = ProcesoAuditoria.bodega.etiquetaDashboard;
+    if (desdeBodega != null && parcial != null && etiquetaBodega != null && !parcial.timestamp.isBefore(desdeBodega)) {
+      if (inicioPicking != null) {
+        final inicio = inicioPicking.isAfter(desdeBodega) ? inicioPicking : desdeBodega;
+        sumarParte(etiquetaBodega, subAntesPicking, parcial, desdeBodega, inicio);
+        sumarParte(etiquetaBodega, subPicking, parcial, inicio, parcial.timestamp, forzar: true);
+      } else {
+        sumarParte(etiquetaBodega, subAntesPicking, parcial, desdeBodega, parcial.timestamp, forzar: true);
+      }
+    }
   }
 
   // ---------------------------------------------------------------------------
   // 2. Secuencial (tickets antiguos, clasificados por texto)
   // ---------------------------------------------------------------------------
   static void _calcularSecuencial(
-    List<EventoAuditoriaEntity> eventos,
+    List<EventoAuditoriaEntity> todos,
     void Function(String proceso, EventoAuditoriaEntity e, DateTime desde, DateTime hasta) sumar,
   ) {
+    // Guía o factura cargadas ANTES de "REVISIÓN COMERCIAL COMPLETADA" no
+    // cuentan en ninguna etapa (ni sirven de punto de partida del tramo
+    // siguiente). Así Entrega solo mide desde la revisión hasta la última
+    // pieza que falte; si ya estaban las dos, el ticket no pasa por Entrega.
+    final iRevision = todos.indexWhere((e) => e.accion.toUpperCase().startsWith('REVISIÓN COMERCIAL COMPLETADA'));
+    final eventos = <EventoAuditoriaEntity>[
+      for (var i = 0; i < todos.length; i++)
+        if (!(iRevision >= 0 && i < iRevision && _esCargaDeDocumento(todos[i].accion))) todos[i],
+    ];
     for (var i = 1; i < eventos.length; i++) {
       final proceso = procesoPorTexto(eventos[i].accion);
       if (proceso != null) sumar(proceso, eventos[i], eventos[i - 1].timestamp, eventos[i].timestamp);
     }
+  }
+
+  static bool _esCargaDeDocumento(String accion) {
+    final a = accion.toUpperCase();
+    return a.startsWith('CARGA DE FACTURA') || a.startsWith('CARGA DE GUÍA') || a.startsWith('CARGA DE GUIA');
+  }
+
+  /// Etapas sin tiempo confiable en un ticket antiguo con la hora de algún
+  /// equipo mal puesta. Las demás etapas (evaluación, cotización, proforma,
+  /// despacho, revisión de pagos, entrega) siguen contando.
+  static const Set<String> _etapasConRelojDudoso = {'Costos', 'Compras', 'Validación Bodega', taller};
+
+  /// true si hay una acción de Compras ANTES de "FASE COSTOS": el flujo no lo
+  /// permite (Compras solo recibe el ticket cuando Costos termina), así que el
+  /// reloj de algún equipo estaba mal y el orden de esas etapas no sirve.
+  static bool _comprasAntesDeCostos(List<EventoAuditoriaEntity> eventos) {
+    int? iCompra;
+    int? iCostos;
+    for (var i = 0; i < eventos.length; i++) {
+      final a = eventos[i].accion.toUpperCase();
+      if (iCostos == null && a.startsWith('FASE COSTOS')) iCostos = i;
+      if (iCompra == null && a.startsWith('COMPRA')) iCompra = i;
+    }
+    return iCompra != null && iCostos != null && iCompra < iCostos;
   }
 
   /// Parte del proceso a la que pertenece el tramo que termina en esta

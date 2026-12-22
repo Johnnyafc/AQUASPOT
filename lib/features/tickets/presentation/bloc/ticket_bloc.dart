@@ -30,8 +30,11 @@ import 'package:aquaspot_postventa/features/tickets/domain/usecases/guardar_repu
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/confirmar_aceptacion_cliente_venta_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/registrar_codigos_creados_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/cerrar_entrega_venta_usecase.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/usecases/sincronizar_reserva_stock_usecase.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:dartz/dartz.dart' show Either;
 import '../../../../core/errors/failures.dart';
 import '../../domain/usecases/crear_ticket_usecase.dart';
 import '../../domain/usecases/notificar_y_generar_acta_usecase.dart';
@@ -53,6 +56,8 @@ import '../../domain/services/retiro_picking_service.dart';
 import '../../domain/services/ruteo_venta_repuesto_service.dart';
 import '../../domain/services/flujo_venta_repuesto_service.dart';
 import '../../domain/services/flujo_reportes_automaticos_service.dart';
+import '../../../asistencia_sitio/domain/services/calculo_asistencia_sitio_service.dart';
+import '../../../catalogo/domain/services/costo_repuesto_service.dart';
 import '../../domain/services/cierre_trabajo_service.dart';
 import '../models/archivos_linea_venta.dart';
 import '../../domain/entities/linea_repuesto_venta_entity.dart';
@@ -80,6 +85,7 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
   final ConfirmarAceptacionClienteVentaUseCase confirmarAceptacionClienteVenta;
   final RegistrarCodigosCreadosUseCase registrarCodigosCreados;
   final CerrarEntregaVentaUseCase cerrarEntregaVenta;
+  final SincronizarReservaStockUseCase sincronizarReservaStock;
   final ITicketRepository ticketRepository;
   
   TicketBloc({
@@ -102,6 +108,7 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
     required this.confirmarAceptacionClienteVenta,
     required this.registrarCodigosCreados,
     required this.cerrarEntregaVenta,
+    required this.sincronizarReservaStock,
     required this.ticketRepository,
   }) : super(const TicketState()) { // Inicializamos con el estado base unificado
     on<ObtenerClientesEvent>(_onObtenerClientes);
@@ -261,6 +268,11 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
 
   // 5. PERSISTENCIA Y HOT SWAP
   final dbResult = await actualizarTicket(ticketActualizado);
+
+  // 5b. Fin de Proceso de Trabajo: lo que quedó apartado sin despachar ya no
+  // se usará -> se libera de la reserva (idempotente). Si falla, el trabajo
+  // igual queda cerrado; la skill auditar-reservas lo detecta.
+  await _sincronizarReserva(dbResult);
 
   dbResult.fold(
     (failure) => emit(state.copyWith(status: TicketStatus.error, message: 'Error al actualizar Firestore')),
@@ -448,6 +460,7 @@ Future<void> _onIniciarTrabajoFisico(
     );
 
     final dbResult = await actualizarTicket(ticketActualizado);
+    await _sincronizarReserva(dbResult);
 
     dbResult.fold(
       (failure) => emit(state.copyWith(
@@ -547,6 +560,7 @@ Future<void> _onIniciarTrabajoFisico(
     );
 
     final dbResult = await actualizarTicket(ticketActualizado);
+    await _sincronizarReserva(dbResult);
 
     dbResult.fold(
       (failure) => emit(state.copyWith(
@@ -622,6 +636,7 @@ Future<void> _onIniciarTrabajoFisico(
 
       // 5. PERSISTENCIA
       final dbResult = await actualizarTicket(ticketActualizado);
+      await _sincronizarReserva(dbResult);
 
       dbResult.fold(
         (failure) => emit(state.copyWith(
@@ -840,6 +855,7 @@ Future<void> _onDictaminarGarantia(
   // 4. Persistencia en la Base de Datos
   // ==========================================
   final dbResult = await actualizarTicket(ticketActualizado);
+  await _sincronizarReserva(dbResult);
 
   dbResult.fold(
     (failure) => emit(state.copyWith(
@@ -1007,7 +1023,11 @@ Future<void> _onProcesarEvaluacionDocumental(
     final Map<String, RepuestoRegistradoEntity> mapaComercial = {};
 
     for (final actSel in event.actividadesSeleccionadas!) {
-      sumaHH += actSel.horasHombre;
+      // La mano de obra de cada actividad se guarda ya multiplicada por el número
+      // de técnicos de la asistencia en sitio (1 si no aplica).
+      final horasConTecnicos =
+          CalculoAsistenciaSitioService.horasHombreConTecnicos(actSel.horasHombre, event.asistenciaSitio);
+      sumaHH += horasConTecnicos;
 
       // 1. Subir fotos de la actividad a Storage
       final List<String> fotosUrls = [];
@@ -1024,12 +1044,24 @@ Future<void> _onProcesarEvaluacionDocumental(
         ActividadRegistradaEntity(
           codigo: actSel.actividad.codigo,
           nombre: actSel.actividad.nombre,
-          horasHombre: actSel.horasHombre,
+          horasHombre: horasConTecnicos,
           observacion: actSel.observacion,
           fotosUrls: fotosUrls,
           // Cosechadora / Contador (sin propuesta comercial): Taller / Bodega.
           incluye: actSel.textoIncluye(
               sinPropuestaComercial: FlujoReportesAutomaticosService.sinPropuestaComercial(event.ticket)),
+          repuestos: actSel.itemsInternos
+              .where((it) => it.cantidad > 0)
+              .map((it) => RepuestoRegistradoEntity(
+                    codigo: it.codigo,
+                    descripcion: it.descripcion,
+                    unidad: it.unidad,
+                    cantidad: it.cantidad,
+                    costoUnitario: it.costoUnitario,
+                    factorPvp: it.factorPvp,
+                    pvpUnitario: it.pvpUnitario,
+                  ))
+              .toList(),
         ),
       );
 
@@ -1040,13 +1072,21 @@ Future<void> _onProcesarEvaluacionDocumental(
         final key = cod.isNotEmpty ? cod : item.descripcion.trim().toUpperCase();
         if (mapaTaller.containsKey(key)) {
           final anterior = mapaTaller[key]!;
-          mapaTaller[key] = anterior.copyWith(cantidad: anterior.cantidad + item.cantidad);
+          mapaTaller[key] = anterior.copyWith(
+            cantidad: anterior.cantidad + item.cantidad,
+            costoUnitario: anterior.costoUnitario == null ? item.costoUnitario : null,
+            factorPvp: anterior.costoUnitario == null && item.costoUnitario != null ? item.factorPvp : null,
+            pvpUnitario: anterior.pvpUnitario == null ? item.pvpUnitario : null,
+          );
         } else {
           mapaTaller[key] = RepuestoRegistradoEntity(
             codigo: item.codigo,
             descripcion: item.descripcion,
             unidad: item.unidad,
             cantidad: item.cantidad,
+            costoUnitario: item.costoUnitario,
+            factorPvp: item.factorPvp,
+            pvpUnitario: item.pvpUnitario,
           );
         }
       }
@@ -1065,6 +1105,9 @@ Future<void> _onProcesarEvaluacionDocumental(
             descripcion: item.descripcion,
             unidad: item.unidad,
             cantidad: item.cantidad,
+            costoUnitario: item.costoUnitario,
+            factorPvp: item.factorPvp,
+            pvpUnitario: item.pvpUnitario,
           );
         }
       }
@@ -1094,6 +1137,7 @@ Future<void> _onProcesarEvaluacionDocumental(
     actividades: actividadesRegistradas,
     repuestosTaller: repuestosTallerConsolidados,
     repuestosComercial: repuestosComercialConsolidados,
+    asistenciaSitio: event.asistenciaSitio,
   );
 
   // 🤖 Flujo con generación de reportes automáticos (antes solo Caracol).
@@ -1169,7 +1213,7 @@ Future<void> _onProcesarEvaluacionDocumental(
 
   if (esCaracolEvaluacion) {
     final itemsAReservar = repuestosTallerConsolidados
-        .map((r) => <String, dynamic>{'codigo': r.codigo, 'cantidad': r.cantidad})
+        .map((r) => <String, dynamic>{'codigo': r.codigo, 'cantidad': r.cantidad, 'costoUnitario': r.costoUnitario})
         .toList();
 
     final resultCaracol = await ticketRepository.guardarEvaluacionTecnicaConReservaStock(
@@ -1484,7 +1528,11 @@ Future<TicketEntity?> _agregarCambiosMateriales(String ticketId, List<CambioMate
   return r.fold((_) => null, (t) => t);
 }
 
-Future<void> _onActualizarEvaluacion(ActualizarEvaluacionEvent event, Emitter<TicketState> emit) async {
+/// Cosechadora, contador y bomba con flujo: su proforma se edita en Comercial.
+  bool _proformaEditable(TicketEntity t) =>
+      FlujoReportesAutomaticosService.sinPropuestaComercial(t) && CostoRepuestoService.aplicaParaEquipo(t.equipo.name);
+
+  Future<void> _onActualizarEvaluacion(ActualizarEvaluacionEvent event, Emitter<TicketState> emit) async {
     emit(state.copyWith(
       status: TicketStatus.loading, 
       message: 'Transmitiendo actualización de evaluación al servidor...'
@@ -1535,6 +1583,8 @@ Future<void> _onActualizarEvaluacion(ActualizarEvaluacionEvent event, Emitter<Ti
       if (evalJson != null) 'evaluacionTecnica.repuestosTaller': evalJson['repuestosTaller'],
       if (evalJson != null) 'evaluacionTecnica.repuestosComercial': evalJson['repuestosComercial'],
       if (evalJson != null) 'evaluacionTecnica.totalHorasHombre': evalJson['totalHorasHombre'],
+      // ✏️ Proforma editable (cosechadora, contador, bomba): las actividades editadas viajan igual.
+      if (evalJson != null && _proformaEditable(event.ticket)) 'evaluacionTecnica.actividades': evalJson['actividades'],
       if (event.eventoAuditoria != null)
         'historialEventos': FieldValue.arrayUnion([
           EventoAuditoriaModel.fromEntity(event.eventoAuditoria!).toJson(),
@@ -1774,6 +1824,7 @@ Future<void> _onProcesarCotizacion(
           'estadoActual': EstadoTicket.cotizado.name,
           if (evalJson != null) 'evaluacionTecnica.repuestosTaller': evalJson['repuestosTaller'],
           if (evalJson != null) 'evaluacionTecnica.repuestosComercial': evalJson['repuestosComercial'],
+          if (evalJson != null && _proformaEditable(event.ticket)) 'evaluacionTecnica.actividades': evalJson['actividades'],
           'historialEventos': FieldValue.arrayUnion([
             EventoAuditoriaModel.fromEntity(eventoAuditoria).toJson(),
           ]),
@@ -1781,11 +1832,24 @@ Future<void> _onProcesarCotizacion(
             'historialCambiosMateriales': FieldValue.arrayUnion(event.cambiosMateriales.map((c) => c.toJson()).toList()),
         };
 
-        final resultCaracol = await ticketRepository.actualizarCamposConGuardaEstado(
-          ticketId: event.ticket.id,
-          campos: camposCaracol,
-          estadosPermitidos: const ['comercial', 'cotizado'],
-        );
+        // Si Comercial cambio los repuestos del taller, la reserva se ajusta
+        // por delta en la misma transaccion (antes no se ajustaba al cotizar).
+        final repuestosTallerNuevos = (evalJson?['repuestosTaller'] as List<dynamic>? ?? const [])
+            .whereType<Map>()
+            .map((r) => Map<String, dynamic>.from(r))
+            .toList();
+        final resultCaracol = evalJson == null
+            ? await ticketRepository.actualizarCamposConGuardaEstado(
+                ticketId: event.ticket.id,
+                campos: camposCaracol,
+                estadosPermitidos: const ['comercial', 'cotizado'],
+              )
+            : await ticketRepository.actualizarCamposConGuardaEstadoYAjusteReserva(
+                ticketId: event.ticket.id,
+                campos: camposCaracol,
+                estadosPermitidos: const ['comercial', 'cotizado'],
+                repuestosTallerNuevos: repuestosTallerNuevos,
+              );
 
         resultCaracol.fold(
           (failure) => emit(state.copyWith(status: TicketStatus.error, message: _mapFailureToMessage(failure))),
@@ -2618,6 +2682,7 @@ Future<void> _onAprobarProformaComercial(AprobarProformaComercialEvent event, Em
   // 💾 FASE 3: ESCRITURA EN LA BASE DE DATOS
   // =========================================================
   final updateResult = await actualizarTicket(ticketActualizado); 
+  await _sincronizarReserva(updateResult);
   
   updateResult.fold(
     (failure) {
@@ -2789,6 +2854,7 @@ Future<void> _onCompletarProcesoTrabajo(CompletarProcesoTrabajoEvent event, Emit
 
   // 5. ESCRITURA EN BASE DE DATOS (Actuador Maestro)
   final dbResult = await actualizarTicket(ticketActualizado);
+  await _sincronizarReserva(dbResult);
   
   dbResult.fold(
     (failure) => emit(state.copyWith(
@@ -4239,6 +4305,7 @@ Future<void> _onConfirmarRecepcion(ConfirmarRecepcionEvent event, Emitter<Ticket
     };
 
     final result = await ticketRepository.actualizarCampos(event.ticket.id, campos);
+    await _sincronizarReserva(result);
     result.fold(
       (failure) => emit(state.copyWith(
         status: TicketStatus.error,
@@ -4262,6 +4329,17 @@ Future<void> _onConfirmarRecepcion(ConfirmarRecepcionEvent event, Emitter<Ticket
         ));
       },
     );
+  }
+
+  // Reserva de stock al día tras un cambio de estado guardado: suma la
+  // reserva OFICIAL al pasar a Costos o la libera al terminar (ver
+  // SincronizarReservaStockUseCase). Si falla, el cambio de estado igual
+  // quedó guardado; la skill auditar-reservas lo detecta.
+  Future<void> _sincronizarReserva(Either<Failure, TicketEntity> resultado) async {
+    final guardado = resultado.fold((_) => null, (t) => t);
+    if (guardado == null) return;
+    final r = await sincronizarReservaStock(guardado);
+    r.fold((f) => debugPrint('⚠️ Reserva no sincronizada (${guardado.id}): ${f.message}'), (_) {});
   }
 }
 
