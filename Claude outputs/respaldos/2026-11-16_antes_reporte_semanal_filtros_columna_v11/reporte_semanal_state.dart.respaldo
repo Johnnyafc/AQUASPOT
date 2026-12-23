@@ -1,0 +1,36 @@
+// lib/features/reportes/presentation/bloc/reporte_semanal_state.dart
+import 'package:equatable/equatable.dart';
+import '../../domain/entities/reporte_semanal_entity.dart';
+
+sealed class ReporteSemanalState extends Equatable {
+  const ReporteSemanalState();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class ReporteSemanalCargando extends ReporteSemanalState {
+  const ReporteSemanalCargando();
+}
+
+class ReporteSemanalListo extends ReporteSemanalState {
+  final ReporteSemanalResultado resultado;
+  final FiltroReporte filtro;
+
+  const ReporteSemanalListo({
+    required this.resultado,
+    required this.filtro,
+  });
+
+  @override
+  List<Object?> get props => [resultado, filtro];
+}
+
+class ReporteSemanalError extends ReporteSemanalState {
+  final String mensaje;
+
+  const ReporteSemanalError(this.mensaje);
+
+  @override
+  List<Object?> get props => [mensaje];
+}

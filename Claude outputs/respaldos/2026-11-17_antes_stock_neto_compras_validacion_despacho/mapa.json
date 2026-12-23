@@ -1,0 +1,12 @@
+{
+  "tema": "stock_neto_compras_validacion_despacho",
+  "archivos": {
+    "lib/features/tickets/presentation/pages/GestionComprasPage.dart": "GestionComprasPage.dart.respaldo",
+    "lib/features/tickets/presentation/pages/validacion_bodega_compras_page.dart": "validacion_bodega_compras_page.dart.respaldo",
+    "lib/features/tickets/presentation/pages/despacho_ticket_bodega_page.dart": "despacho_ticket_bodega_page.dart.respaldo"
+  },
+  "nuevos": [
+    "lib/features/tickets/domain/services/disponibilidad_stock_service.dart",
+    "test/features/tickets/disponibilidad_stock_service_test.dart"
+  ]
+}

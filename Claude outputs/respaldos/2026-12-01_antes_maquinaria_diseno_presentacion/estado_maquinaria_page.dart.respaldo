@@ -1,0 +1,333 @@
+// lib/features/maquinaria/presentation/pages/estado_maquinaria_page.dart
+//
+// Pantalla "Estado de maquinaria" (blueprint 4b, sección 5). Muestra el resumen, los
+// filtros y una tarjeta por activo; tocar una tarjeta abre su historial. Sin
+// parámetros: el cubit se crea con los casos de uso de la inyección de dependencias.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/estado_activo.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/fila_estado_activo.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/resumen_estado_maquinaria.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/usecases/listar_estados_activos_usecase.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/usecases/obtener_configuracion_maquinaria_usecase.dart';
+import 'package:aquaspot_postventa/features/maquinaria/presentation/cubit/estado_maquinaria_cubit.dart';
+import 'package:aquaspot_postventa/features/maquinaria/presentation/cubit/salida_maquinaria_state.dart';
+import 'package:aquaspot_postventa/features/maquinaria/presentation/pages/historial_activo_page.dart';
+import 'package:aquaspot_postventa/features/maquinaria/presentation/widgets/resumen_estado_widget.dart';
+import 'package:aquaspot_postventa/features/maquinaria/presentation/widgets/tarjeta_activo_estado_widget.dart';
+
+import '../../../../injection_container.dart' as di;
+
+class EstadoMaquinariaPage extends StatelessWidget {
+  const EstadoMaquinariaPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => EstadoMaquinariaCubit(
+        obtenerConfiguracion: di.sl<ObtenerConfiguracionMaquinariaUseCase>(),
+        listarEstados: di.sl<ListarEstadosActivosUseCase>(),
+        ahora: DateTime.now,
+      )..cargar(),
+      child: const _EstadoScaffold(),
+    );
+  }
+}
+
+/// Scaffold con el AppBar fijo; solo el cuerpo se reconstruye con el estado.
+class _EstadoScaffold extends StatelessWidget {
+  const _EstadoScaffold();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Estado de maquinaria'),
+        actions: [
+          IconButton(
+            tooltip: 'Actualizar',
+            icon: const Icon(Icons.refresh),
+            onPressed: () => context.read<EstadoMaquinariaCubit>().cargar(),
+          ),
+        ],
+      ),
+      body: BlocBuilder<EstadoMaquinariaCubit, EstadoMaquinariaState>(
+        builder: (context, state) => _CuerpoEstado(
+          state: state,
+          cubit: context.read<EstadoMaquinariaCubit>(),
+        ),
+      ),
+    );
+  }
+}
+
+/// Cuerpo según la carga: indicador, error con reintento o la lista.
+class _CuerpoEstado extends StatelessWidget {
+  const _CuerpoEstado({required this.state, required this.cubit});
+
+  final EstadoMaquinariaState state;
+  final EstadoMaquinariaCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    return switch (state.carga) {
+      Carga.cargando => const Center(child: CircularProgressIndicator()),
+      Carga.error => _ErrorEstado(
+          mensaje: state.mensajeError,
+          onReintentar: () => cubit.cargar(),
+        ),
+      Carga.lista => _ListaEstado(state: state, cubit: cubit),
+    };
+  }
+}
+
+class _ErrorEstado extends StatelessWidget {
+  const _ErrorEstado({required this.mensaje, required this.onReintentar});
+
+  final String mensaje;
+  final VoidCallback onReintentar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              mensaje.isEmpty ? 'No se pudo cargar el estado de maquinaria.' : mensaje,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: onReintentar,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Reintentar'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Resumen, filtros y tarjetas de los activos que pasan los filtros.
+class _ListaEstado extends StatelessWidget {
+  const _ListaEstado({required this.state, required this.cubit});
+
+  final EstadoMaquinariaState state;
+  final EstadoMaquinariaCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    final filtradas = state.filasFiltradas;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 900),
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            ResumenEstadoWidget(state.resumen),
+            const SizedBox(height: 12),
+            _FiltrosEstado(state: state, cubit: cubit),
+            const SizedBox(height: 12),
+            if (filtradas.isEmpty)
+              const _SinResultados()
+            else
+              _Tarjetas(filas: filtradas, cubit: cubit),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Una tarjeta por activo; en pantallas anchas, dos columnas.
+class _Tarjetas extends StatelessWidget {
+  const _Tarjetas({required this.filas, required this.cubit});
+
+  final List<FilaEstadoActivo> filas;
+  final EstadoMaquinariaCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final dosColumnas = constraints.maxWidth >= 640;
+        final ancho = dosColumnas ? (constraints.maxWidth - 12) / 2 : constraints.maxWidth;
+        return Wrap(
+          spacing: 12,
+          children: [
+            for (final fila in filas)
+              SizedBox(
+                width: ancho,
+                child: TarjetaActivoEstadoWidget(
+                  fila,
+                  cubit.dias(fila),
+                  () => _abrirHistorial(context, fila.serie),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Buscador, chips de ubicación, selector de tipo y "Limpiar filtros" si hay alguno.
+class _FiltrosEstado extends StatelessWidget {
+  const _FiltrosEstado({required this.state, required this.cubit});
+
+  final EstadoMaquinariaState state;
+  final EstadoMaquinariaCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    final hayFiltros = state.tipo != null ||
+        state.ubicacion != UbicacionFiltro.todas ||
+        state.texto.trim().isNotEmpty;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _BuscadorActivos(texto: state.texto, onCambio: cubit.cambiarTexto),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final ubicacion in UbicacionFiltro.values)
+                  ChoiceChip(
+                    label: Text(ubicacion.etiqueta),
+                    selected: state.ubicacion == ubicacion,
+                    onSelected: (_) => cubit.cambiarUbicacion(ubicacion),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                _SelectorTipo(tipo: state.tipo, onCambio: cubit.cambiarTipo),
+                if (hayFiltros)
+                  TextButton.icon(
+                    onPressed: cubit.limpiarFiltros,
+                    icon: const Icon(Icons.clear),
+                    label: const Text('Limpiar filtros'),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Campo de búsqueda con su propio controlador; se vacía cuando se quitan los filtros.
+class _BuscadorActivos extends StatefulWidget {
+  const _BuscadorActivos({required this.texto, required this.onCambio});
+
+  final String texto;
+  final ValueChanged<String> onCambio;
+
+  @override
+  State<_BuscadorActivos> createState() => _BuscadorActivosState();
+}
+
+class _BuscadorActivosState extends State<_BuscadorActivos> {
+  final TextEditingController _controlador = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _controlador.text = widget.texto;
+  }
+
+  @override
+  void didUpdateWidget(covariant _BuscadorActivos oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Solo se vacía cuando los filtros se quitan desde fuera; al escribir no se toca el texto.
+    if (widget.texto.isEmpty && _controlador.text.isNotEmpty) {
+      _controlador.clear();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controlador.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: _controlador,
+      onChanged: widget.onCambio,
+      decoration: const InputDecoration(
+        prefixIcon: Icon(Icons.search),
+        hintText: 'Buscar por serie o camaronera',
+        border: OutlineInputBorder(),
+        isDense: true,
+      ),
+    );
+  }
+}
+
+/// Selector del tipo de activo; la primera opción es 'Todos' (null).
+class _SelectorTipo extends StatelessWidget {
+  const _SelectorTipo({required this.tipo, required this.onCambio});
+
+  final TipoActivoMaquinaria? tipo;
+  final ValueChanged<TipoActivoMaquinaria?> onCambio;
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButton<TipoActivoMaquinaria?>(
+      value: tipo,
+      onChanged: onCambio,
+      items: [
+        const DropdownMenuItem<TipoActivoMaquinaria?>(value: null, child: Text('Todos')),
+        for (final opcion in TipoActivoMaquinaria.values)
+          DropdownMenuItem<TipoActivoMaquinaria?>(
+            value: opcion,
+            child: Text(_etiquetaTipo(opcion)),
+          ),
+      ],
+    );
+  }
+}
+
+/// Estado vacío cuando ningún activo pasa los filtros.
+class _SinResultados extends StatelessWidget {
+  const _SinResultados();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.all(24),
+      child: Text('No hay activos con esos filtros', textAlign: TextAlign.center),
+    );
+  }
+}
+
+/// Abre el historial del activo.
+void _abrirHistorial(BuildContext context, String serie) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => HistorialActivoPage(serie: serie)),
+  );
+}
+
+/// Etiqueta del tipo de activo para el selector.
+String _etiquetaTipo(TipoActivoMaquinaria tipo) => switch (tipo) {
+      TipoActivoMaquinaria.maquina => 'Máquina',
+      TipoActivoMaquinaria.caracol => 'Caracol',
+      TipoActivoMaquinaria.contador => 'Contador',
+    };

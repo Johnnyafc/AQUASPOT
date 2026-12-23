@@ -1,0 +1,277 @@
+// lib/features/asistencia_sitio/presentation/cubit/asistencia_sitio_evaluacion_cubit.dart
+//
+// 🧭 Cubit de Asistencia en Sitio y Viáticos para Evaluación Técnica.
+// Orquesta los streams reactivos de Sectores y Tarifas vigentes para el equipo,
+// mantiene la selección operativa del técnico y calcula automáticamente el
+// desglose y totales de costo y PVP.
+
+import 'dart:async';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../domain/entities/asistencia_sitio_evaluacion_entity.dart';
+import '../../domain/entities/sector_asistencia_entity.dart';
+import '../../domain/entities/tarifas_asistencia_entity.dart';
+import '../../domain/services/calculo_asistencia_sitio_service.dart';
+import '../../domain/services/sectores_asistencia_service.dart';
+import '../../domain/usecases/sectores_asistencia_usecases.dart';
+
+class AsistenciaSitioEvaluacionState extends Equatable {
+  final String equipo;
+  final bool cargando;
+  final List<SectorAsistencia> sectoresActivos;
+  final TarifasAsistencia tarifas;
+  final AsistenciaSitioEvaluacion? seleccion;
+  final DesgloseAsistenciaSitio? desglose;
+  final String? error;
+
+  const AsistenciaSitioEvaluacionState({
+    required this.equipo,
+    this.cargando = true,
+    this.sectoresActivos = const [],
+    required this.tarifas,
+    this.seleccion,
+    this.desglose,
+    this.error,
+  });
+
+  SectorAsistencia? get sectorSeleccionado {
+    if (seleccion == null) return null;
+    return sectoresActivos
+        .where(
+          (s) =>
+              (seleccion!.sectorId.isNotEmpty && s.id == seleccion!.sectorId) ||
+              (seleccion!.sectorNombre.isNotEmpty &&
+                  s.nombre.toLowerCase() == seleccion!.sectorNombre.toLowerCase()),
+        )
+        .firstOrNull;
+  }
+
+  List<CamaroneraAsistencia> get camaronerasActivas =>
+      sectorSeleccionado?.camaronerasActivas ?? const [];
+
+  CamaroneraAsistencia? get camaroneraSeleccionada {
+    if (seleccion == null) return null;
+    final encontrada = camaronerasActivas
+        .where((c) => c.nombre.toLowerCase() == seleccion!.camaroneraNombre.toLowerCase())
+        .firstOrNull;
+    return encontrada ?? seleccion!.camaroneraSnapshot;
+  }
+
+  double? get horasSugeridas => camaroneraSeleccionada != null
+      ? SectoresAsistenciaService.horasSugeridas(camaroneraSeleccionada!)
+      : null;
+
+  AsistenciaSitioEvaluacionState copyWith({
+    String? equipo,
+    bool? cargando,
+    List<SectorAsistencia>? sectoresActivos,
+    TarifasAsistencia? tarifas,
+    AsistenciaSitioEvaluacion? seleccion,
+    DesgloseAsistenciaSitio? desglose,
+    String? error,
+  }) {
+    return AsistenciaSitioEvaluacionState(
+      equipo: equipo ?? this.equipo,
+      cargando: cargando ?? this.cargando,
+      sectoresActivos: sectoresActivos ?? this.sectoresActivos,
+      tarifas: tarifas ?? this.tarifas,
+      seleccion: seleccion ?? this.seleccion,
+      desglose: desglose ?? this.desglose,
+      error: error,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+        equipo,
+        cargando,
+        sectoresActivos,
+        tarifas,
+        seleccion,
+        desglose,
+        error,
+      ];
+}
+
+class AsistenciaSitioEvaluacionCubit extends Cubit<AsistenciaSitioEvaluacionState> {
+  final EscucharSectoresAsistenciaUseCase escucharSectores;
+  final EscucharTarifasAsistenciaUseCase escucharTarifas;
+  final String equipo;
+
+  StreamSubscription? _sectoresSub;
+  StreamSubscription? _tarifasSub;
+
+  AsistenciaSitioEvaluacionCubit({
+    required this.escucharSectores,
+    required this.escucharTarifas,
+    required this.equipo,
+  }) : super(AsistenciaSitioEvaluacionState(
+          equipo: equipo,
+          cargando: true,
+          sectoresActivos: const [],
+          tarifas: TarifasAsistencia.vacia(equipo),
+          seleccion: null,
+          desglose: null,
+          error: null,
+        ));
+
+  void iniciar({AsistenciaSitioEvaluacion? borradorInicial}) {
+    if (borradorInicial != null) {
+      final desglose = CalculoAsistenciaSitioService.calcularDesglose(borradorInicial);
+      emit(state.copyWith(
+        seleccion: borradorInicial,
+        desglose: desglose,
+      ));
+    }
+
+    _sectoresSub?.cancel();
+    _tarifasSub?.cancel();
+
+    _sectoresSub = escucharSectores(equipo).listen((res) {
+      res.fold(
+        (failure) => emit(state.copyWith(cargando: false, error: failure.message)),
+        (lista) {
+          final activos = SectoresAsistenciaService.visibles(lista, incluirInactivos: false);
+          emit(state.copyWith(cargando: false, sectoresActivos: activos));
+        },
+      );
+    });
+
+    _tarifasSub = escucharTarifas(equipo).listen((res) {
+      res.fold(
+        (failure) => emit(state.copyWith(cargando: false, error: failure.message)),
+        (tarifas) {
+          final sel = state.seleccion;
+          if (sel != null && sel.tarifasSnapshot.isEmpty) {
+            final recal = CalculoAsistenciaSitioService.recalcular(sel, nuevasTarifas: tarifas.rubros);
+            final desglose = CalculoAsistenciaSitioService.calcularDesglose(recal);
+            emit(state.copyWith(
+              tarifas: tarifas,
+              seleccion: recal,
+              desglose: desglose,
+            ));
+          } else {
+            emit(state.copyWith(tarifas: tarifas));
+          }
+        },
+      );
+    });
+  }
+
+  void restaurarBorrador(AsistenciaSitioEvaluacion borrador) {
+    var sel = borrador;
+    if (sel.tarifasSnapshot.isEmpty && state.tarifas.rubros.isNotEmpty) {
+      sel = CalculoAsistenciaSitioService.recalcular(sel, nuevasTarifas: state.tarifas.rubros);
+    }
+    final desglose = CalculoAsistenciaSitioService.calcularDesglose(sel);
+    final selConTotales = sel.copyWith(
+      totalCosto: desglose.totalCosto,
+      totalPvp: desglose.totalPvp,
+    );
+    emit(state.copyWith(
+      seleccion: selConTotales,
+      desglose: desglose,
+    ));
+  }
+
+  void seleccionarSector(String sectorId) {
+    final sector = state.sectoresActivos.where((s) => s.id == sectorId).firstOrNull;
+    if (sector == null) return;
+
+    if (sector.camaronerasActivas.isNotEmpty) {
+      final primera = sector.camaronerasActivas.first;
+      final nuevaSel = CalculoAsistenciaSitioService.proponerDesdeSeleccion(
+        sector: sector,
+        camaronera: primera,
+        tarifas: state.tarifas,
+        numeroTecnicos: state.seleccion?.numeroTecnicos ?? 1,
+        numeroDias: state.seleccion?.numeroDias ?? 1,
+      );
+      emit(state.copyWith(
+        seleccion: nuevaSel,
+        desglose: CalculoAsistenciaSitioService.calcularDesglose(nuevaSel),
+      ));
+    } else {
+      final nuevaSel = AsistenciaSitioEvaluacion(
+        equipo: state.equipo,
+        sectorId: sector.id,
+        sectorNombre: sector.nombre,
+        camaroneraNombre: '',
+        numeroTecnicos: state.seleccion?.numeroTecnicos ?? 1,
+        numeroDias: state.seleccion?.numeroDias ?? 1,
+        horasViaje: sector.valores.horasViaje ?? 0.0,
+        km: sector.valores.km ?? 0.0,
+        peajes: sector.valores.peajes ?? 0.0,
+        incluyeDesayuno: sector.comidas.desayuno,
+        incluyeAlmuerzo: sector.comidas.almuerzo,
+        incluyeMerienda: sector.comidas.merienda,
+        tarifasSnapshot: Map<RubroAsistencia, TarifaRubro>.from(state.tarifas.rubros),
+        camaroneraSnapshot: null,
+        comidasPorDefectoSnapshot: sector.comidas,
+      );
+      final recal = CalculoAsistenciaSitioService.recalcular(nuevaSel);
+      emit(state.copyWith(
+        seleccion: recal,
+        desglose: CalculoAsistenciaSitioService.calcularDesglose(recal),
+      ));
+    }
+  }
+
+  void seleccionarCamaronera(String camaroneraNombre) {
+    final sector = state.sectorSeleccionado;
+    if (sector == null) return;
+    final camaronera = sector.camaronerasActivas.where((c) => c.nombre == camaroneraNombre).firstOrNull;
+    if (camaronera == null) return;
+
+    final nuevaSel = CalculoAsistenciaSitioService.proponerDesdeSeleccion(
+      sector: sector,
+      camaronera: camaronera,
+      tarifas: state.tarifas,
+      numeroTecnicos: state.seleccion?.numeroTecnicos ?? 1,
+      numeroDias: state.seleccion?.numeroDias ?? 1,
+    );
+    emit(state.copyWith(
+      seleccion: nuevaSel,
+      desglose: CalculoAsistenciaSitioService.calcularDesglose(nuevaSel),
+    ));
+  }
+
+  void actualizarCampos({
+    int? numeroTecnicos,
+    int? numeroDias,
+    double? horasViaje,
+    double? km,
+    double? peajes,
+    bool? incluyeDesayuno,
+    bool? incluyeAlmuerzo,
+    bool? incluyeMerienda,
+  }) {
+    final actual = state.seleccion;
+    if (actual == null) return;
+
+    final modificado = actual.copyWith(
+      numeroTecnicos: numeroTecnicos,
+      numeroDias: numeroDias,
+      horasViaje: horasViaje,
+      km: km,
+      peajes: peajes,
+      incluyeDesayuno: incluyeDesayuno,
+      incluyeAlmuerzo: incluyeAlmuerzo,
+      incluyeMerienda: incluyeMerienda,
+    );
+
+    final recal = CalculoAsistenciaSitioService.recalcular(modificado);
+    emit(state.copyWith(
+      seleccion: recal,
+      desglose: CalculoAsistenciaSitioService.calcularDesglose(recal),
+    ));
+  }
+
+  @override
+  Future<void> close() {
+    _sectoresSub?.cancel();
+    _tarifasSub?.cancel();
+    return super.close();
+  }
+}

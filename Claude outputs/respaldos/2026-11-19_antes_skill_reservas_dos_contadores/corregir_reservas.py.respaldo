@@ -1,0 +1,214 @@
+# Audita y corrige inventario_bodega.stockReservado en Firestore REAL (proyecto aquaspot-postventa).
+#
+# Uso (desde la raiz del proyecto):
+#   python -I .claude/skills/auditar-reservas/corregir_reservas.py auditar
+#   python -I .claude/skills/auditar-reservas/corregir_reservas.py aplicar
+#   python -I .claude/skills/auditar-reservas/corregir_reservas.py restaurar [carpeta_de_respaldo]
+#
+# - auditar:   SOLO LECTURA. Muestra los codigos cuyo stockReservado no coincide con lo que justifican los tickets.
+# - aplicar:   guarda el respaldo en "Claude outputs/respaldos/<fecha>_antes_corregir_reservas/" y corrige.
+#              Solo toca el campo stockReservado y con precondicion de updateTime: si alguien cambio el
+#              documento entre la lectura y la escritura, NO lo pisa y lo reporta.
+# - restaurar: devuelve stockReservado a los valores del respaldo (por defecto, el mas reciente).
+#
+# Requiere la sesion de gcloud iniciada (gcloud auth print-access-token).
+# Modelo del esperado por codigo: suma, sobre los tickets ACTIVOS (no anulados ni finalizados) con flujo
+# automatico (usaFlujoReportesAutomaticos o equipo Caracol, y que no sean venta de repuesto), de
+# (repuestosTaller.cantidad - itemsDespachoBodega.cantidadDespachada), sin negativos.
+import datetime
+import glob
+import json
+import os
+import subprocess
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections import defaultdict
+
+PROYECTO = "aquaspot-postventa"
+BASE = f"https://firestore.googleapis.com/v1/projects/{PROYECTO}/databases/(default)/documents"
+AQUI = os.path.dirname(os.path.abspath(__file__))
+RAIZ = os.path.abspath(os.path.join(AQUI, "..", "..", ".."))
+RESPALDOS = os.path.join(RAIZ, "Claude outputs", "respaldos")
+ARCHIVO = "inventario_reservas_antes.json"
+
+
+def token():
+    return subprocess.run("gcloud auth print-access-token", shell=True, capture_output=True, text=True).stdout.strip()
+
+
+TOKEN = token()
+
+
+def pedir(url, metodo="GET", cuerpo=None):
+    req = urllib.request.Request(url, method=metodo,
+                                 headers={"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"})
+    if cuerpo is not None:
+        req.data = json.dumps(cuerpo).encode("utf-8")
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return json.load(r)
+
+
+def listar(col, masks=None):
+    docs, tok = [], None
+    while True:
+        params = [("pageSize", "300")] + [("mask.fieldPaths", m) for m in (masks or [])]
+        if tok:
+            params.append(("pageToken", tok))
+        data = pedir(f"{BASE}/{col}?{urllib.parse.urlencode(params)}")
+        docs += data.get("documents", [])
+        tok = data.get("nextPageToken")
+        if not tok:
+            return docs
+
+
+def val(v):
+    if v is None:
+        return None
+    k, x = next(iter(v.items()))
+    if k == "integerValue":
+        return int(x)
+    if k == "doubleValue":
+        return float(x)
+    if k == "mapValue":
+        return {a: val(b) for a, b in x.get("fields", {}).items()}
+    if k == "arrayValue":
+        return [val(i) for i in x.get("values", [])]
+    if k == "nullValue":
+        return None
+    return x
+
+
+def plano(d):
+    return {k: val(v) for k, v in d.get("fields", {}).items()}
+
+
+def calcular():
+    inv = {}
+    for d in listar("inventario_bodega"):
+        f = plano(d)
+        id_ = d["name"].split("/")[-1]
+        cod = (f.get("codigo") or id_).strip().upper()
+        inv[cod] = {"id": id_, "codigo": f.get("codigo"), "disp": float(f.get("stockDisponible") or 0),
+                    "res": float(f.get("stockReservado") or 0), "updateTime": d["updateTime"]}
+    esperado = defaultdict(float)
+    tickets = listar("tickets", ["estadoActual", "equipo", "tipoRequerimiento", "usaFlujoReportesAutomaticos",
+                                 "evaluacionTecnica.repuestosTaller", "itemsDespachoBodega",
+                                 "reservaPendienteLiberada"])
+    for d in tickets:
+        t = plano(d)
+        estado = t.get("estadoActual")
+        # Desde 2026-11-17 al cerrar Proceso de Trabajo se libera lo pendiente
+        # y el ticket queda marcado: ya no aparta nada.
+        if t.get("reservaPendienteLiberada") is True:
+            continue
+        usa = (t.get("usaFlujoReportesAutomaticos") is True or t.get("equipo") == "Caracol") \
+            and t.get("tipoRequerimiento") != "ventaRepuesto"
+        rep = (t.get("evaluacionTecnica") or {}).get("repuestosTaller") or []
+        if not usa or not rep or estado in ("anulado", "finalizado"):
+            continue
+        need, desp = defaultdict(float), defaultdict(float)
+        for r in rep:
+            c = (r.get("codigo") or "").strip().upper()
+            if c:
+                need[c] += float(r.get("cantidad") or 0)
+        for i in (t.get("itemsDespachoBodega") or []):
+            c = (i.get("codigo") or "").strip().upper()
+            if c:
+                desp[c] += float(i.get("cantidadDespachada") or 0)
+        for c, n in need.items():
+            pend = max(n - desp.get(c, 0.0), 0.0)
+            if pend > 0 and c in inv:
+                esperado[c] += pend
+    difs = []
+    for c, v in inv.items():
+        e = esperado.get(c, 0.0)
+        if abs(v["res"] - e) > 1e-9:
+            difs.append({"clave": c, **v, "esperado": e})
+    return inv, difs
+
+
+def valor_fs(x):
+    return {"integerValue": str(int(x))} if float(x).is_integer() else {"doubleValue": float(x)}
+
+
+def parchar(id_, nuevo, update_time=None):
+    params = [("updateMask.fieldPaths", "stockReservado")]
+    if update_time:
+        params.append(("currentDocument.updateTime", update_time))
+    url = f"{BASE}/inventario_bodega/{urllib.parse.quote(id_, safe='')}?{urllib.parse.urlencode(params)}"
+    return pedir(url, "PATCH", {"fields": {"stockReservado": valor_fs(nuevo)}})
+
+
+def resumen(inv, difs):
+    de_mas = sum(d["res"] - d["esperado"] for d in difs if d["res"] > d["esperado"])
+    de_menos = sum(d["esperado"] - d["res"] for d in difs if d["res"] < d["esperado"])
+    print(f"inventario: {len(inv)} codigos | con diferencia: {len(difs)} | "
+          f"reservado real total={sum(v['res'] for v in inv.values()):g} | de mas={de_mas:g} | de menos={de_menos:g}")
+
+
+def auditar():
+    inv, difs = calcular()
+    resumen(inv, difs)
+    for d in sorted(difs, key=lambda x: -abs(x["res"] - x["esperado"]))[:60]:
+        print(f"  {d['clave']:20} reservado={d['res']:g} esperado={d['esperado']:g}")
+
+
+def aplicar():
+    inv, difs = calcular()
+    resumen(inv, difs)
+    if not difs:
+        print("Nada que corregir.")
+        return
+    # Fecha Y hora en el nombre: dos correcciones el mismo día nunca se pisan.
+    sello = datetime.datetime.now().strftime("%Y-%m-%d_%H%M%S")
+    carpeta = os.path.join(RESPALDOS, f"{sello}_antes_corregir_reservas")
+    os.makedirs(carpeta, exist_ok=False)
+    ruta = os.path.join(carpeta, ARCHIVO)
+    with open(ruta, "w", encoding="utf-8") as f:
+        json.dump([{"id": d["id"], "codigo": d["codigo"], "stockReservadoAntes": d["res"],
+                    "stockDisponible": d["disp"], "esperado": d["esperado"], "updateTime": d["updateTime"]}
+                   for d in difs], f, ensure_ascii=False, indent=2)
+    print(f"RESPALDO guardado: {ruta} ({len(difs)} documentos)")
+    ok, fallos = 0, []
+    for d in difs:
+        try:
+            parchar(d["id"], d["esperado"], d["updateTime"])
+            ok += 1
+        except urllib.error.HTTPError as e:
+            fallos.append((d["clave"], e.code, e.read().decode("utf-8")[:120]))
+    print(f"CORREGIDOS: {ok} | omitidos por cambio concurrente o error: {len(fallos)}")
+    for x in fallos:
+        print("  ", x)
+
+
+def restaurar(carpeta=None):
+    if not carpeta:
+        candidatas = sorted(glob.glob(os.path.join(RESPALDOS, "*_antes_corregir_reservas", ARCHIVO)), key=os.path.getmtime)
+        if not candidatas:
+            print("No hay respaldos.")
+            return
+        ruta = candidatas[-1]
+    else:
+        ruta = os.path.join(carpeta, ARCHIVO)
+    with open(ruta, encoding="utf-8") as f:
+        docs = json.load(f)
+    ok = 0
+    for d in docs:
+        try:
+            parchar(d["id"], d["stockReservadoAntes"])
+            ok += 1
+        except urllib.error.HTTPError as e:
+            print("fallo", d["id"], e.code)
+    print(f"Restaurados {ok} de {len(docs)} documentos desde {ruta}")
+
+
+if __name__ == "__main__":
+    modo = sys.argv[1] if len(sys.argv) > 1 else "auditar"
+    if modo == "aplicar":
+        aplicar()
+    elif modo == "restaurar":
+        restaurar(sys.argv[2] if len(sys.argv) > 2 else None)
+    else:
+        auditar()

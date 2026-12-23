@@ -1,0 +1,62 @@
+// lib/features/tickets/domain/services/disponibilidad_stock_service.dart
+//
+// 📦 Cuánto stock puede usar UN ticket de un código del inventario.
+//
+// El inventario guarda UN solo contador `stockReservado` por código: la suma de lo
+// que apartaron todos los tickets con flujo automático (ver
+// `FlujoReportesAutomaticosService.usa`). Para decidir si a un ticket le alcanza
+// el stock (Compras, Validación Bodega, Despacho) no sirve el stock físico solo:
+// hay que restar lo apartado por los OTROS tickets, pero NO lo que este mismo
+// ticket ya apartó (sería contarlo contra sí mismo).
+//
+//   neto para el ticket = stockDisponible − (stockReservado − reservaPropia)
+//
+// Reglas puras, sin Flutter ni Firebase.
+
+import 'dart:math' as math;
+
+import '../../../inventario/domain/entities/item_inventario_entity.dart';
+import '../entities/ticket_entity.dart';
+import 'flujo_reportes_automaticos_service.dart';
+
+class DisponibilidadStockService {
+  const DisponibilidadStockService._();
+
+  /// Lo que ESTE ticket tiene apartado de un código y aún no despachó.
+  /// Solo reservan los tickets con flujo automático; el resto no aparta nada.
+  static double reservaPropia(TicketEntity ticket, double cantidadPendiente) {
+    if (!FlujoReportesAutomaticosService.usa(ticket)) return 0.0;
+    return cantidadPendiente > 0 ? cantidadPendiente : 0.0;
+  }
+
+  /// Stock que el ticket puede usar: físico menos lo apartado por otros
+  /// tickets. Nunca negativo.
+  static double netoParaTicket({
+    required double stockDisponible,
+    required double stockReservado,
+    required double reservaPropia,
+  }) {
+    final otros = math.max(stockReservado - reservaPropia, 0.0);
+    return math.max(stockDisponible - otros, 0.0);
+  }
+
+  /// Igual que [netoParaTicket] a partir del ticket y del ítem de inventario.
+  /// Devuelve `null` si el código no existe en inventario (el llamador decide
+  /// qué usar entonces).
+  static double? stockParaTicket({
+    required TicketEntity ticket,
+    required double cantidadPendiente,
+    required ItemInventarioEntity? inventario,
+  }) {
+    if (inventario == null) return null;
+    return netoParaTicket(
+      stockDisponible: inventario.stockDisponible,
+      stockReservado: inventario.stockReservado,
+      reservaPropia: reservaPropia(ticket, cantidadPendiente),
+    );
+  }
+
+  /// ¿Alcanza el stock del ticket para lo que falta de este repuesto?
+  static bool alcanza({required double stockParaTicket, required double cantidadPendiente}) =>
+      stockParaTicket >= cantidadPendiente;
+}

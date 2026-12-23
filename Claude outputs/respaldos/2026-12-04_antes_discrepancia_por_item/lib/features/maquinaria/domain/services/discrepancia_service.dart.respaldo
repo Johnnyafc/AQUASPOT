@@ -1,0 +1,39 @@
+// lib/features/maquinaria/domain/services/discrepancia_service.dart
+//
+// Reglas de la discrepancia de recepción. Servicio puro Dart.
+// - Se reporta una sola vez por movimiento, y solo mientras la recepción no esté confirmada.
+// - Mientras está pendiente, la recepción no puede confirmarse.
+// - La resuelve el supervisor o el administrador (validar o rechazar).
+
+import '../entities/movimiento_maquinaria.dart';
+
+class DiscrepanciaService {
+  /// Se puede reportar: recepción sin confirmar y sin discrepancia previa.
+  static bool puedeReportar(MovimientoMaquinaria m) =>
+      !m.confirmacion.confirmada && m.discrepancia == null;
+
+  /// La recepción espera la decisión del supervisor.
+  static bool bloqueaConfirmacion(MovimientoMaquinaria m) =>
+      m.discrepancia?.estaPendiente == true;
+
+  /// Solo el supervisor y el administrador resuelven.
+  static bool puedeResolver(String rol) {
+    final r = rol.trim().toLowerCase();
+    return r == 'admin' || r == 'supervisor';
+  }
+
+  /// Errores del reporte (vacía = válido).
+  static List<String> validarReporte({required String observacion, required int cantidadFotos}) => [
+        if (observacion.trim().isEmpty) 'Escribe la observación.',
+        if (cantidadFotos < 1) 'Agrega al menos una foto.',
+      ];
+
+  /// Texto de detalle de la OT que nace de la discrepancia.
+  static String detalleOt({
+    required String codigoMovimiento,
+    required String observacion,
+    required String porNombre,
+  }) =>
+      'DISCREPANCIA EN LA RECEPCIÓN $codigoMovimiento (reportada por $porNombre): '
+      '${observacion.trim()}';
+}

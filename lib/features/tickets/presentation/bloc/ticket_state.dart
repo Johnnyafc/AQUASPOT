@@ -1,67 +1,131 @@
-// lib/features/tickets/presentation/bloc/ticket_state.dart
-
+import 'dart:typed_data';
 import 'package:equatable/equatable.dart';
 import '../../domain/entities/cliente_entity.dart';
 import '../../domain/entities/ticket_entity.dart';
+// ⚙️ Asegúrate de importar tu archivo de Enums
+import '../../../../core/enum/ticket_enums.dart'; 
 
-abstract class TicketState extends Equatable {
-  const TicketState();
+enum TicketStatus { 
+  initial, 
+  loading, 
+  loaded, 
+  operationSuccess, 
+  evidenceUploaded, 
+  error 
+}
+
+class TicketState extends Equatable {
+  final TicketStatus status;
   
-  @override
-  List<Object?> get props => [];
-}
-
-// 1. Estado de Reposo (Máquina energizada pero sin orden de marcha)
-class TicketInitial extends TicketState {}
-
-// 2. Estado de Trabajo (Contactores cerrados, esperando respuesta de Firebase/FastAPI)
-class TicketLoading extends TicketState {}
-
-// 3. Estado de Lectura Exitosa (Datos cargados en el SCADA)
-class TicketLoaded extends TicketState {
-  final List<TicketEntity> tickets; // Para la bandeja de Tyron y Medardo
-  final List<ClienteEntity> clientes; // Para llenar el Dropdown de la Etapa 1
-  
-
-  const TicketLoaded({this.tickets = const [], this.clientes = const []});
-
-  @override
-  List<Object?> get props => [tickets, clientes];
-}
-
-// 4. Estado de Ejecución Exitosa (Un pulso momentáneo para mostrar un "Toast" o cambiar de pantalla)
-class TicketOperationSuccess extends TicketState {
-  final String message;
-  final TicketEntity? ticket;
-
-  const TicketOperationSuccess({required this.message, this.ticket});
-
-  @override
-  List<Object?> get props => [message, ticket];
-}
-
-// 5. Estado de Alarma (Fallo de red, error de servidor, validación fallida)
-class TicketError extends TicketState {
-  final String message;
-
-  const TicketError({required this.message});
-
-  @override
-  List<Object?> get props => [message];
-}
-
-class TicketHistorialCargado extends TicketState {
+  // Datos persistentes en memoria
   final List<TicketEntity> tickets;
-  const TicketHistorialCargado({required this.tickets});
-  @override
-  List<Object?> get props => [tickets];
+  final List<ClienteEntity> clientes;
+  final List<TicketEntity> historial;
+  final TipoGarantia tipoGarantia;
+  final ResponsableFacturacion responsableFacturacion;
+  // Datos transitorios
+  final String message;
+  final TicketEntity? currentTicket;
+  final String? evidenciaUrl;
+  final Uint8List? pdfBytes;
+
+  // 🚀 LOS NUEVOS SENSORES DE REQUERIMIENTO
+  final TipoRequerimiento tipoSeleccionado;
+  final LugarAtencion lugarAtencion;
+
+  final List<String> codigoOrdenVenta;
+  final List<String> codigoOrdenCompra;
+
+  const TicketState({
+    this.status = TicketStatus.initial,
+    this.tickets = const [],
+    this.clientes = const [],
+    this.historial = const [],
+    this.message = '',
+    this.currentTicket,
+    this.evidenciaUrl,
+    this.pdfBytes,
+    // ⚙️ Valores neutros de fábrica para que el menú arranque cerrado
+    this.tipoSeleccionado = TipoRequerimiento.ninguno,
+    this.lugarAtencion = LugarAtencion.noAplica,
+    this.codigoOrdenVenta = const [],
+    this.codigoOrdenCompra = const [],
+    this.tipoGarantia = TipoGarantia.pendiente,
+    this.responsableFacturacion=ResponsableFacturacion.cliente,
+  });
+
+  // ⚙️ INYECTE ESTO EN SU TicketState
+bool get esSeleccionValida {
+  if (tipoSeleccionado == TipoRequerimiento.ninguno) return false;
+  
+  if (tipoSeleccionado == TipoRequerimiento.reparacion) {
+    return lugarAtencion != LugarAtencion.pendiente;
+  }
+  
+  if (tipoSeleccionado == TipoRequerimiento.reclamoGarantia) {
+    return lugarAtencion != LugarAtencion.pendiente && 
+           tipoGarantia != TipoGarantia.pendiente && 
+           tipoGarantia != TipoGarantia.noAplica;
+  }
+  
+  return true; // Para Venta o Alquiler, con el tipo basta
 }
 
+  List<TicketEntity> get ticketsComerciales => 
+      historial.where((t) => t.estadoActual == EstadoTicket.comercial).toList();
+  
+  List<TicketEntity> get proformasEnviadas => 
+      historial.where((t) => t.estadoActual == EstadoTicket.cotizado).toList();
 
-class TicketEvidenciaSubida extends TicketState {
-  final String url;
-  const TicketEvidenciaSubida({required this.url});
+  TicketState copyWith({
+    TicketStatus? status,
+    List<TicketEntity>? tickets,
+    List<ClienteEntity>? clientes,
+    List<TicketEntity>? historial,
+    String? message,
+    TicketEntity? currentTicket,
+    String? evidenciaUrl,
+    Uint8List? pdfBytes,
+    // 🚀 Añadimos los parámetros al mutador
+    TipoRequerimiento? tipoSeleccionado,
+    LugarAtencion? lugarAtencion,
+    List<String>? codigoOrdenVenta,
+    List<String>? codigoOrdenCompra,
+    TipoGarantia? tipoGarantia,
+  }) {
+    return TicketState(
+      status: status ?? this.status,
+      tickets: tickets ?? this.tickets,
+      clientes: clientes ?? this.clientes,
+      historial: historial ?? this.historial,
+      message: message ?? this.message,
+      currentTicket: currentTicket ?? this.currentTicket,
+      evidenciaUrl: evidenciaUrl ?? this.evidenciaUrl,
+      pdfBytes: pdfBytes ?? this.pdfBytes,
+      // 🚀 Asignamos la mutación
+      tipoSeleccionado: tipoSeleccionado ?? this.tipoSeleccionado,
+      lugarAtencion: lugarAtencion ?? this.lugarAtencion,
+      codigoOrdenVenta: codigoOrdenVenta ?? this.codigoOrdenVenta,
+      codigoOrdenCompra: codigoOrdenCompra ?? this.codigoOrdenCompra,
+      tipoGarantia: tipoGarantia ?? this.tipoGarantia,
+    );
+  }
 
   @override
-  List<Object> get props => [url];
+  List<Object?> get props => [
+        status,
+        tickets,
+        clientes,
+        historial,
+        message,
+        currentTicket,
+        evidenciaUrl,
+        pdfBytes,
+        // 🚀 Vital para que el AnimatedSwitcher del UI detecte el cambio y se mueva
+        tipoSeleccionado,
+        lugarAtencion,
+        codigoOrdenVenta,
+        codigoOrdenCompra,
+        tipoGarantia,
+      ];
 }

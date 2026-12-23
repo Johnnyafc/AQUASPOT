@@ -1,0 +1,223 @@
+// lib/features/maquinaria/presentation/widgets/discrepancia_recepcion_widgets.dart
+//
+// Piezas de la discrepancia de recepción:
+// - mostrarDialogoDiscrepancia: quien debía recibir no está de acuerdo con el estado del
+//   activo; elige el activo, escribe la observación y agrega fotos (al menos una).
+// - AvisoDiscrepancia: estado de la discrepancia dentro de la tarjeta (pendiente, validada
+//   o rechazada).
+
+import 'package:flutter/material.dart';
+
+import 'package:aquaspot_postventa/core/theme/ticket_visual_theme.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/discrepancia_movimiento.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/estado_activo.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/movimiento_maquinaria.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/services/discrepancia_service.dart';
+import 'package:aquaspot_postventa/features/maquinaria/presentation/widgets/estilo_maquinaria.dart';
+import 'package:aquaspot_postventa/features/maquinaria/presentation/widgets/selector_archivo_widget.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/entities/archivo_adjunto.dart';
+
+/// Lo que llena la persona al reportar la discrepancia.
+class DatosDiscrepancia {
+  final TipoActivoMaquinaria activo;
+  final String serie;
+  final String observacion;
+  final List<ArchivoAdjunto> fotos;
+
+  const DatosDiscrepancia({
+    required this.activo,
+    required this.serie,
+    required this.observacion,
+    required this.fotos,
+  });
+}
+
+Future<DatosDiscrepancia?> mostrarDialogoDiscrepancia(
+  BuildContext context,
+  MovimientoMaquinaria m,
+) {
+  return showDialog<DatosDiscrepancia>(
+    context: context,
+    builder: (_) => _DialogoDiscrepancia(m),
+  );
+}
+
+class _OpcionActivo {
+  final TipoActivoMaquinaria tipo;
+  final String serie;
+  final String texto;
+
+  const _OpcionActivo(this.tipo, this.serie, this.texto);
+}
+
+class _DialogoDiscrepancia extends StatefulWidget {
+  const _DialogoDiscrepancia(this.m);
+
+  final MovimientoMaquinaria m;
+
+  @override
+  State<_DialogoDiscrepancia> createState() => _DialogoDiscrepanciaState();
+}
+
+class _DialogoDiscrepanciaState extends State<_DialogoDiscrepancia> {
+  late final List<_OpcionActivo> _opciones = [
+    if (widget.m.activos.tieneMaquina)
+      _OpcionActivo(TipoActivoMaquinaria.maquina, widget.m.activos.serieMaquina!,
+          'Máquina ${widget.m.activos.serieMaquina}'),
+    if (widget.m.activos.tieneCaracol)
+      _OpcionActivo(TipoActivoMaquinaria.caracol, widget.m.activos.serieCaracol!,
+          'Caracol ${widget.m.activos.serieCaracol}'),
+    if (widget.m.activos.tieneContador)
+      _OpcionActivo(TipoActivoMaquinaria.contador, widget.m.activos.serieContador!,
+          'Contador ${widget.m.activos.serieContador}'),
+  ];
+  late _OpcionActivo _elegida = _opciones.first;
+  final _observacion = TextEditingController();
+  final List<ArchivoAdjunto> _fotos = [];
+  List<String> _errores = const [];
+
+  @override
+  void dispose() {
+    _observacion.dispose();
+    super.dispose();
+  }
+
+  void _enviar() {
+    final errores = DiscrepanciaService.validarReporte(
+      observacion: _observacion.text,
+      cantidadFotos: _fotos.length,
+    );
+    if (errores.isNotEmpty) {
+      setState(() => _errores = errores);
+      return;
+    }
+    Navigator.pop(
+      context,
+      DatosDiscrepancia(
+        activo: _elegida.tipo,
+        serie: _elegida.serie,
+        observacion: _observacion.text.trim(),
+        fotos: List.of(_fotos),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('No estoy de acuerdo con el estado'),
+      content: SizedBox(
+        width: 460,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Se creará una OT con tu observación y fotos. El supervisor la validará y, '
+                'después, podrás confirmar la recepción.',
+                style: TextStyle(color: kTicketTextoSecundario, fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              if (_opciones.length > 1)
+                DropdownButtonFormField<_OpcionActivo>(
+                  initialValue: _elegida,
+                  decoration: const InputDecoration(labelText: 'Activo con la discrepancia'),
+                  items: [
+                    for (final o in _opciones) DropdownMenuItem(value: o, child: Text(o.texto)),
+                  ],
+                  onChanged: (o) => setState(() => _elegida = o ?? _elegida),
+                )
+              else
+                Text(_elegida.texto, style: const TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 12),
+              TextField(
+                key: const Key('discrepancia_observacion'),
+                controller: _observacion,
+                minLines: 2,
+                maxLines: 5,
+                decoration: const InputDecoration(labelText: 'Observación (obligatoria)'),
+              ),
+              const SizedBox(height: 12),
+              SelectorArchivoWidget(
+                false,
+                (archivo, _) => setState(() => _fotos.add(archivo)),
+                etiqueta: 'Agregar foto',
+              ),
+              for (final entrada in _fotos.asMap().entries)
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.image_outlined, size: 20),
+                  title: Text(entrada.value.nombre, overflow: TextOverflow.ellipsis),
+                  trailing: IconButton(
+                    tooltip: 'Quitar',
+                    icon: const Icon(Icons.close, size: 18),
+                    onPressed: () => setState(() => _fotos.removeAt(entrada.key)),
+                  ),
+                ),
+              for (final e in _errores)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(e, style: const TextStyle(color: kTicketError, fontSize: 13)),
+                ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+        FilledButton(
+          key: const Key('discrepancia_enviar'),
+          onPressed: _enviar,
+          child: const Text('Crear OT y avisar al supervisor'),
+        ),
+      ],
+    );
+  }
+}
+
+/// Estado de la discrepancia dentro de la tarjeta de recepción.
+class AvisoDiscrepancia extends StatelessWidget {
+  const AvisoDiscrepancia(this.discrepancia, {super.key});
+
+  final DiscrepanciaMovimiento discrepancia;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = discrepancia;
+    final color = switch (d.estado) {
+      EstadoDiscrepancia.pendiente => kTicketAlerta,
+      EstadoDiscrepancia.validada => kTicketExito,
+      EstadoDiscrepancia.rechazada => kTicketTextoSecundario,
+    };
+    final detalle = switch (d.estado) {
+      EstadoDiscrepancia.pendiente =>
+        'El supervisor debe validarla antes de poder confirmar la recepción.',
+      EstadoDiscrepancia.validada => 'Validada: la OT ${d.ticketId} sigue su curso.',
+      EstadoDiscrepancia.rechazada => 'Rechazada: la OT ${d.ticketId} se anuló.',
+    };
+    return PanelMaquinaria(
+      margen: EdgeInsets.zero,
+      acento: color,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InsigniaSuave(
+            color: color,
+            icono: Icons.report_problem_outlined,
+            texto: 'Discrepancia · ${d.estado.etiqueta}',
+            tamanoTexto: 12,
+          ),
+          const SizedBox(height: 6),
+          Text('${d.porNombre} · ${d.serie}: ${d.observacion}'),
+          const SizedBox(height: 4),
+          Text(detalle, style: const TextStyle(color: kTicketTextoSecundario, fontSize: 12.5)),
+          if (d.nota.isNotEmpty)
+            Text('Nota del supervisor: ${d.nota}',
+                style: const TextStyle(color: kTicketTextoSecundario, fontSize: 12.5)),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,278 @@
+// test/features/tickets/filtro_dashboard_service_test.dart
+import 'package:equatable/equatable.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/entities/filtro_dashboard_entity.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/services/filtro_dashboard_service.dart';
+
+void main() {
+  group('FiltroDashboardService', () {
+    group('aplicar', () {
+      test('aplicar: OR dentro de una categoría', () {
+        // Arrange
+        final fila1 = _fila(id: '1', equipo: 'Caracol');
+        final fila2 = _fila(id: '2', equipo: 'Cosechadora');
+        final fila3 = _fila(id: '3', equipo: 'Contador');
+        final filas = [fila1, fila2, fila3];
+        final filtro = const FiltroDashboard().conValores(
+          CategoriaFiltroDashboard.equipo,
+          {'Caracol', 'Contador'},
+        );
+
+        // Act
+        final resultado = FiltroDashboardService.aplicar(
+          filas,
+          filtro,
+          (f) => f.valores,
+        );
+
+        // Assert
+        expect(resultado, equals([fila1, fila3]));
+      });
+
+      test('aplicar: AND entre categorías', () {
+        // Arrange
+        final fila1 = _fila(id: '1', equipo: 'Caracol', sede: 'Durán');
+        final fila2 = _fila(id: '2', equipo: 'Caracol', sede: 'El Guabo');
+        final fila3 = _fila(id: '3', equipo: 'Contador', sede: 'Durán');
+        final fila4 = _fila(id: '4', equipo: 'Cosechadora', sede: 'Durán');
+        final filas = [fila1, fila2, fila3, fila4];
+        final filtro = const FiltroDashboard()
+            .conValores(CategoriaFiltroDashboard.equipo, {'Caracol', 'Contador'})
+            .conValores(CategoriaFiltroDashboard.sede, {'Durán'});
+
+        // Act
+        final resultado = FiltroDashboardService.aplicar(
+          filas,
+          filtro,
+          (f) => f.valores,
+        );
+
+        // Assert
+        expect(resultado, equals([fila1, fila3]));
+      });
+
+      test('aplicar: vacío = todas', () {
+        // Arrange
+        final fila1 = _fila(id: '1', equipo: 'Caracol');
+        final fila2 = _fila(id: '2', equipo: 'Cosechadora');
+        final filas = [fila1, fila2];
+        const filtro = FiltroDashboard.vacio;
+
+        // Act
+        final resultado = FiltroDashboardService.aplicar(
+          filas,
+          filtro,
+          (f) => f.valores,
+        );
+
+        // Assert
+        expect(resultado, equals(filas));
+      });
+
+      test('aplicar: garantía vacía como valor', () {
+        // Arrange
+        final fila1 = _fila(id: '1', garantia: '');
+        final fila2 = _fila(id: '2', garantia: 'Servicio');
+        final fila3 = _fila(id: '3', garantia: 'Máquina nueva');
+        final filas = [fila1, fila2, fila3];
+        final filtro = const FiltroDashboard().conValores(
+          CategoriaFiltroDashboard.garantia,
+          {''},
+        );
+
+        // Act
+        final resultado = FiltroDashboardService.aplicar(
+          filas,
+          filtro,
+          (f) => f.valores,
+        );
+
+        // Assert
+        expect(resultado, equals([fila1]));
+      });
+
+      test('aplicar: fechas por día', () {
+        // Arrange
+        final fila1 = _fila(id: '1', fecha: DateTime(2026, 11, 2, 15, 30));
+        final fila2 = _fila(id: '2', fecha: DateTime(2026, 11, 5, 10, 0));
+        final fila3 = _fila(id: '3', fecha: null);
+        final filas = [fila1, fila2, fila3];
+        const filtro = FiltroDashboard.vacio;
+        final desde = DateTime(2026, 11, 2);
+        final hasta = DateTime(2026, 11, 2);
+
+        // Act
+        final resultado = FiltroDashboardService.aplicar(
+          filas,
+          filtro,
+          (f) => f.valores,
+          desde: desde,
+          hasta: hasta,
+        );
+
+        // Assert
+        expect(resultado, equals([fila1]));
+      });
+    });
+
+    group('opcionesDisponibles', () {
+      test('opcionesDisponibles: facetado', () {
+        // Arrange
+        final fila1 = _fila(id: '1', marca: 'A', equipo: 'Caracol');
+        final fila2 = _fila(id: '2', marca: 'A', equipo: 'Cosechadora');
+        final fila3 = _fila(id: '3', marca: 'B', equipo: 'Contador');
+        final filas = [fila1, fila2, fila3];
+        final filtro = const FiltroDashboard().conValores(
+          CategoriaFiltroDashboard.marca,
+          {'A'},
+        );
+
+        // Act
+        final resultado = FiltroDashboardService.opcionesDisponibles(
+          filas,
+          filtro,
+          CategoriaFiltroDashboard.equipo,
+          (f) => f.valores,
+        );
+
+        // Assert
+        expect(resultado, equals(['Caracol', 'Cosechadora']));
+      });
+
+      test('opcionesDisponibles: conserva seleccionados', () {
+        // Arrange
+        final fila1 = _fila(id: '1', marca: 'A', equipo: 'Caracol');
+        final fila2 = _fila(id: '2', marca: 'A', equipo: 'Cosechadora');
+        final fila3 = _fila(id: '3', marca: 'B', equipo: 'Contador');
+        final filas = [fila1, fila2, fila3];
+        final filtro = const FiltroDashboard()
+            .conValores(CategoriaFiltroDashboard.marca, {'A'})
+            .conValores(CategoriaFiltroDashboard.equipo, {'Contador'});
+
+        // Act
+        final resultado = FiltroDashboardService.opcionesDisponibles(
+          filas,
+          filtro,
+          CategoriaFiltroDashboard.equipo,
+          (f) => f.valores,
+        );
+
+        // Assert
+        expect(resultado.contains('Contador'), isTrue);
+        expect(resultado, equals(['Caracol', 'Contador', 'Cosechadora']));
+      });
+
+      test('opcionesDisponibles: catálogo fijo', () {
+        // Arrange
+        final fila1 = _fila(id: '1', estado: 'Finalizado');
+        final fila2 = _fila(id: '2', estado: 'Pendiente');
+        final filas = [fila1, fila2];
+        const filtro = FiltroDashboard.vacio;
+        const catalogo = ['Pendiente', 'Finalizado', 'Anulado'];
+
+        // Act
+        final resultado = FiltroDashboardService.opcionesDisponibles(
+          filas,
+          filtro,
+          CategoriaFiltroDashboard.estado,
+          (f) => f.valores,
+          catalogoFijo: catalogo,
+        );
+
+        // Assert
+        expect(resultado, equals(['Pendiente', 'Finalizado']));
+      });
+    });
+
+    group('filtrarPorIds', () {
+      test('filtrarPorIds: por id', () {
+        // Arrange
+        final filaA = _fila(id: 'a');
+        final filaB = _fila(id: 'b');
+        final filaC = _fila(id: 'c');
+        final todos = [filaA, filaB, filaC];
+        final ids = {'a', 'c'};
+
+        // Act
+        final resultado = FiltroDashboardService.filtrarPorIds(
+          todos,
+          ids,
+          (f) => f.id,
+        );
+
+        // Assert
+        expect(resultado, equals([filaA, filaC]));
+      });
+    });
+
+    group('FiltroDashboard', () {
+      test('FiltroDashboard: alternar y sinFiltros', () {
+        // Arrange
+        const filtroInicial = FiltroDashboard.vacio;
+
+        // Act
+        final f1 = filtroInicial.alternar(CategoriaFiltroDashboard.equipo, 'Caracol');
+        final f2 = f1.alternar(CategoriaFiltroDashboard.equipo, 'Caracol');
+
+        // Assert
+        expect(f1.valores(CategoriaFiltroDashboard.equipo), equals({'Caracol'}));
+        expect(f1.sinFiltros, isFalse);
+        expect(f2.valores(CategoriaFiltroDashboard.equipo), isEmpty);
+        expect(f2.sinFiltros, isTrue);
+      });
+    });
+
+    group('categoriasActivas', () {
+      test('categoriasActivas: cuenta categorías', () {
+        // Arrange
+        final filtro = const FiltroDashboard(seleccion: {
+          CategoriaFiltroDashboard.marca: <String>{'A'},
+          CategoriaFiltroDashboard.equipo: <String>{'X', 'Y'},
+          CategoriaFiltroDashboard.sede: <String>{},
+        });
+
+        // Act
+        final resultado = filtro.categoriasActivas;
+        final resultadoVacio = FiltroDashboard.vacio.categoriasActivas;
+
+        // Assert
+        expect(resultado, equals(2));
+        expect(resultadoVacio, equals(0));
+      });
+    });
+  });
+}
+
+class _FilaPrueba extends Equatable {
+  final String id;
+  final ValoresFiltroDashboard valores;
+
+  const _FilaPrueba(this.id, this.valores);
+
+  @override
+  List<Object?> get props => [id, valores];
+}
+
+_FilaPrueba _fila({
+  String id = '1',
+  String marca = 'A',
+  String equipo = 'Caracol',
+  String requerimiento = 'Mantenimiento',
+  String sede = 'Durán',
+  String garantia = '',
+  String estado = 'Pendiente',
+  DateTime? fecha,
+}) {
+  return _FilaPrueba(
+    id,
+    ValoresFiltroDashboard(
+      marca: marca,
+      equipo: equipo,
+      requerimiento: requerimiento,
+      sede: sede,
+      garantia: garantia,
+      estado: estado,
+      fecha: fecha,
+    ),
+  );
+}

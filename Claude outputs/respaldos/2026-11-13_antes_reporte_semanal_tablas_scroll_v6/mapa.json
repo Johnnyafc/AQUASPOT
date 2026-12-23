@@ -1,0 +1,9 @@
+{
+  "tema": "reporte_semanal_tablas_scroll_v6",
+  "archivos": {
+    "lib/features/reportes/presentation/widgets/tabla_por_equipo_reporte_widget.dart": "tabla_por_equipo_reporte_widget.dart.respaldo",
+    "lib/features/reportes/presentation/widgets/tabla_detalle_reporte_widget.dart": "tabla_detalle_reporte_widget.dart.respaldo",
+    "lib/features/reportes/presentation/widgets/tabla_pendientes_facturar_widget.dart": "tabla_pendientes_facturar_widget.dart.respaldo"
+  },
+  "nuevos": []
+}

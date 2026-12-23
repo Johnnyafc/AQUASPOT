@@ -1,0 +1,250 @@
+// lib/core/mapa_rutas/domain/services/calculador_peajes_ruta_service.dart
+//
+// Servicio 100% puro Dart (sin Flutter ni Firebase) para:
+// - Catálogo geográfico de casetas de peaje vial de Ecuador.
+// - Detección geométrica de peajes atravesados por una polilínea vial.
+// - Construcción estandarizada de RutaCalculadaEntity con cálculo de ida y vuelta.
+
+import 'dart:math';
+
+import '../entities/ruta_calculada_entity.dart';
+
+class CalculadorPeajesRutaService {
+  static double _redondear1(double v) => (v * 10).roundToDouble() / 10;
+  static double _redondear2(double v) => (v * 100).roundToDouble() / 100;
+
+  /// Catálogo de las principales casetas de peaje vial de Ecuador en rutas camaroneras y troncales
+  /// (coordenadas GPS exactas sobre la calzada verificadas contra trazados OSRM / OpenStreetMap).
+  static const List<PeajeVialEcuador> catalogoPeajesEcuador = [
+    PeajeVialEcuador(
+      id: 'duran_tambo',
+      nombre: 'Estación de Peaje Durán - Tambo (Boliche)',
+      via: 'Vía Durán - Tambo / Boliche E49A',
+      latitud: -2.21875,
+      longitud: -79.77503,
+    ),
+    PeajeVialEcuador(
+      id: 'yaguachi',
+      nombre: 'Peaje Yaguachi',
+      via: 'Durán - Yaguachi E49',
+      latitud: -2.12785,
+      longitud: -79.74517,
+    ),
+    PeajeVialEcuador(
+      id: 'milagro',
+      nombre: 'Peaje Milagro / Km 26',
+      via: 'Yaguachi Viejo - Milagro E25',
+      latitud: -2.23298,
+      longitud: -79.64033,
+    ),
+    PeajeVialEcuador(
+      id: 'naranjal',
+      nombre: 'Peaje Naranjal / Puerto Inca',
+      via: 'Vía Puerto Inca - Naranjal E25',
+      latitud: -2.55388,
+      longitud: -79.55087,
+    ),
+    PeajeVialEcuador(
+      id: 'el_triunfo',
+      nombre: 'Peaje El Triunfo / Bucay',
+      via: 'El Triunfo E40',
+      latitud: -2.30264,
+      longitud: -79.23871,
+    ),
+    PeajeVialEcuador(
+      id: 'chongon',
+      nombre: 'Peaje Chongón',
+      via: 'Vía a la Costa E40',
+      latitud: -2.22175,
+      longitud: -80.08912,
+    ),
+    PeajeVialEcuador(
+      id: 'olmedo',
+      nombre: 'Peaje Olmedo',
+      via: 'Vía a la Costa - Santa Elena E40',
+      latitud: -2.39183,
+      longitud: -80.43519,
+    ),
+    PeajeVialEcuador(
+      id: 'playas_progreso',
+      nombre: 'Peaje Progreso - Playas',
+      via: 'Vía a Playas E489',
+      latitud: -2.56875,
+      longitud: -80.39164,
+    ),
+    PeajeVialEcuador(
+      id: 'chiveria',
+      nombre: 'Peaje Chivería',
+      via: 'Guayaquil - Daule - Nobol E48',
+      latitud: -1.94798,
+      longitud: -80.01213,
+    ),
+    PeajeVialEcuador(
+      id: 'samborondon',
+      nombre: 'Peaje Vía Samborondón',
+      via: 'Vía Samborondón - La Aurora',
+      latitud: -2.03621,
+      longitud: -79.82755,
+    ),
+    PeajeVialEcuador(
+      id: 'rio_siete',
+      nombre: 'Peaje Río Siete',
+      via: 'Guayas - El Oro E25',
+      latitud: -3.07770,
+      longitud: -79.75490,
+    ),
+    PeajeVialEcuador(
+      id: 'el_garrido',
+      nombre: 'Peaje El Garrido',
+      via: 'El Guabo - Machala E25',
+      latitud: -3.12940,
+      longitud: -79.77940,
+    ),
+    PeajeVialEcuador(
+      id: 'la_avanzada',
+      nombre: 'Peaje La Avanzada / Santa Rosa',
+      via: 'Santa Rosa - Arenillas E50',
+      latitud: -3.53910,
+      longitud: -79.95650,
+    ),
+    PeajeVialEcuador(
+      id: 'babahoyo_jujan',
+      nombre: 'Peaje Jujan / Babahoyo',
+      via: 'Jujan - Babahoyo E25',
+      latitud: -1.89133,
+      longitud: -79.55523,
+    ),
+    PeajeVialEcuador(
+      id: 'cerro_guayabal',
+      nombre: 'Peaje Cerro Guayabal',
+      via: 'Portoviejo - Manta E30',
+      latitud: -1.07139,
+      longitud: -80.55111,
+    ),
+  ];
+
+  /// Calcula la distancia mínima en metros entre un punto P y un segmento cerrado [A, B]
+  /// usando proyección geodésica plana local euclidiana escalada.
+  static double distanciaPuntoASegmentoMetros(
+    CoordenadaGeo p,
+    CoordenadaGeo a,
+    CoordenadaGeo b,
+  ) {
+    final latMedia = ((a.latitud + b.latitud + p.latitud) / 3.0) * (pi / 180.0);
+    const mPorGradoLat = 111320.0;
+    final mPorGradoLon = 111320.0 * cos(latMedia);
+
+    final ax = a.longitud * mPorGradoLon;
+    final ay = a.latitud * mPorGradoLat;
+    final bx = b.longitud * mPorGradoLon;
+    final by = b.latitud * mPorGradoLat;
+    final px = p.longitud * mPorGradoLon;
+    final py = p.latitud * mPorGradoLat;
+
+    final dx = bx - ax;
+    final dy = by - ay;
+    final l2 = dx * dx + dy * dy;
+
+    if (l2 == 0) {
+      final dpx = px - ax;
+      final dpy = py - ay;
+      return sqrt(dpx * dpx + dpy * dpy);
+    }
+
+    final t = ((px - ax) * dx + (py - ay) * dy) / l2;
+    final tClamped = t.clamp(0.0, 1.0);
+    final projX = ax + tClamped * dx;
+    final projY = ay + tClamped * dy;
+
+    final distX = px - projX;
+    final distY = py - projY;
+    return sqrt(distX * distX + distY * distY);
+  }
+
+  /// Detecta cuáles casetas de peaje son cruzadas o rozadas por la polilínea vial
+  /// dentro de un [umbralMetros] (por defecto 250 m).
+  /// Preserva el orden en que se van encontrando a lo largo de la ruta de ida.
+  static List<PeajeVialEcuador> detectarPeajesEnPolilinea(
+    List<CoordenadaGeo> polilinea, {
+    double umbralMetros = 250.0,
+    List<PeajeVialEcuador>? catalogo,
+  }) {
+    if (polilinea.isEmpty) return const [];
+    final listaPeajes = catalogo ?? catalogoPeajesEcuador;
+    if (listaPeajes.isEmpty) return const [];
+
+    final peajesConPosicion = <({PeajeVialEcuador peaje, int index, double dist})>[];
+
+    for (final peaje in listaPeajes) {
+      final pCoord = CoordenadaGeo(latitud: peaje.latitud, longitud: peaje.longitud);
+
+      if (polilinea.length == 1) {
+        final dist = distanciaPuntoASegmentoMetros(pCoord, polilinea.first, polilinea.first);
+        if (dist <= umbralMetros) {
+          peajesConPosicion.add((peaje: peaje, index: 0, dist: dist));
+        }
+        continue;
+      }
+
+      int mejorIndice = -1;
+      double menorDistancia = double.infinity;
+
+      for (int i = 0; i < polilinea.length - 1; i++) {
+        final dist = distanciaPuntoASegmentoMetros(pCoord, polilinea[i], polilinea[i + 1]);
+        if (dist < menorDistancia) {
+          menorDistancia = dist;
+          mejorIndice = i;
+        }
+      }
+
+      if (menorDistancia <= umbralMetros) {
+        peajesConPosicion.add((peaje: peaje, index: mejorIndice, dist: menorDistancia));
+      }
+    }
+
+    // Ordenar por el orden en que aparecen en la polilínea
+    peajesConPosicion.sort((a, b) => a.index.compareTo(b.index));
+
+    return [for (final item in peajesConPosicion) item.peaje];
+  }
+
+  /// Construye la entidad RutaCalculadaEntity con sus métricas calculadas y redondeadas:
+  /// - kmIda y kmIdaVuelta (x 2)
+  /// - minutosIda y minutosIdaVuelta (x 2)
+  /// - horasIdaVuelta = minutosIdaVuelta / 60
+  /// - totalPeajesIdaVuelta = peajesDetectadosIda.length * 2
+  static RutaCalculadaEntity construirRutaCalculada({
+    required CoordenadaGeo origen,
+    required CoordenadaGeo destino,
+    required double metrosIda,
+    required double segundosIda,
+    required List<CoordenadaGeo> polilinea,
+    double umbralPeajeMetros = 250.0,
+    List<PeajeVialEcuador>? catalogoPeajes,
+  }) {
+    final kmIda = _redondear1(metrosIda / 1000.0);
+    final kmIdaVuelta = _redondear1(kmIda * 2);
+    final minutosIda = (segundosIda / 60.0).roundToDouble();
+    final minutosIdaVuelta = minutosIda * 2;
+    final horasIdaVuelta = _redondear2(minutosIdaVuelta / 60.0);
+    final peajesDetectadosIda = detectarPeajesEnPolilinea(
+      polilinea,
+      umbralMetros: umbralPeajeMetros,
+      catalogo: catalogoPeajes,
+    );
+    final totalPeajesIdaVuelta = peajesDetectadosIda.length * 2;
+
+    return RutaCalculadaEntity(
+      origen: origen,
+      destino: destino,
+      kmIda: kmIda,
+      kmIdaVuelta: kmIdaVuelta,
+      minutosIda: minutosIda,
+      minutosIdaVuelta: minutosIdaVuelta,
+      horasIdaVuelta: horasIdaVuelta,
+      peajesDetectadosIda: peajesDetectadosIda,
+      totalPeajesIdaVuelta: totalPeajesIdaVuelta,
+      polilinea: polilinea,
+    );
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "tema": "asistencia_sitio_permitir_cero",
+  "archivos": {
+    "lib/features/asistencia_sitio/domain/services/calculo_asistencia_sitio_service.dart": "calculo_asistencia_sitio_service.dart.respaldo",
+    "lib/features/asistencia_sitio/presentation/widgets/seccion_asistencia_sitio_evaluacion.dart": "seccion_asistencia_sitio_evaluacion.dart.respaldo",
+    "test/features/asistencia_sitio/domain/services/calculo_asistencia_sitio_service_test.dart": "calculo_asistencia_sitio_service_test.dart.respaldo"
+  },
+  "nuevos": []
+}

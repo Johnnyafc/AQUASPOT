@@ -1,0 +1,68 @@
+ORDEN VENTA
+OV-SJ-001642
+06/11/2026 09:29
+1  de
+Fecha de impresión:
+ 1
+Página:
+Mercedes Aguirre
+www.aquaspot.ec
+RUC:
+CLIENTE:
+RUC:
+REPRESENTANTE COMERCIAL:
+COOP. VIVIENDA GUAYAQUIL, MZ. 1 SOLAR 6
+0992976020001
+0991861844
+facturacion@aquaspot.ec
+SJTCORP SA
+0992964332001
+AGRISPOTSA S.A.
+facturacion@aquaspot.ec
+asistentecomercial@aquaspot.ec
+Fecha:
+06/11/2026
+RAZÓN SOCIAL:
+DIRECCIÓN:
+CONTACTO:
+CONTACTO:
+CONTACTO:
+CANT.
+P/Unit.
+TOTAL
+Código
+Descripción
+UND.
+Dsc.Tot
+% Dsc.
+P/U/Desc.
+1,00
+250,00
+SEVTA006
+ASISTENCIA TECNICA EN SITIO
+250,00
+Un
+0,00
+0%
+250,00
+287,50
+Total:
+IVA 15 %
+37,50
+250,00
+Subtotal 15 %
+Subtotal 0%
+0,00
+0,00
+Descuento:
+Subtotal:
+250,00
+INFORME: REQ-00095
+CLIENTE: SANTA PRISCILA
+ACTIVIDAD: Garantía de táctil
+EQUIPO: Contador VAKI
+SERIE: 1347-26
+SERIE CÁMARA: 5973
+DESCRIPCIÓN:
+CREDITO 30 DIAS
+TÉRMINO DE PAGO:

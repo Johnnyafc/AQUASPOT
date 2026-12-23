@@ -1,0 +1,12 @@
+{
+  "tema": "tarjetas_cantidad_categoria",
+  "archivos": {
+    "lib/features/maquinaria/domain/services/categoria_activo_service.dart": "categoria_activo_service.dart.respaldo",
+    "test/features/maquinaria/categoria_activo_service_test.dart": "categoria_activo_service_test.dart.respaldo",
+    "lib/features/maquinaria/presentation/cubit/estado_maquinaria_cubit.dart": "estado_maquinaria_cubit.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/resumen_estado_widget.dart": "resumen_estado_widget.dart.respaldo",
+    "lib/features/maquinaria/presentation/pages/estado_maquinaria_page.dart": "estado_maquinaria_page.dart.respaldo",
+    "test/features/maquinaria/resumen_estado_widget_test.dart": "resumen_estado_widget_test.dart.respaldo"
+  },
+  "nuevos": []
+}

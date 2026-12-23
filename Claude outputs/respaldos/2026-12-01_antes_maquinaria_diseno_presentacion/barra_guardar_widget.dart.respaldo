@@ -1,0 +1,86 @@
+// lib/features/maquinaria/presentation/widgets/barra_guardar_widget.dart
+//
+// Barra inferior de la pantalla de salida (blueprint 1c, sección 3). Firma del plano:
+// BarraGuardarWidget(bool puedeGuardar, List<String> faltantes, bool enviando,
+// VoidCallback onGuardar). Si puede guardar: botón "Guardar salida" (deshabilitado con
+// indicador mientras enviando). Si no: "Faltan N campos obligatorios" con los primeros
+// 3 faltantes en texto.
+
+import 'package:flutter/material.dart';
+
+class BarraGuardarWidget extends StatelessWidget {
+  const BarraGuardarWidget(
+    this.puedeGuardar,
+    this.faltantes,
+    this.enviando,
+    this.onGuardar, {
+    super.key,
+  });
+
+  final bool puedeGuardar;
+  final List<String> faltantes;
+  final bool enviando;
+  final VoidCallback onGuardar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      elevation: 8,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: puedeGuardar
+              ? SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: enviando ? null : onGuardar,
+                    icon: enviando
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.save_outlined),
+                    label: const Text('Guardar salida'),
+                  ),
+                )
+              : _AvisoFaltantes(faltantes: faltantes),
+        ),
+      ),
+    );
+  }
+}
+
+/// Cuántos campos faltan y los primeros tres, en texto.
+class _AvisoFaltantes extends StatelessWidget {
+  const _AvisoFaltantes({required this.faltantes});
+
+  final List<String> faltantes;
+
+  @override
+  Widget build(BuildContext context) {
+    final cantidad = faltantes.length;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          cantidad == 1 ? 'Falta 1 campo obligatorio' : 'Faltan $cantidad campos obligatorios',
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.error,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        for (final falta in faltantes.take(3))
+          Text(
+            '• $falta',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 13),
+          ),
+        if (cantidad > 3) Text('y ${cantidad - 3} más', style: const TextStyle(fontSize: 13)),
+      ],
+    );
+  }
+}

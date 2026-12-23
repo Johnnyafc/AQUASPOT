@@ -1,0 +1,8 @@
+{
+  "tema": "reporte_sin_ot",
+  "archivos": {
+    "lib/features/reportes/domain/services/reporte_semanal_service.dart": "reporte_semanal_service.dart.respaldo",
+    "test/features/reportes/reporte_semanal_service_test.dart": "reporte_semanal_service_test.dart.respaldo"
+  },
+  "nuevos": []
+}

@@ -1,0 +1,7 @@
+{
+  "tema": "reporte_semanal_textoayuda_v7",
+  "archivos": {
+    "lib/features/reportes/domain/services/reporte_semanal_service.dart": "reporte_semanal_service.dart.respaldo"
+  },
+  "nuevos": []
+}

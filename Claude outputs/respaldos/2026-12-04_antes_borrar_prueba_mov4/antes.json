@@ -1,0 +1,3819 @@
+{
+ "movimientos_maquinaria/ZbONgsJ8btSuKkdxBWhP": {
+  "name": "projects/aquaspot-postventa/databases/(default)/documents/movimientos_maquinaria/ZbONgsJ8btSuKkdxBWhP",
+  "fields": {
+   "recibe": {
+    "mapValue": {
+     "fields": {
+      "rol": {
+       "stringValue": "tecnico"
+      },
+      "nombre": {
+       "stringValue": "Emilio Gomez"
+      },
+      "uid": {
+       "stringValue": "tQz4QBptZ5S5RoAibP5J37w4hIi2"
+      }
+     }
+    }
+   },
+   "recibeUid": {
+    "stringValue": "tQz4QBptZ5S5RoAibP5J37w4hIi2"
+   },
+   "confirmacion": {
+    "mapValue": {
+     "fields": {
+      "enNombreDeNombre": {
+       "stringValue": "Emilio Gomez"
+      },
+      "confirmada": {
+       "booleanValue": true
+      },
+      "fecha": {
+       "timestampValue": "2026-12-04T13:33:24.237Z"
+      },
+      "porUid": {
+       "stringValue": "VtDfdGh1EfUjiIeW9HshFEMJJX02"
+      },
+      "porNombre": {
+       "stringValue": "Johnny Flores"
+      },
+      "enNombreDeUid": {
+       "stringValue": "tQz4QBptZ5S5RoAibP5J37w4hIi2"
+      }
+     }
+    }
+   },
+   "activos": {
+    "mapValue": {
+     "fields": {
+      "serieMaquina": {
+       "stringValue": "AQ4"
+      },
+      "serieCaracol": {
+       "stringValue": "AQ4"
+      }
+     }
+    }
+   },
+   "creadoEn": {
+    "timestampValue": "2026-12-04T13:31:02.243Z"
+   },
+   "horometro": {
+    "integerValue": "10010"
+   },
+   "requerimientosGenerados": {
+    "arrayValue": {}
+   },
+   "observaciones": {
+    "stringValue": ""
+   },
+   "urlVideoFinal": {
+    "nullValue": null
+   },
+   "reporta": {
+    "mapValue": {
+     "fields": {
+      "nombre": {
+       "stringValue": "Carlos Preciado"
+      },
+      "rol": {
+       "stringValue": "operador"
+      },
+      "uid": {
+       "stringValue": "jCH64bwlb3dLcgc8rX2gKbZ1Dnh1"
+      }
+     }
+    }
+   },
+   "actualizadoEn": {
+    "timestampValue": "2026-12-04T13:33:24.237Z"
+   },
+   "resumen": {
+    "mapValue": {
+     "fields": {
+      "sinRevisar": {
+       "integerValue": "62"
+      },
+      "malos": {
+       "integerValue": "0"
+      },
+      "buenos": {
+       "integerValue": "6"
+      },
+      "noOperativos": {
+       "integerValue": "0"
+      }
+     }
+    }
+   },
+   "camaronera": {
+    "stringValue": "ROLESA 1"
+   },
+   "fecha": {
+    "timestampValue": "2026-12-04T13:29:57.140Z"
+   },
+   "tipo": {
+    "stringValue": "retorno"
+   },
+   "urlFotoHorometro": {
+    "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/maquinaria%2FZbONgsJ8btSuKkdxBWhP%2Fhorometro%2F1796391060791_scaled_WhatsApp%20Image%202026-11-28%20at%209.48.37%20AM.jpeg?alt=media&token=53a4f988-c75a-4c8e-95f4-aa53b24d4bad"
+   },
+   "secciones": {
+    "arrayValue": {
+     "values": [
+      {
+       "mapValue": {
+        "fields": {
+         "seccion": {
+          "stringValue": "hidraulico"
+         },
+         "items": {
+          "arrayValue": {
+           "values": [
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "hid_nivel_aceite"
+               },
+               "nombre": {
+                "stringValue": "Nivel de aceite"
+               },
+               "estado": {
+                "stringValue": "buenEstado"
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "hid_estado_aceite"
+               },
+               "nombre": {
+                "stringValue": "Estado del aceite"
+               },
+               "estado": {
+                "stringValue": "buenEstado"
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "hid_valvula_paso"
+               },
+               "nombre": {
+                "stringValue": "Válvula de paso hidráulica"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "hid_valvula_alivio"
+               },
+               "nombre": {
+                "stringValue": "Válvula de alivio"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "hid_manometro"
+               },
+               "nombre": {
+                "stringValue": "Manómetro"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "hid_mando"
+               },
+               "nombre": {
+                "stringValue": "Mando hidráulico"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "hid_acoples_rapidos"
+               },
+               "nombre": {
+                "stringValue": "Estado de acoples rápidos"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "hid_mangueras_maquina"
+               },
+               "nombre": {
+                "stringValue": "Mangueras hidráulicas de la máquina"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "hid_fugas_aceite"
+               },
+               "nombre": {
+                "stringValue": "Fugas de aceite"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "seccion": {
+          "stringValue": "electrico"
+         },
+         "items": {
+          "arrayValue": {
+           "values": [
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "ele_encendido_comap"
+               },
+               "nombre": {
+                "stringValue": "Encendido de COMAP"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "ele_luces"
+               },
+               "nombre": {
+                "stringValue": "Luces"
+               },
+               "estado": {
+                "stringValue": "buenEstado"
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "ele_sensor_temperatura"
+               },
+               "nombre": {
+                "stringValue": "Sensor de temperatura"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "ele_sensor_presion"
+               },
+               "nombre": {
+                "stringValue": "Sensor de presión"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "ele_sensor_posicion"
+               },
+               "nombre": {
+                "stringValue": "Prueba de sensor de posición"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "ele_limpieza_principal"
+               },
+               "nombre": {
+                "stringValue": "Limpieza de tablero principal"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "ele_cableado"
+               },
+               "nombre": {
+                "stringValue": "Revisión visual de cableado"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "seccion": {
+          "stringValue": "motorDiesel"
+         },
+         "items": {
+          "arrayValue": {
+           "values": [
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_nivel_combustible"
+               },
+               "nombre": {
+                "stringValue": "Nivel de combustible"
+               },
+               "estado": {
+                "stringValue": "buenEstado"
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_aceite_motor"
+               },
+               "nombre": {
+                "stringValue": "Nivel de aceite de motor"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_estado_aceite_motor"
+               },
+               "nombre": {
+                "stringValue": "Estado de aceite de motor"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_refrigerante"
+               },
+               "nombre": {
+                "stringValue": "Nivel de refrigerante"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_estado_refrigerante"
+               },
+               "nombre": {
+                "stringValue": "Estado de refrigerante"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_banda"
+               },
+               "nombre": {
+                "stringValue": "Tensión/estado de banda de motor"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_purga_filtro"
+               },
+               "nombre": {
+                "stringValue": "Purga de filtro separador de agua"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_panal_radiador"
+               },
+               "nombre": {
+                "stringValue": "Limpieza de panal de radiador"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_bornes_bateria"
+               },
+               "nombre": {
+                "stringValue": "Bornes de batería"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_valvula_combustible"
+               },
+               "nombre": {
+                "stringValue": "Válvula de paso de combustible"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_chicote"
+               },
+               "nombre": {
+                "stringValue": "Chicote"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "seccion": {
+          "stringValue": "mecanico"
+         },
+         "items": {
+          "arrayValue": {
+           "values": [
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mec_eje_motriz"
+               },
+               "nombre": {
+                "stringValue": "Eje motriz"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mec_llantas"
+               },
+               "nombre": {
+                "stringValue": "Llantas"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mec_fisuras_chasis"
+               },
+               "nombre": {
+                "stringValue": "Fisuras en chasis"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mec_fisuras_tolva"
+               },
+               "nombre": {
+                "stringValue": "Fisuras en tolva"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mec_parrilla_tolva"
+               },
+               "nombre": {
+                "stringValue": "Parrilla de tolva"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mec_camisa_jalon"
+               },
+               "nombre": {
+                "stringValue": "Camisa de jalón"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mec_jalon"
+               },
+               "nombre": {
+                "stringValue": "Jalón"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mec_patas"
+               },
+               "nombre": {
+                "stringValue": "Patas mecánicas"
+               },
+               "estado": {
+                "stringValue": "buenEstado"
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "seccion": {
+          "stringValue": "caracolYChute"
+         },
+         "items": {
+          "arrayValue": {
+           "values": [
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_carcasa"
+               },
+               "nombre": {
+                "stringValue": "Carcasa"
+               },
+               "estado": {
+                "stringValue": "buenEstado"
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_cople_macho"
+               },
+               "nombre": {
+                "stringValue": "Cople soldable macho 8\""
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_cople_brida"
+               },
+               "nombre": {
+                "stringValue": "Cople brida hembra 10\""
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_chasis"
+               },
+               "nombre": {
+                "stringValue": "Chasis"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_serpentin"
+               },
+               "nombre": {
+                "stringValue": "Serpentín"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_bases_serpentin"
+               },
+               "nombre": {
+                "stringValue": "Bases del serpentín"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_manguera_interna"
+               },
+               "nombre": {
+                "stringValue": "Manguera interna"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_mangueras_15m"
+               },
+               "nombre": {
+                "stringValue": "Mangueras de 15 m"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_acoples_rapidos"
+               },
+               "nombre": {
+                "stringValue": "Acoples rápidos"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_impulsor"
+               },
+               "nombre": {
+                "stringValue": "Impulsor"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_motor_hidraulico"
+               },
+               "nombre": {
+                "stringValue": "Motor hidráulico"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_chute"
+               },
+               "nombre": {
+                "stringValue": "Chute"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_marco_chute"
+               },
+               "nombre": {
+                "stringValue": "Marco de chute"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_equipo_limpio"
+               },
+               "nombre": {
+                "stringValue": "Equipo lavado y limpio (aceite, virutas, polvo, etc.)"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_tapa_delantera"
+               },
+               "nombre": {
+                "stringValue": "Tapa delantera (ajuste de pernería, sin rebabas de silicona)"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_tapa_trasera"
+               },
+               "nombre": {
+                "stringValue": "Tapa trasera (ajuste de pernería, sin rebabas de silicona)"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_tapon_aluminio"
+               },
+               "nombre": {
+                "stringValue": "Tapón de aluminio (sin filos, sin rebabas)"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_acople_rapido_adicional"
+               },
+               "nombre": {
+                "stringValue": "Acople rápido adicional entregado (si aplica)"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_giro_antihorario"
+               },
+               "nombre": {
+                "stringValue": "Dirección de giro antihorario"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_prueba_presion"
+               },
+               "nombre": {
+                "stringValue": "Prueba de presión de 2000 PSI"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "seccion": {
+          "stringValue": "accesorios"
+         },
+         "items": {
+          "arrayValue": {
+           "values": [
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_extensiones_hidraulicas"
+               },
+               "nombre": {
+                "stringValue": "Extensiones hidráulicas"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_abrazadera_10"
+               },
+               "nombre": {
+                "stringValue": "Abrazadera de enganche de 10\""
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_abrazadera_8"
+               },
+               "nombre": {
+                "stringValue": "Abrazadera de enganche de 8\""
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_ligas_empaque"
+               },
+               "nombre": {
+                "stringValue": "Ligas de empaque"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_codo_90"
+               },
+               "nombre": {
+                "stringValue": "Codo de 90°"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_codo_65"
+               },
+               "nombre": {
+                "stringValue": "Codo de 65°"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_mangueras_anilladas"
+               },
+               "nombre": {
+                "stringValue": "Mangueras anilladas hembra/macho"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_manguera_desague_anillada"
+               },
+               "nombre": {
+                "stringValue": "Manguera anillada de desagüe"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_manguera_desague_flexible"
+               },
+               "nombre": {
+                "stringValue": "Manguera flexible de desagüe"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_manguera_descarga"
+               },
+               "nombre": {
+                "stringValue": "Manguera de descarga de camarón"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_manguera_6"
+               },
+               "nombre": {
+                "stringValue": "Manguera de 6' - 5 m"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_manguera_8"
+               },
+               "nombre": {
+                "stringValue": "Manguera de 8' - 5 m"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_tubo_pvc_8"
+               },
+               "nombre": {
+                "stringValue": "Tubo de PVC de 8' - 5 m"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "codigo": {
+    "stringValue": "MOV-00004"
+   }
+  },
+  "createTime": "2026-12-04T13:31:04.101694Z",
+  "updateTime": "2026-12-04T13:33:24.373911Z"
+ },
+ "movimientos_maquinaria/8O0VnFpPC4yYENR50CBq": {
+  "name": "projects/aquaspot-postventa/databases/(default)/documents/movimientos_maquinaria/8O0VnFpPC4yYENR50CBq",
+  "fields": {
+   "fecha": {
+    "timestampValue": "2026-12-04T13:09:07.228Z"
+   },
+   "urlVideoFinal": {
+    "nullValue": null
+   },
+   "tipo": {
+    "stringValue": "salida"
+   },
+   "confirmacion": {
+    "mapValue": {
+     "fields": {
+      "porUid": {
+       "stringValue": "VtDfdGh1EfUjiIeW9HshFEMJJX02"
+      },
+      "fecha": {
+       "timestampValue": "2026-12-04T13:29:52.049Z"
+      },
+      "confirmada": {
+       "booleanValue": true
+      },
+      "enNombreDeNombre": {
+       "stringValue": "Carlos Preciado"
+      },
+      "porNombre": {
+       "stringValue": "Johnny Flores"
+      },
+      "enNombreDeUid": {
+       "stringValue": "jCH64bwlb3dLcgc8rX2gKbZ1Dnh1"
+      }
+     }
+    }
+   },
+   "actualizadoEn": {
+    "timestampValue": "2026-12-04T13:29:52.049Z"
+   },
+   "activos": {
+    "mapValue": {
+     "fields": {
+      "serieCaracol": {
+       "stringValue": "AQ4"
+      },
+      "serieMaquina": {
+       "stringValue": "AQ4"
+      }
+     }
+    }
+   },
+   "recibeUid": {
+    "stringValue": "jCH64bwlb3dLcgc8rX2gKbZ1Dnh1"
+   },
+   "observaciones": {
+    "stringValue": ""
+   },
+   "resumen": {
+    "mapValue": {
+     "fields": {
+      "buenos": {
+       "integerValue": "6"
+      },
+      "sinRevisar": {
+       "integerValue": "62"
+      },
+      "malos": {
+       "integerValue": "0"
+      },
+      "noOperativos": {
+       "integerValue": "0"
+      }
+     }
+    }
+   },
+   "secciones": {
+    "arrayValue": {
+     "values": [
+      {
+       "mapValue": {
+        "fields": {
+         "seccion": {
+          "stringValue": "hidraulico"
+         },
+         "items": {
+          "arrayValue": {
+           "values": [
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "hid_nivel_aceite"
+               },
+               "nombre": {
+                "stringValue": "Nivel de aceite"
+               },
+               "estado": {
+                "stringValue": "buenEstado"
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "hid_estado_aceite"
+               },
+               "nombre": {
+                "stringValue": "Estado del aceite"
+               },
+               "estado": {
+                "stringValue": "buenEstado"
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "hid_valvula_paso"
+               },
+               "nombre": {
+                "stringValue": "Válvula de paso hidráulica"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "hid_valvula_alivio"
+               },
+               "nombre": {
+                "stringValue": "Válvula de alivio"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "hid_manometro"
+               },
+               "nombre": {
+                "stringValue": "Manómetro"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "hid_mando"
+               },
+               "nombre": {
+                "stringValue": "Mando hidráulico"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "hid_acoples_rapidos"
+               },
+               "nombre": {
+                "stringValue": "Estado de acoples rápidos"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "hid_mangueras_maquina"
+               },
+               "nombre": {
+                "stringValue": "Mangueras hidráulicas de la máquina"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "hid_fugas_aceite"
+               },
+               "nombre": {
+                "stringValue": "Fugas de aceite"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "seccion": {
+          "stringValue": "electrico"
+         },
+         "items": {
+          "arrayValue": {
+           "values": [
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "ele_encendido_comap"
+               },
+               "nombre": {
+                "stringValue": "Encendido de COMAP"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "ele_luces"
+               },
+               "nombre": {
+                "stringValue": "Luces"
+               },
+               "estado": {
+                "stringValue": "buenEstado"
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "ele_sensor_temperatura"
+               },
+               "nombre": {
+                "stringValue": "Sensor de temperatura"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "ele_sensor_presion"
+               },
+               "nombre": {
+                "stringValue": "Sensor de presión"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "ele_sensor_posicion"
+               },
+               "nombre": {
+                "stringValue": "Prueba de sensor de posición"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "ele_limpieza_principal"
+               },
+               "nombre": {
+                "stringValue": "Limpieza de tablero principal"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "ele_cableado"
+               },
+               "nombre": {
+                "stringValue": "Revisión visual de cableado"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "seccion": {
+          "stringValue": "motorDiesel"
+         },
+         "items": {
+          "arrayValue": {
+           "values": [
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_nivel_combustible"
+               },
+               "nombre": {
+                "stringValue": "Nivel de combustible"
+               },
+               "estado": {
+                "stringValue": "buenEstado"
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_aceite_motor"
+               },
+               "nombre": {
+                "stringValue": "Nivel de aceite de motor"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_estado_aceite_motor"
+               },
+               "nombre": {
+                "stringValue": "Estado de aceite de motor"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_refrigerante"
+               },
+               "nombre": {
+                "stringValue": "Nivel de refrigerante"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_estado_refrigerante"
+               },
+               "nombre": {
+                "stringValue": "Estado de refrigerante"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_banda"
+               },
+               "nombre": {
+                "stringValue": "Tensión/estado de banda de motor"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_purga_filtro"
+               },
+               "nombre": {
+                "stringValue": "Purga de filtro separador de agua"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_panal_radiador"
+               },
+               "nombre": {
+                "stringValue": "Limpieza de panal de radiador"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_bornes_bateria"
+               },
+               "nombre": {
+                "stringValue": "Bornes de batería"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_valvula_combustible"
+               },
+               "nombre": {
+                "stringValue": "Válvula de paso de combustible"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mot_chicote"
+               },
+               "nombre": {
+                "stringValue": "Chicote"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "seccion": {
+          "stringValue": "mecanico"
+         },
+         "items": {
+          "arrayValue": {
+           "values": [
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mec_eje_motriz"
+               },
+               "nombre": {
+                "stringValue": "Eje motriz"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mec_llantas"
+               },
+               "nombre": {
+                "stringValue": "Llantas"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mec_fisuras_chasis"
+               },
+               "nombre": {
+                "stringValue": "Fisuras en chasis"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mec_fisuras_tolva"
+               },
+               "nombre": {
+                "stringValue": "Fisuras en tolva"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mec_parrilla_tolva"
+               },
+               "nombre": {
+                "stringValue": "Parrilla de tolva"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mec_camisa_jalon"
+               },
+               "nombre": {
+                "stringValue": "Camisa de jalón"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mec_jalon"
+               },
+               "nombre": {
+                "stringValue": "Jalón"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "mec_patas"
+               },
+               "nombre": {
+                "stringValue": "Patas mecánicas"
+               },
+               "estado": {
+                "stringValue": "buenEstado"
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "seccion": {
+          "stringValue": "caracolYChute"
+         },
+         "items": {
+          "arrayValue": {
+           "values": [
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_carcasa"
+               },
+               "nombre": {
+                "stringValue": "Carcasa"
+               },
+               "estado": {
+                "stringValue": "buenEstado"
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_cople_macho"
+               },
+               "nombre": {
+                "stringValue": "Cople soldable macho 8\""
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_cople_brida"
+               },
+               "nombre": {
+                "stringValue": "Cople brida hembra 10\""
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_chasis"
+               },
+               "nombre": {
+                "stringValue": "Chasis"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_serpentin"
+               },
+               "nombre": {
+                "stringValue": "Serpentín"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_bases_serpentin"
+               },
+               "nombre": {
+                "stringValue": "Bases del serpentín"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_manguera_interna"
+               },
+               "nombre": {
+                "stringValue": "Manguera interna"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_mangueras_15m"
+               },
+               "nombre": {
+                "stringValue": "Mangueras de 15 m"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_acoples_rapidos"
+               },
+               "nombre": {
+                "stringValue": "Acoples rápidos"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_impulsor"
+               },
+               "nombre": {
+                "stringValue": "Impulsor"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_motor_hidraulico"
+               },
+               "nombre": {
+                "stringValue": "Motor hidráulico"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_chute"
+               },
+               "nombre": {
+                "stringValue": "Chute"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_marco_chute"
+               },
+               "nombre": {
+                "stringValue": "Marco de chute"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_equipo_limpio"
+               },
+               "nombre": {
+                "stringValue": "Equipo lavado y limpio (aceite, virutas, polvo, etc.)"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_tapa_delantera"
+               },
+               "nombre": {
+                "stringValue": "Tapa delantera (ajuste de pernería, sin rebabas de silicona)"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_tapa_trasera"
+               },
+               "nombre": {
+                "stringValue": "Tapa trasera (ajuste de pernería, sin rebabas de silicona)"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_tapon_aluminio"
+               },
+               "nombre": {
+                "stringValue": "Tapón de aluminio (sin filos, sin rebabas)"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_acople_rapido_adicional"
+               },
+               "nombre": {
+                "stringValue": "Acople rápido adicional entregado (si aplica)"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_giro_antihorario"
+               },
+               "nombre": {
+                "stringValue": "Dirección de giro antihorario"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "car_prueba_presion"
+               },
+               "nombre": {
+                "stringValue": "Prueba de presión de 2000 PSI"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "seccion": {
+          "stringValue": "accesorios"
+         },
+         "items": {
+          "arrayValue": {
+           "values": [
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_extensiones_hidraulicas"
+               },
+               "nombre": {
+                "stringValue": "Extensiones hidráulicas"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_abrazadera_10"
+               },
+               "nombre": {
+                "stringValue": "Abrazadera de enganche de 10\""
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_abrazadera_8"
+               },
+               "nombre": {
+                "stringValue": "Abrazadera de enganche de 8\""
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_ligas_empaque"
+               },
+               "nombre": {
+                "stringValue": "Ligas de empaque"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_codo_90"
+               },
+               "nombre": {
+                "stringValue": "Codo de 90°"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_codo_65"
+               },
+               "nombre": {
+                "stringValue": "Codo de 65°"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_mangueras_anilladas"
+               },
+               "nombre": {
+                "stringValue": "Mangueras anilladas hembra/macho"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_manguera_desague_anillada"
+               },
+               "nombre": {
+                "stringValue": "Manguera anillada de desagüe"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_manguera_desague_flexible"
+               },
+               "nombre": {
+                "stringValue": "Manguera flexible de desagüe"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_manguera_descarga"
+               },
+               "nombre": {
+                "stringValue": "Manguera de descarga de camarón"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_manguera_6"
+               },
+               "nombre": {
+                "stringValue": "Manguera de 6' - 5 m"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_manguera_8"
+               },
+               "nombre": {
+                "stringValue": "Manguera de 8' - 5 m"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            },
+            {
+             "mapValue": {
+              "fields": {
+               "itemId": {
+                "stringValue": "acc_tubo_pvc_8"
+               },
+               "nombre": {
+                "stringValue": "Tubo de PVC de 8' - 5 m"
+               },
+               "estado": {
+                "nullValue": null
+               },
+               "cantidad": {
+                "nullValue": null
+               },
+               "comentario": {
+                "stringValue": ""
+               },
+               "evidenciasUrls": {
+                "arrayValue": {}
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "urlFotoHorometro": {
+    "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/maquinaria%2F8O0VnFpPC4yYENR50CBq%2Fhorometro%2F1796390325463_scaled_WhatsApp%20Image%202026-11-28%20at%209.48.37%20AM.jpeg?alt=media&token=06b9925a-2536-43f2-8235-72a1bf4501bf"
+   },
+   "requerimientosGenerados": {
+    "arrayValue": {}
+   },
+   "discrepancia": {
+    "mapValue": {
+     "fields": {
+      "estado": {
+       "stringValue": "rechazada"
+      },
+      "ticketId": {
+       "stringValue": "OT-00027"
+      },
+      "observacion": {
+       "stringValue": "La AQ4 presenta fugas por la bomba hidraulica."
+      },
+      "resueltaEn": {
+       "timestampValue": "2026-12-04T13:28:51.678Z"
+      },
+      "porUid": {
+       "stringValue": "VtDfdGh1EfUjiIeW9HshFEMJJX02"
+      },
+      "serie": {
+       "stringValue": "AQ4"
+      },
+      "nota": {
+       "stringValue": "No era fuga. Era suciedad de aceite que no se habia limpiado."
+      },
+      "fotosUrls": {
+       "arrayValue": {
+        "values": [
+         {
+          "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/maquinaria%2F8O0VnFpPC4yYENR50CBq%2Fdiscrepancia%2F1796390714589_scaled_WhatsApp%20Image%202026-11-28%20at%209.48.37%20AM.jpeg?alt=media&token=e4c65eff-3e1f-494b-a09a-7eb28a77ae7a"
+         }
+        ]
+       }
+      },
+      "fecha": {
+       "timestampValue": "2026-12-04T13:25:14.588Z"
+      },
+      "resueltaPorNombre": {
+       "stringValue": "Johnny Flores"
+      },
+      "porNombre": {
+       "stringValue": "Johnny Flores"
+      },
+      "activoTipo": {
+       "stringValue": "maquina"
+      }
+     }
+    }
+   },
+   "camaronera": {
+    "stringValue": "ROLESA 1"
+   },
+   "horometro": {
+    "integerValue": "1000"
+   },
+   "creadoEn": {
+    "timestampValue": "2026-12-04T13:18:46.883Z"
+   },
+   "recibe": {
+    "mapValue": {
+     "fields": {
+      "uid": {
+       "stringValue": "jCH64bwlb3dLcgc8rX2gKbZ1Dnh1"
+      },
+      "rol": {
+       "stringValue": "operador"
+      },
+      "nombre": {
+       "stringValue": "Carlos Preciado"
+      }
+     }
+    }
+   },
+   "reporta": {
+    "mapValue": {
+     "fields": {
+      "uid": {
+       "stringValue": "tG7HPMvHaJWn38UaVQsXdot6cjg1"
+      },
+      "rol": {
+       "stringValue": "tecnico"
+      },
+      "nombre": {
+       "stringValue": "Cristhian Puertas"
+      }
+     }
+    }
+   },
+   "codigo": {
+    "stringValue": "MOV-00003"
+   }
+  },
+  "createTime": "2026-12-04T13:18:50.032634Z",
+  "updateTime": "2026-12-04T13:29:52.104561Z"
+ },
+ "estado_maquinaria/AQ4": {
+  "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/AQ4",
+  "fields": {
+   "recepcionPendiente": {
+    "booleanValue": false
+   },
+   "tipo": {
+    "stringValue": "maquina"
+   },
+   "ultimoHorometro": {
+    "integerValue": "10010"
+   },
+   "ultimoMovimientoCodigo": {
+    "stringValue": "MOV-00004"
+   },
+   "actualizadoEn": {
+    "timestampValue": "2026-12-04T13:31:02.243Z"
+   },
+   "ubicacion": {
+    "stringValue": "taller"
+   },
+   "ultimoMovimientoId": {
+    "stringValue": "ZbONgsJ8btSuKkdxBWhP"
+   },
+   "serie": {
+    "stringValue": "AQ4"
+   }
+  },
+  "createTime": "2026-12-01T14:49:35.797435Z",
+  "updateTime": "2026-12-04T13:31:04.101694Z"
+ },
+ "estado_maquinaria/AQ4__caracol": {
+  "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/AQ4__caracol",
+  "fields": {
+   "recepcionPendiente": {
+    "booleanValue": false
+   },
+   "tipo": {
+    "stringValue": "caracol"
+   },
+   "serie": {
+    "stringValue": "AQ4"
+   },
+   "ubicacion": {
+    "stringValue": "taller"
+   },
+   "actualizadoEn": {
+    "timestampValue": "2026-12-04T13:31:02.243Z"
+   },
+   "ultimoMovimientoCodigo": {
+    "stringValue": "MOV-00004"
+   },
+   "ultimoMovimientoId": {
+    "stringValue": "ZbONgsJ8btSuKkdxBWhP"
+   }
+  },
+  "createTime": "2026-12-01T14:49:23.979098Z",
+  "updateTime": "2026-12-04T13:31:04.101694Z"
+ }
+}

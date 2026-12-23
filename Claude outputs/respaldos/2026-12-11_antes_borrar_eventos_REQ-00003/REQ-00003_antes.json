@@ -1,0 +1,688 @@
+{
+ "name": "projects/aquaspot-postventa/databases/(default)/documents/tickets/REQ-00003",
+ "fields": {
+  "lugarAtencion": {
+   "stringValue": "taller"
+  },
+  "marca": {
+   "stringValue": "seinmex"
+  },
+  "historialEventos": {
+   "arrayValue": {
+    "values": [
+     {
+      "mapValue": {
+       "fields": {
+        "usuarioRol": {
+         "stringValue": "SUPERVISOR"
+        },
+        "timestamp": {
+         "timestampValue": "2026-08-17T15:31:59.737Z"
+        },
+        "accion": {
+         "stringValue": "CREACIÓN DE REQUERIMIENTO"
+        },
+        "usuarioNombre": {
+         "stringValue": "Jaime Chan"
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "usuarioNombre": {
+         "stringValue": "Jaime Chan"
+        },
+        "usuarioRol": {
+         "stringValue": "SUPERVISOR"
+        },
+        "timestamp": {
+         "timestampValue": "2026-08-17T16:01:06.311Z"
+        },
+        "accion": {
+         "stringValue": "EVALUACIÓN TÉCNICA Y DOCUMENTAL REGISTRADA"
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "usuarioNombre": {
+         "stringValue": "Johnny Flores"
+        },
+        "accion": {
+         "stringValue": "COTIZACIÓN GENERADA: Se adjunta proforma de acuerdo al reporte, se recomienda mantenimiento al motor Charlynn"
+        },
+        "usuarioRol": {
+         "stringValue": "ADMIN"
+        },
+        "timestamp": {
+         "timestampValue": "2026-08-17T16:03:25.795Z"
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "timestamp": {
+         "timestampValue": "2026-08-17T16:05:53.333Z"
+        },
+        "usuarioNombre": {
+         "stringValue": "Johnny Flores"
+        },
+        "usuarioRol": {
+         "stringValue": "ADMIN"
+        },
+        "accion": {
+         "stringValue": "APROBACIÓN COMERCIAL - Órdenes anexadas"
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "timestamp": {
+         "timestampValue": "2026-08-17T16:07:24.565Z"
+        },
+        "usuarioRol": {
+         "stringValue": "ADMIN"
+        },
+        "usuarioNombre": {
+         "stringValue": "Johnny Flores"
+        },
+        "accion": {
+         "stringValue": "FASE COSTOS - Código Proyecto Asignado: REPCPAQEXTTALL00044/OV-SJ-001372"
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "usuarioRol": {
+         "stringValue": "ADMIN"
+        },
+        "timestamp": {
+         "timestampValue": "2026-08-17T16:09:33.278Z"
+        },
+        "accion": {
+         "stringValue": "ÓRDENES DE COMPRA REGISTRADAS MULTIPLE"
+        },
+        "usuarioNombre": {
+         "stringValue": "Johnny Flores"
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "accion": {
+         "stringValue": "ORDEN DE COMPRA VALIDADA EN BODEGA"
+        },
+        "timestamp": {
+         "timestampValue": "2026-08-17T16:09:57.390Z"
+        },
+        "usuarioRol": {
+         "stringValue": "ADMIN"
+        },
+        "usuarioNombre": {
+         "stringValue": "Johnny Flores"
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "accion": {
+         "stringValue": "INICIO DE TRABAJO EN CAMPO / TALLER"
+        },
+        "usuarioRol": {
+         "stringValue": "ADMIN"
+        },
+        "timestamp": {
+         "timestampValue": "2026-08-17T16:10:18.768Z"
+        },
+        "usuarioNombre": {
+         "stringValue": "Johnny Flores"
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "accion": {
+         "stringValue": "COTIZACIÓN GENERADA: SE HABIA PROPUESTO MTTO DE MOTOR CHARLYNN YA QUE VISUALMENTE EL MOTOR NO TENIA FUGA, EL CLIENTE ACEPTÓ, PERO AL ABRIR EL MOTOR SE INDENTIFICÓ QUE L MOTOR SE ENCONTRABA COMPLETAMENTE DÑADO POR DENTRO, LO CUAL SE NOTIFICÓ AL CLIENTE Y SE OFERTÓ MOTOR NUEVO"
+        },
+        "usuarioRol": {
+         "stringValue": "ADMIN"
+        },
+        "usuarioNombre": {
+         "stringValue": "Johnny Flores"
+        },
+        "timestamp": {
+         "timestampValue": "2026-08-17T16:27:23.656Z"
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "timestamp": {
+         "timestampValue": "2026-08-17T16:28:01.300Z"
+        },
+        "usuarioRol": {
+         "stringValue": "ADMIN"
+        },
+        "usuarioNombre": {
+         "stringValue": "Johnny Flores"
+        },
+        "accion": {
+         "stringValue": "APROBACIÓN COMERCIAL - Órdenes anexadas"
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "timestamp": {
+         "timestampValue": "2026-08-17T16:28:48.161Z"
+        },
+        "usuarioRol": {
+         "stringValue": "ADMIN"
+        },
+        "accion": {
+         "stringValue": "FASE COSTOS - Código Proyecto Asignado: REPCPAQEXTTALL00044/OV-SJ-001372"
+        },
+        "usuarioNombre": {
+         "stringValue": "Johnny Flores"
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "accion": {
+         "stringValue": "ÓRDENES DE COMPRA REGISTRADAS MULTIPLE"
+        },
+        "usuarioRol": {
+         "stringValue": "ADMIN"
+        },
+        "timestamp": {
+         "timestampValue": "2026-08-17T16:29:27.540Z"
+        },
+        "usuarioNombre": {
+         "stringValue": "Johnny Flores"
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "usuarioNombre": {
+         "stringValue": "Johnny Flores"
+        },
+        "timestamp": {
+         "timestampValue": "2026-08-17T16:29:39.604Z"
+        },
+        "accion": {
+         "stringValue": "ORDEN DE COMPRA VALIDADA EN BODEGA"
+        },
+        "usuarioRol": {
+         "stringValue": "ADMIN"
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "accion": {
+         "stringValue": "EVIDENCIA DE TRABAJO REGISTRADA. EQUIPO LISTO."
+        },
+        "usuarioNombre": {
+         "stringValue": "Johnny Flores"
+        },
+        "timestamp": {
+         "timestampValue": "2026-08-17T16:33:51.455Z"
+        },
+        "usuarioRol": {
+         "stringValue": "ADMIN"
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "usuarioRol": {
+         "stringValue": "ADMIN"
+        },
+        "usuarioNombre": {
+         "stringValue": "Johnny Flores"
+        },
+        "accion": {
+         "stringValue": "REVISIÓN COMERCIAL COMPLETADA. EQUIPO TRANSFERIDO A DESPACHO LOGÍSTICO."
+        },
+        "timestamp": {
+         "timestampValue": "2026-08-17T16:34:38.409Z"
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "usuarioNombre": {
+         "stringValue": "Johnny Flores"
+        },
+        "accion": {
+         "stringValue": "CARGA DE GUÍA DE REMISIÓN. Obs: Sin observaciones"
+        },
+        "timestamp": {
+         "timestampValue": "2026-08-17T16:40:05.125Z"
+        },
+        "usuarioRol": {
+         "stringValue": "ADMIN"
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "usuarioRol": {
+         "stringValue": "COMERCIAL"
+        },
+        "timestamp": {
+         "timestampValue": "2026-08-25T13:42:27.999Z"
+        },
+        "accion": {
+         "stringValue": "CARGA DE FACTURA. Obs: Sin observaciones"
+        },
+        "usuarioNombre": {
+         "stringValue": "Mercedes Aguirre"
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "proforma": {
+   "mapValue": {
+    "fields": {
+     "excelUrls": {
+      "arrayValue": {}
+     },
+     "pdfUrls": {
+      "arrayValue": {
+       "values": [
+        {
+         "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00003%2Fcomercial%2Fproforma_pdf_1786984040199_OV-SJ-001372.pdf?alt=media&token=95e95e7c-5edd-4106-82aa-8a1849aba077"
+        }
+       ]
+      }
+     },
+     "observacion": {
+      "stringValue": "SE HABIA PROPUESTO MTTO DE MOTOR CHARLYNN YA QUE VISUALMENTE EL MOTOR NO TENIA FUGA, EL CLIENTE ACEPTÓ, PERO AL ABRIR EL MOTOR SE INDENTIFICÓ QUE L MOTOR SE ENCONTRABA COMPLETAMENTE DÑADO POR DENTRO, LO CUAL SE NOTIFICÓ AL CLIENTE Y SE OFERTÓ MOTOR NUEVO"
+     }
+    }
+   }
+  },
+  "gestionCompras": {
+   "mapValue": {
+    "fields": {
+     "observacion": {
+      "stringValue": ""
+     },
+     "urlsOrdenCompra": {
+      "arrayValue": {
+       "values": [
+        {
+         "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00003%2Fordenes_compra%2F1786984166441_OV-SJ-001372.pdf?alt=media&token=40c4de8d-fd5a-4b28-9e73-e00203f45ab5"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "fueModificado": {
+   "booleanValue": false
+  },
+  "fotosUrls": {
+   "arrayValue": {
+    "values": [
+     {
+      "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00003%2Fevidencia%2F1786980731663_Captura%20de%20pantalla%202026-08-17%20103105.png?alt=media&token=3a4193e2-c15b-42f6-b9fd-fe2dbf4ebdfd"
+     }
+    ]
+   }
+  },
+  "isCostosCompletado": {
+   "booleanValue": true
+  },
+  "tipoGarantia": {
+   "stringValue": "pendiente"
+  },
+  "equipo": {
+   "stringValue": "Caracol"
+  },
+  "urlsEvidenciasGarantia": {
+   "arrayValue": {}
+  },
+  "codigoProyecto": {
+   "stringValue": "REPCPAQEXTTALL00044/OV-SJ-001372"
+  },
+  "numeroOrdenVenta": {
+   "stringValue": "OV-SJ-001372"
+  },
+  "estadoActual": {
+   "stringValue": "finalizado"
+  },
+  "id": {
+   "stringValue": "REQ-00003"
+  },
+  "codigoOrdenCompra": {
+   "arrayValue": {}
+  },
+  "trabajoIniciado": {
+   "booleanValue": true
+  },
+  "codigoOrdenVenta": {
+   "arrayValue": {
+    "values": [
+     {
+      "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00003%2Fordenes_venta%2F1786984073104_?alt=media&token=fe746460-b513-4760-bd0f-fcd4a1852548"
+     }
+    ]
+   }
+  },
+  "tipoRequerimiento": {
+   "stringValue": "reparacion"
+  },
+  "diagnosticoFallas": {
+   "arrayValue": {
+    "values": [
+     {
+      "mapValue": {
+       "fields": {
+        "categoria": {
+         "stringValue": "Mecánico"
+        },
+        "razonesProblema": {
+         "arrayValue": {
+          "values": [
+           {
+            "stringValue": "Condiciones de servicio"
+           }
+          ]
+         }
+        },
+        "subcategoria": {
+         "stringValue": "TAPAS Y CARCASA"
+        },
+        "falla": {
+         "stringValue": "Ruptura, fisuras y agujeros en carcasa"
+        },
+        "razon": {
+         "stringValue": "Ruptura, fisuras y agujeros en carcasa"
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "razonesProblema": {
+         "arrayValue": {
+          "values": [
+           {
+            "stringValue": "Condiciones de servicio"
+           }
+          ]
+         }
+        },
+        "subcategoria": {
+         "stringValue": "CHASIS"
+        },
+        "razon": {
+         "stringValue": "Ruptura de uniones soldadas"
+        },
+        "falla": {
+         "stringValue": "Ruptura de uniones soldadas"
+        },
+        "categoria": {
+         "stringValue": "Mecánico"
+        }
+       }
+      }
+     },
+     {
+      "mapValue": {
+       "fields": {
+        "razon": {
+         "stringValue": "Álabes rotos o fisurados"
+        },
+        "subcategoria": {
+         "stringValue": "IMPULSOR"
+        },
+        "razonesProblema": {
+         "arrayValue": {
+          "values": [
+           {
+            "stringValue": "Condiciones de servicio"
+           }
+          ]
+         }
+        },
+        "categoria": {
+         "stringValue": "Mecánico"
+        },
+        "falla": {
+         "stringValue": "Álabes rotos o fisurados"
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "rondaDiagnosticoFallas": {
+   "integerValue": "2"
+  },
+  "inconsistenciasRevisadas": {
+   "arrayValue": {
+    "values": [
+     {
+      "stringValue": "orden_flujo: «Proforma enviada» (17/08/2026 11:28) después de «Proceso de Trabajo» (17/08/2026 11:10)"
+     },
+     {
+      "stringValue": "orden_flujo: «En cotización» (17/08/2026 11:27) después de «Proceso de Trabajo» (17/08/2026 11:10)"
+     },
+     {
+      "stringValue": "mismo_minuto: «Proforma enviada» y «Costos» registrados a la vez (17/08/2026 11:28)"
+     },
+     {
+      "stringValue": "mismo_minuto: «En cotización» y «Proforma enviada» registrados a la vez (17/08/2026 11:28)"
+     },
+     {
+      "stringValue": "mismo_minuto: «Validación Bodega» y «Proceso de Trabajo» registrados a la vez (17/08/2026 11:10)"
+     },
+     {
+      "stringValue": "mismo_minuto: «Compras» y «Validación Bodega» registrados a la vez (17/08/2026 11:09)"
+     },
+     {
+      "stringValue": "mismo_minuto: «Proceso de Trabajo» y «Revisión de pagos» registrados a la vez (17/08/2026 11:34)"
+     },
+     {
+      "stringValue": "mismo_minuto: «Compras» y «Validación Bodega» registrados a la vez (17/08/2026 11:29)"
+     },
+     {
+      "stringValue": "mismo_minuto: «Costos» y «Compras» registrados a la vez (17/08/2026 11:29)"
+     }
+    ]
+   }
+  },
+  "esGarantia": {
+   "booleanValue": false
+  },
+  "nombreContacto": {
+   "stringValue": "Diego Novillo"
+  },
+  "horometro": {
+   "nullValue": null
+  },
+  "esRegistroCompleto": {
+   "booleanValue": true
+  },
+  "clienteId": {
+   "stringValue": "Acuarios del Golfo"
+  },
+  "urlGuiaRemision": {
+   "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00003%2Fdespachos%2Fguias%2F1786984803846_Gu_a_de_Remisi_n_SRI_001_002_000005950.pdf?alt=media&token=b18d49cb-b07d-41fa-801b-286eb7012d63"
+  },
+  "accesoriosRecibidos": {
+   "mapValue": {
+    "fields": {
+     "Tapa frontal": {
+      "booleanValue": true
+     },
+     "Mangueras largas": {
+      "booleanValue": true
+     },
+     "Serpentín": {
+      "booleanValue": true
+     },
+     "Chasis": {
+      "booleanValue": true
+     },
+     "Manguera interna": {
+      "booleanValue": true
+     },
+     "Impulsor": {
+      "booleanValue": true
+     },
+     "Carcasa": {
+      "booleanValue": true
+     },
+     "Tapa posterior": {
+      "booleanValue": true
+     },
+     "Motor hidráulico": {
+      "booleanValue": true
+     }
+    }
+   }
+  },
+  "evaluacionTecnica": {
+   "mapValue": {
+    "fields": {
+     "urlsAdjuntosPdfGarantia": {
+      "arrayValue": {
+       "values": [
+        {
+         "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00003%2Fevaluaciones%2Fgenerales%2F1786982463802_RT584_ENCAMEX.pdf?alt=media&token=2d0764b4-e096-4588-97dc-4e1abc5f4038"
+        }
+       ]
+      }
+     },
+     "urlsAdjuntosPdf": {
+      "arrayValue": {
+       "values": [
+        {
+         "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00003%2Fevaluaciones%2Fgenerales%2F1786982463802_RT584_ENCAMEX.pdf?alt=media&token=2d0764b4-e096-4588-97dc-4e1abc5f4038"
+        }
+       ]
+      }
+     },
+     "observacion": {
+      "stringValue": "Se encontró una piedra de aprox 15cm de diametro aún dentro del caracol"
+     },
+     "urlProformaExcel": {
+      "nullValue": null
+     },
+     "numeroOVGarantia": {
+      "stringValue": ""
+     }
+    }
+   }
+  },
+  "urlFactura": {
+   "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00003%2Fdespachos%2Ffacturas%2F1787665346631_SRI_Factura_5240__2_.pdf?alt=media&token=c9e3e1c7-cc9e-484c-b02c-ea5108b0035f"
+  },
+  "pdfActaUrl": {
+   "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/actas_recepcion%2Facta_REQ-00003.pdf?alt=media&token=867c48d9-fb73-4aec-b9ae-d7f31cd96dc1"
+  },
+  "notasRecepcion": {
+   "stringValue": ""
+  },
+  "numeroSerie": {
+   "stringValue": "201123-63"
+  },
+  "responsableFacturacion": {
+   "stringValue": "cliente"
+  },
+  "campamento": {
+   "stringValue": "Emcamex"
+  },
+  "isComprasCompletado": {
+   "booleanValue": true
+  },
+  "procesoTrabajoUrls": {
+   "arrayValue": {}
+  },
+  "emailContacto": {
+   "stringValue": "jaimechan@aquaspot.ec"
+  },
+  "equipoDetalle": {
+   "nullValue": null
+  },
+  "telefonoContacto": {
+   "stringValue": "0994064736"
+  },
+  "sede": {
+   "stringValue": "DURAN"
+  },
+  "fallaReportada": {
+   "stringValue": "FISURAS EN CARCASA E IMPULSOR"
+  },
+  "itemsCompra": {
+   "arrayValue": {}
+  },
+  "evidenciaTrabajo": {
+   "mapValue": {
+    "fields": {
+     "videosUrls": {
+      "arrayValue": {
+       "values": [
+        {
+         "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00003%2Fevidencia_trabajo%2Fvideos%2F1786984426957_RT584.mp4?alt=media&token=58e79f50-2fb1-482a-9d27-59948561da8d"
+        }
+       ]
+      }
+     },
+     "notasTecnicas": {
+      "stringValue": "CARACOL TERMINADO"
+     },
+     "fotosUrls": {
+      "arrayValue": {}
+     }
+    }
+   }
+  }
+ },
+ "createTime": "2026-08-17T15:32:04.720511Z",
+ "updateTime": "2026-10-26T16:17:00.014399Z"
+}

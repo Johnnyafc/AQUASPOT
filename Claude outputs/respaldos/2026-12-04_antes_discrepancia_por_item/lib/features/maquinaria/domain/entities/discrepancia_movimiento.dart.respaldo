@@ -1,0 +1,96 @@
+// lib/features/maquinaria/domain/entities/discrepancia_movimiento.dart
+//
+// Discrepancia de un movimiento: quien debía recibir el activo no está de acuerdo con
+// su estado. Genera una OT; el supervisor la valida (la OT sigue) o la rechaza (la OT se
+// anula y queda lo que registró el técnico). Una sola por movimiento. Dominio puro.
+
+import 'package:equatable/equatable.dart';
+
+enum EstadoDiscrepancia {
+  pendiente,
+  validada,
+  rechazada;
+
+  String get etiqueta => switch (this) {
+        EstadoDiscrepancia.pendiente => 'Pendiente de validar',
+        EstadoDiscrepancia.validada => 'Validada',
+        EstadoDiscrepancia.rechazada => 'Rechazada',
+      };
+
+  static EstadoDiscrepancia desdeTexto(String? t) =>
+      EstadoDiscrepancia.values.where((e) => e.name == t).firstOrNull ??
+      EstadoDiscrepancia.pendiente;
+}
+
+class DiscrepanciaMovimiento extends Equatable {
+  final String observacion;
+  final List<String> fotosUrls;
+
+  /// Activo sobre el que se reporta (maquina | caracol | contador) y su serie.
+  final String activoTipo;
+  final String serie;
+
+  /// OT generada por la discrepancia.
+  final String ticketId;
+  final String porUid;
+  final String porNombre;
+  final DateTime fecha;
+  final EstadoDiscrepancia estado;
+  final String? resueltaPorNombre;
+  final DateTime? resueltaEn;
+  final String nota;
+
+  const DiscrepanciaMovimiento({
+    required this.observacion,
+    this.fotosUrls = const [],
+    required this.activoTipo,
+    required this.serie,
+    required this.ticketId,
+    required this.porUid,
+    required this.porNombre,
+    required this.fecha,
+    this.estado = EstadoDiscrepancia.pendiente,
+    this.resueltaPorNombre,
+    this.resueltaEn,
+    this.nota = '',
+  });
+
+  bool get estaPendiente => estado == EstadoDiscrepancia.pendiente;
+
+  DiscrepanciaMovimiento copyWith({
+    EstadoDiscrepancia? estado,
+    String? resueltaPorNombre,
+    DateTime? resueltaEn,
+    String? nota,
+  }) =>
+      DiscrepanciaMovimiento(
+        observacion: observacion,
+        fotosUrls: fotosUrls,
+        activoTipo: activoTipo,
+        serie: serie,
+        ticketId: ticketId,
+        porUid: porUid,
+        porNombre: porNombre,
+        fecha: fecha,
+        estado: estado ?? this.estado,
+        resueltaPorNombre: resueltaPorNombre ?? this.resueltaPorNombre,
+        resueltaEn: resueltaEn ?? this.resueltaEn,
+        nota: nota ?? this.nota,
+      );
+
+  @override
+  List<Object?> get props => [
+        observacion,
+        fotosUrls,
+        activoTipo,
+        serie,
+        ticketId,
+        porUid,
+        porNombre,
+        fecha,
+        estado,
+        resueltaPorNombre,
+        resueltaEn,
+        nota,
+      ];
+}

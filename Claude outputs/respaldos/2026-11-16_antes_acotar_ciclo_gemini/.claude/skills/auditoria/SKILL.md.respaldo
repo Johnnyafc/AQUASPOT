@@ -1,0 +1,46 @@
+---
+name: auditoria
+description: Auditoría final (@audit) de un cambio en Aquaspot Postventa hecho por Gemini según .ai/blueprint.md. Claude NO lee código por defecto - usa los scripts de tool/qa/qa.dart y el informe de @preauditor (.ai/preauditoria.md) y solo revisa diffs en zonas de riesgo o dudas. Termina en .ai/audit.md y una lista de prueba manual para el dueño. Úsalo cuando el dueño diga "audita" o en el paso 6 de ciclo-gemini.
+---
+
+# Auditoría final (@audit)
+
+Decides; no lees código salvo en los momentos importantes. Nunca corriges código (las órdenes van a
+`.ai/audit.md`). La prueba funcional en la app la hace **el dueño**: tú le dejas la lista.
+
+## Entradas
+`.ai/blueprint.md`, `.ai/preauditoria.md`, `.ai/estado.json`, carpeta de respaldo del tema,
+HEAD guardado antes de lanzar a Gemini.
+
+## Pasos
+1. **Mecánico (siempre, ≈10 líneas c/u):**
+   `dart run tool/qa/qa.dart rapido --head <HEAD>` y `dart run tool/qa/qa.dart respaldo verificar "<carpeta>"`.
+   Commit nuevo → CRÍTICO, detener (no revertir).
+2. **Leer `.ai/preauditoria.md`.** Validar el informe, no el código:
+   - Una P respondida sin `archivo:línea` → inválida: relanzar `@preauditor` una vez pidiéndole evidencia.
+   - Si el preauditor dice "NO" en P1–P7 pero `qa.dart` reportó problemas → desconfiar: pasa al paso 3.
+3. **Leer código SOLO si se cumple alguna (y solo esos fragmentos):**
+   - **Zona de riesgo** (P8): escrituras Firestore, transacciones, stock/`stockReservado`, dinero (costo,
+     PVP, viáticos, proforma), Cloud Functions, reglas de seguridad, roles/permisos.
+   - Hallazgos o "Dudas para @audit" del preauditor.
+   - Contradicción entre preauditor y `qa.dart`.
+   Cómo: `dart run tool/qa/qa.dart diff` y leer solo las secciones `=====` de esos archivos.
+   Si no se cumple ninguna → **no se lee código**.
+4. **Cierre:** `dart run tool/qa/qa.dart completo --head <HEAD> --actualizar-base` (suite completa).
+   `flutter build web --release` SOLO si se tocó UI (en `run_in_background`).
+5. **Datos externos** (coordenadas, tarifas, catálogos): cruzarlos con su fuente.
+
+## Salida 1: `.ai/audit.md` (lo escribe solo @audit)
+```
+# Auditoría (`@audit`) — <tarea>
+## Estado: APROBADO | APROBADO CON N CORRECCIONES | RECHAZADO
+- Mecánico (qa.dart): ... · Pre-auditoría: N hallazgos · Código revisado por Claude: <archivos o "ninguno">
+## Órdenes para `@obrero` | `@capataz`
+1. [archivo:línea] -> falla -> orden exacta
+```
+`.ai/estado.json`: `fase` = `aprobado` o `correccion`, `turno`, `actualizado_por: "claude"`.
+
+## Salida 2: al dueño (≤ 15 líneas)
+Veredicto, números (errores, avisos vs. base, tests), si Claude leyó código y por qué, y
+**Prueba manual en la app**: 3–6 pasos (pantalla → acción → qué debe verse / qué revisar en Firestore).
+El commit necesita su autorización.

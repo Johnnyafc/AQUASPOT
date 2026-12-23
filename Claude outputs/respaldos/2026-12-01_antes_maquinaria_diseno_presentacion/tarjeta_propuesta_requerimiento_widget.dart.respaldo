@@ -1,0 +1,221 @@
+// lib/features/maquinaria/presentation/widgets/tarjeta_propuesta_requerimiento_widget.dart
+//
+// Tarjeta de una propuesta de requerimiento (un activo con hallazgos): casillas
+// de componentes nuevos, descripción, evidencias extra y el botón Generar /
+// Agregar a la OT abierta. No calcula reglas: recibe todo ya preparado.
+
+import 'package:flutter/material.dart';
+
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/estado_activo.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/estado_item.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/propuesta_requerimiento.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/seccion_checklist.dart';
+import 'package:aquaspot_postventa/features/maquinaria/presentation/widgets/selector_archivo_widget.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/entities/archivo_adjunto.dart';
+
+class TarjetaPropuestaRequerimientoWidget extends StatelessWidget {
+  final PropuestaRequerimiento propuesta;
+  final Set<String> seleccion;
+  final String detalle;
+  final List<ArchivoAdjunto> extras;
+  final bool generando;
+  final bool puedeGenerar;
+  final RequerimientoGenerado? generado;
+  final void Function(String itemId) onAlternar;
+  final void Function(String texto) onDetalle;
+  final void Function(ArchivoAdjunto archivo) onAgregarExtra;
+  final void Function(int indice) onQuitarExtra;
+  final VoidCallback onGenerar;
+
+  const TarjetaPropuestaRequerimientoWidget({
+    super.key,
+    required this.propuesta,
+    required this.seleccion,
+    required this.detalle,
+    required this.extras,
+    required this.generando,
+    required this.puedeGenerar,
+    this.generado,
+    required this.onAlternar,
+    required this.onDetalle,
+    required this.onAgregarExtra,
+    required this.onQuitarExtra,
+    required this.onGenerar,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final serie = propuesta.grupo.serie;
+    final ot = propuesta.otExistente;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${_etiquetaActivo(propuesta.grupo.activo)} $serie',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            if (ot != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Ya hay una OT abierta: ${ot.id}. Los componentes nuevos se agregarán a esa OT.',
+                style: TextStyle(color: Colors.orange.shade900),
+              ),
+            ],
+            const SizedBox(height: 8),
+            if (propuesta.soloDuplicados) const Text('Todos los componentes ya están reportados'),
+            for (final hallazgo in propuesta.grupo.hallazgos)
+              CheckboxListTile(
+                key: Key('comp_${hallazgo.itemId}'),
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: seleccion.contains(hallazgo.itemId),
+                onChanged: generando ? null : (_) => onAlternar(hallazgo.itemId),
+                title: Text(hallazgo.nombre),
+                subtitle: Text('${hallazgo.seccion.etiqueta} · ${hallazgo.estado.etiqueta}'),
+              ),
+            for (final duplicado in propuesta.duplicados)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.check_circle_outline, color: Colors.grey.shade600),
+                title: Text(duplicado.nombre, style: TextStyle(color: Colors.grey.shade600)),
+                subtitle: Text('Ya reportado', style: TextStyle(color: Colors.grey.shade600)),
+              ),
+            const SizedBox(height: 12),
+            TextFormField(
+              key: Key('detalle_$serie'),
+              initialValue: detalle,
+              enabled: !generando,
+              minLines: 2,
+              maxLines: 4,
+              onChanged: onDetalle,
+              decoration: const InputDecoration(
+                labelText: 'Descripción de la OT (mínimo 10 caracteres)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            for (final (indice, archivo) in extras.indexed)
+              _FilaExtra(
+                archivo: archivo,
+                habilitado: !generando,
+                onQuitar: () => onQuitarExtra(indice),
+              ),
+            AbsorbPointer(
+              absorbing: generando,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SelectorArchivoWidget(
+                    false,
+                    (archivo, _) => onAgregarExtra(archivo),
+                    etiqueta: 'Agregar foto',
+                  ),
+                  const SizedBox(height: 8),
+                  SelectorArchivoWidget(
+                    true,
+                    (archivo, _) => onAgregarExtra(archivo),
+                    etiqueta: 'Agregar video',
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: _AccionGenerar(
+                propuesta: propuesta,
+                generando: generando,
+                puedeGenerar: puedeGenerar,
+                generado: generado,
+                onGenerar: onGenerar,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Una evidencia extra elegida para el requerimiento, con su opción de quitarla.
+class _FilaExtra extends StatelessWidget {
+  final ArchivoAdjunto archivo;
+  final bool habilitado;
+  final VoidCallback onQuitar;
+
+  const _FilaExtra({
+    required this.archivo,
+    required this.habilitado,
+    required this.onQuitar,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final esVideo = (archivo.tipoContenido ?? '').startsWith('video/');
+    return Row(
+      children: [
+        Icon(esVideo ? Icons.videocam_outlined : Icons.photo_outlined, size: 20),
+        const SizedBox(width: 8),
+        Expanded(child: Text(archivo.nombre, overflow: TextOverflow.ellipsis)),
+        TextButton(
+          onPressed: habilitado ? onQuitar : null,
+          child: const Text('Quitar'),
+        ),
+      ],
+    );
+  }
+}
+
+/// Botón de la propuesta: "Generar requerimiento" o "Agregar a la OT abierta". Si ya se
+/// generó, muestra el código; si todo está reportado, no muestra nada.
+class _AccionGenerar extends StatelessWidget {
+  final PropuestaRequerimiento propuesta;
+  final bool generando;
+  final bool puedeGenerar;
+  final RequerimientoGenerado? generado;
+  final VoidCallback onGenerar;
+
+  const _AccionGenerar({
+    required this.propuesta,
+    required this.generando,
+    required this.puedeGenerar,
+    required this.generado,
+    required this.onGenerar,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final listo = generado;
+    if (listo != null) {
+      return Text(
+        'Generado: ${listo.ticketCodigo}',
+        style: TextStyle(color: Colors.green.shade800, fontWeight: FontWeight.w600),
+      );
+    }
+    if (propuesta.soloDuplicados) return const SizedBox.shrink();
+    final ot = propuesta.otExistente;
+    return FilledButton.icon(
+      key: Key('generar_${propuesta.grupo.serie}'),
+      onPressed: (puedeGenerar && !generando) ? onGenerar : null,
+      icon: generando
+          ? const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.build_outlined),
+      label: Text(ot == null ? 'Generar requerimiento' : 'Agregar a ${ot.id}'),
+    );
+  }
+}
+
+String _etiquetaActivo(TipoActivoMaquinaria activo) => switch (activo) {
+      TipoActivoMaquinaria.maquina => 'Máquina',
+      TipoActivoMaquinaria.caracol => 'Caracol',
+      TipoActivoMaquinaria.contador => 'Contador',
+    };

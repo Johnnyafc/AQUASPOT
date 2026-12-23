@@ -1,0 +1,18 @@
+{
+  "tema": "mano_de_obra_v2_proceso_trabajo",
+  "archivos": {
+    "lib/features/tickets/domain/services/flujo_reportes_automaticos_service.dart": "flujo_reportes_automaticos_service.dart.respaldo",
+    "lib/features/tickets/presentation/pages/BandejaTrabajosPage.dart": "BandejaTrabajosPage.dart.respaldo",
+    "lib/features/tickets/domain/entities/horas_hombre_dashboard_entity.dart": "horas_hombre_dashboard_entity.dart.respaldo",
+    "lib/features/tickets/domain/services/horas_hombre_dashboard_service.dart": "horas_hombre_dashboard_service.dart.respaldo",
+    "lib/features/tickets/presentation/bloc/dashboard_state.dart": "dashboard_state.dart.respaldo",
+    "lib/features/tickets/presentation/bloc/dashboard_bloc.dart": "dashboard_bloc.dart.respaldo",
+    "lib/features/tickets/presentation/pages/dashboard_tickets_page.dart": "dashboard_tickets_page.dart.respaldo",
+    "lib/features/tickets/presentation/widgets/seccion_mano_de_obra_widget.dart": "seccion_mano_de_obra_widget.dart.respaldo",
+    "test/features/tickets/horas_hombre_dashboard_service_test.dart": "horas_hombre_dashboard_service_test.dart.respaldo",
+    "test/features/tickets/seccion_mano_de_obra_widget_test.dart": "seccion_mano_de_obra_widget_test.dart.respaldo"
+  },
+  "nuevos": [
+    "test/features/tickets/en_proceso_de_trabajo_test.dart"
+  ]
+}

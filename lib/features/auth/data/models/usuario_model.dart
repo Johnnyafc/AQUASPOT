@@ -2,6 +2,7 @@
 
 import '../../domain/entities/usuario_entity.dart'; // Ajusta tu ruta
 import '../../../../core/enum/segmento_operativo.dart';
+import '../../../../core/enum/rol_usuario.dart';
 
 class UsuarioModel extends UsuarioEntity {
   const UsuarioModel({
@@ -25,12 +26,55 @@ class UsuarioModel extends UsuarioEntity {
 
   // Subrutina para el Enum (Ajusta según tu implementación actual)
   static RolUsuario _parsearRol(String rolStr) {
-    switch (rolStr.toLowerCase()) {
-      case 'requerimiento': return RolUsuario.requerimiento;
-      case 'tecnico': return RolUsuario.tecnico;
-      case 'supervisor': return RolUsuario.supervisor;
-      case 'recepcion': return RolUsuario.recepcion;
-      default: return RolUsuario.desconocido;
+    final clean = rolStr
+        .toLowerCase()
+        .trim()
+        .replaceAll('á', 'a')
+        .replaceAll('é', 'e')
+        .replaceAll('í', 'i')
+        .replaceAll('ó', 'o')
+        .replaceAll('ú', 'u');
+
+    switch (clean) {
+      case 'requerimiento':
+        return RolUsuario.requerimiento;
+      case 'tecnico':
+      case 'tecnicorecepcionbodega':
+      case 'tecnico_recepcion_bodega':
+      case 'tecnico_recepcion':
+      case 'tecnico_bodega':
+        return RolUsuario.tecnico;
+      case 'supervisor':
+      case 'supervision':
+        return RolUsuario.supervisor;
+      case 'recepcion':
+      case 'recepcion_guabo':
+      case 'recepcionguabo':
+        return RolUsuario.recepcion;
+      case 'admin':
+      case 'administrador':
+      case 'administracion':
+        return RolUsuario.admin;
+      case 'comercial':
+        return RolUsuario.comercial;
+      case 'costos':
+        return RolUsuario.costos;
+      case 'compras':
+        return RolUsuario.compras;
+      case 'bodega':
+      case 'despacho':
+        return RolUsuario.bodega;
+      case 'procesotrabajo':
+      case 'proceso_trabajo':
+      case 'taller':
+        return RolUsuario.procesoTrabajo;
+      case 'operador':
+        return RolUsuario.operador;
+      case 'logistica':
+      case 'logística':
+        return RolUsuario.logistica;
+      default:
+        return RolUsuario.desconocido;
     }
   }
 static SegmentoOperativo _parsearSegmento(String? segmentoStr) {

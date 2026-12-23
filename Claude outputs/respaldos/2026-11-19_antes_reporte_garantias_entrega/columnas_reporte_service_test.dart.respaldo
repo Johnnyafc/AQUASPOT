@@ -1,0 +1,50 @@
+// test/features/reportes/columnas_reporte_service_test.dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:aquaspot_postventa/features/reportes/domain/services/columnas_reporte_service.dart';
+
+void main() {
+  group('ColumnasReporteService', () {
+    group('catálogos', () {
+      test('catálogos: detalle y pendientes', () {
+        // Arrange
+        String nombreCliente(String id) => 'Cliente $id';
+
+        // Act
+        final detalle = ColumnasReporteService.detalle(nombreCliente);
+        final pendientes = ColumnasReporteService.pendientes(nombreCliente);
+
+        // Assert
+        expect(
+          detalle.map((c) => c.id).toList(),
+          equals([
+            'codigo',
+            'entrada',
+            'tipo',
+            'equipo',
+            'cliente',
+            'estadoFacturacion',
+            'proforma',
+            'ovSubtotal',
+            'facturaSubtotal',
+            'diferencia',
+            'diasOvAFactura',
+          ]),
+        );
+        expect(
+          pendientes.map((c) => c.id).toList(),
+          equals([
+            'codigo',
+            'entrada',
+            'equipo',
+            'cliente',
+            'estadoActual',
+            'ovNumeros',
+            'ovFecha',
+            'ovSubtotal',
+            'diasSinFacturar',
+          ]),
+        );
+      });
+    });
+  });
+}

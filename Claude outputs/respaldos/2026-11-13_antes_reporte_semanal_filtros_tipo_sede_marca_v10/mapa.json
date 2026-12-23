@@ -1,0 +1,13 @@
+{
+  "tema": "reporte_semanal_filtros_tipo_sede_marca_v10",
+  "archivos": {
+    "lib/features/reportes/domain/entities/reporte_semanal_entity.dart": "reporte_semanal_entity.dart.respaldo",
+    "lib/features/reportes/domain/services/reporte_semanal_service.dart": "reporte_semanal_service.dart.respaldo",
+    "lib/features/reportes/presentation/bloc/reporte_semanal_cubit.dart": "reporte_semanal_cubit.dart.respaldo",
+    "lib/features/reportes/presentation/widgets/barra_filtros_reporte_widget.dart": "barra_filtros_reporte_widget.dart.respaldo",
+    "lib/features/reportes/presentation/widgets/tabla_pendientes_facturar_widget.dart": "tabla_pendientes_facturar_widget.dart.respaldo",
+    "lib/features/reportes/presentation/widgets/tabla_por_equipo_reporte_widget.dart": "tabla_por_equipo_reporte_widget.dart.respaldo",
+    "lib/features/reportes/presentation/services/generador_pdf_reporte_semanal.dart": "generador_pdf_reporte_semanal.dart.respaldo"
+  },
+  "nuevos": []
+}

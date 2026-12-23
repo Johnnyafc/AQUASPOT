@@ -1,0 +1,24 @@
+{
+  "tema": "reporte_semanal_filtros_columna_v11",
+  "archivos": {
+    "lib/features/reportes/presentation/bloc/reporte_semanal_state.dart": "reporte_semanal_state.dart.respaldo",
+    "lib/features/reportes/presentation/bloc/reporte_semanal_cubit.dart": "reporte_semanal_cubit.dart.respaldo",
+    "lib/features/reportes/presentation/pages/reporte_semanal_page.dart": "reporte_semanal_page.dart.respaldo",
+    "lib/features/reportes/presentation/widgets/tabla_detalle_reporte_widget.dart": "tabla_detalle_reporte_widget.dart.respaldo",
+    "lib/features/reportes/presentation/widgets/tabla_pendientes_facturar_widget.dart": "tabla_pendientes_facturar_widget.dart.respaldo",
+    "lib/features/reportes/presentation/widgets/barra_filtros_reporte_widget.dart": "barra_filtros_reporte_widget.dart.respaldo",
+    "lib/features/reportes/presentation/services/generador_pdf_reporte_semanal.dart": "generador_pdf_reporte_semanal.dart.respaldo",
+    "test/features/reportes/reporte_semanal_cubit_test.dart": "reporte_semanal_cubit_test.dart.respaldo",
+    "test/features/reportes/reporte_semanal_widgets_regresion_test.dart": "reporte_semanal_widgets_regresion_test.dart.respaldo"
+  },
+  "nuevos": [
+    "lib/features/reportes/domain/entities/filtro_tabla_entity.dart",
+    "lib/features/reportes/domain/services/columnas_reporte_service.dart",
+    "lib/features/reportes/domain/services/filtro_tabla_service.dart",
+    "lib/features/reportes/presentation/widgets/encabezado_filtrable_widget.dart",
+    "lib/features/reportes/presentation/widgets/resumen_filtros_tabla_widget.dart",
+    "test/features/reportes/filtro_tabla_service_test.dart",
+    "test/features/reportes/columnas_reporte_service_test.dart",
+    "test/features/reportes/encabezado_filtrable_widget_test.dart"
+  ]
+}

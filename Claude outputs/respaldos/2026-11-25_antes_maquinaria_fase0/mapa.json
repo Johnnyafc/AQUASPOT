@@ -1,0 +1,15 @@
+{
+  "tema": "maquinaria_fase0",
+  "archivos": {
+    "lib/core/enum/rol_usuario.dart": "rol_usuario.dart.respaldo",
+    "lib/features/auth/data/models/usuario_model.dart": "usuario_model.dart.respaldo",
+    "lib/features/auth/data/datasources/auth_remote_datasource.dart": "auth_remote_datasource.dart.respaldo",
+    "lib/features/auth/domain/services/menu_principal_service.dart": "menu_principal_service.dart.respaldo",
+    "lib/features/auth/presentation/pages/main_menu_page.dart": "main_menu_page.dart.respaldo",
+    "test/menu_principal_test.dart": "menu_principal_test.dart.respaldo",
+    "firestore.rules": "firestore.rules.respaldo"
+  },
+  "nuevos": [
+    "lib/core/enum/rol_usuario_placeholder_no_existe.dart"
+  ]
+}

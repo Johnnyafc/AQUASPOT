@@ -1,0 +1,2 @@
+Alta de HID00201 (VALVULA DE PASO RAPIDO INOX 2") en inventario_bodega con stock 0.
+Era un documento nuevo: no hay datos anteriores que restaurar. Para deshacer, borrar el documento inventario_bodega/HID00201.

@@ -1,0 +1,341 @@
+{
+  "inventario": [
+    {
+      "id": "HID00014",
+      "codigo": "HID00014",
+      "stockDisponible": 19.0,
+      "antes": {
+        "stockReservado": 18
+      },
+      "nuevo": {
+        "stockReservado": 16.0
+      },
+      "updateTime": "2026-11-19T21:21:55.171213Z"
+    },
+    {
+      "id": "HID00035",
+      "codigo": "HID00035",
+      "stockDisponible": 44.0,
+      "antes": {
+        "stockReservado": 22
+      },
+      "nuevo": {
+        "stockReservado": 20.0
+      },
+      "updateTime": "2026-11-19T21:21:48.466563Z"
+    },
+    {
+      "id": "HID00037",
+      "codigo": "HID00037",
+      "stockDisponible": 42.0,
+      "antes": {
+        "stockReservado": 18
+      },
+      "nuevo": {
+        "stockReservado": 16.0
+      },
+      "updateTime": "2026-11-19T21:21:53.948207Z"
+    },
+    {
+      "id": "HID00072",
+      "codigo": "HID00072",
+      "stockDisponible": 42.0,
+      "antes": {
+        "stockReservado": 18
+      },
+      "nuevo": {
+        "stockReservado": 16.0
+      },
+      "updateTime": "2026-11-19T21:21:54.423593Z"
+    },
+    {
+      "id": "HID00118",
+      "codigo": "HID00118",
+      "stockDisponible": 7.0,
+      "antes": {
+        "stockReservado": 6
+      },
+      "nuevo": {
+        "stockReservado": 5.0
+      },
+      "updateTime": "2026-11-19T14:38:58.404815Z"
+    },
+    {
+      "id": "HID00127",
+      "codigo": "HID00127",
+      "stockDisponible": 9.0,
+      "antes": {
+        "stockReservado": 16
+      },
+      "nuevo": {
+        "stockReservado": 14.0
+      },
+      "updateTime": "2026-11-19T21:21:56.794733Z"
+    },
+    {
+      "id": "HID00206",
+      "codigo": "HID00206",
+      "stockDisponible": 42.0,
+      "antes": {
+        "stockReservado": 18
+      },
+      "nuevo": {
+        "stockReservado": 16.0
+      },
+      "updateTime": "2026-11-19T21:21:52.989189Z"
+    },
+    {
+      "id": "HID00339",
+      "codigo": "HID00339",
+      "stockDisponible": 17.0,
+      "antes": {
+        "stockReservado": 8
+      },
+      "nuevo": {
+        "stockReservado": 7.0
+      },
+      "updateTime": "2026-11-19T21:21:47.167342Z"
+    },
+    {
+      "id": "HID00355",
+      "codigo": "HID00355",
+      "stockDisponible": 12.0,
+      "antes": {
+        "stockReservado": 8
+      },
+      "nuevo": {
+        "stockReservado": 7.0
+      },
+      "updateTime": "2026-11-19T21:21:46.754846Z"
+    },
+    {
+      "id": "INS000010",
+      "codigo": "INS000010",
+      "stockDisponible": 384.0,
+      "antes": {
+        "stockReservado": 156
+      },
+      "nuevo": {
+        "stockReservado": 150.0
+      },
+      "updateTime": "2026-11-19T14:38:58.404815Z"
+    },
+    {
+      "id": "INS000019",
+      "codigo": "INS000019",
+      "stockDisponible": 13.0,
+      "antes": {
+        "stockReservado": 9
+      },
+      "nuevo": {
+        "stockReservado": 8.0
+      },
+      "updateTime": "2026-11-19T21:21:50.714371Z"
+    },
+    {
+      "id": "INS000060",
+      "codigo": "INS000060",
+      "stockDisponible": 22.0,
+      "antes": {
+        "stockReservado": 7
+      },
+      "nuevo": {
+        "stockReservado": 6.0
+      },
+      "updateTime": "2026-11-19T21:21:51.510864Z"
+    },
+    {
+      "id": "INS000061",
+      "codigo": "INS000061",
+      "stockDisponible": 79.0,
+      "antes": {
+        "stockReservado": 65
+      },
+      "nuevo": {
+        "stockReservado": 58.0
+      },
+      "updateTime": "2026-11-19T14:38:58.404815Z"
+    },
+    {
+      "id": "INS000065",
+      "codigo": "INS000065",
+      "stockDisponible": 76.0,
+      "antes": {
+        "stockReservado": 39
+      },
+      "nuevo": {
+        "stockReservado": 36.0
+      },
+      "updateTime": "2026-11-19T21:21:50.230346Z"
+    },
+    {
+      "id": "INS000132",
+      "codigo": "INS000132",
+      "stockDisponible": 32.0,
+      "antes": {
+        "stockReservado": 11
+      },
+      "nuevo": {
+        "stockReservado": 10.0
+      },
+      "updateTime": "2026-11-19T21:21:52.603955Z"
+    },
+    {
+      "id": "INS000142",
+      "codigo": "INS000142",
+      "stockDisponible": 2.0,
+      "antes": {
+        "stockReservado": 5
+      },
+      "nuevo": {
+        "stockReservado": 4.0
+      },
+      "updateTime": "2026-11-19T14:38:58.404815Z"
+    },
+    {
+      "id": "INS000145",
+      "codigo": "INS000145",
+      "stockDisponible": 9.0,
+      "antes": {
+        "stockReservado": 10
+      },
+      "nuevo": {
+        "stockReservado": 9.0
+      },
+      "updateTime": "2026-11-19T21:21:54.799312Z"
+    },
+    {
+      "id": "MAP000126",
+      "codigo": "MAP000126",
+      "stockDisponible": 245.0,
+      "antes": {
+        "stockReservado": 530
+      },
+      "nuevo": {
+        "stockReservado": 450.0
+      },
+      "updateTime": "2026-11-19T14:38:58.404815Z"
+    },
+    {
+      "id": "MEC000002",
+      "codigo": "MEC000002",
+      "stockDisponible": 22.0,
+      "antes": {
+        "stockReservado": 8
+      },
+      "nuevo": {
+        "stockReservado": 6.0
+      },
+      "updateTime": "2026-11-19T14:38:58.404815Z"
+    },
+    {
+      "id": "MEC000003",
+      "codigo": "MEC000003",
+      "stockDisponible": 34.0,
+      "antes": {
+        "stockReservado": 16
+      },
+      "nuevo": {
+        "stockReservado": 12.0
+      },
+      "updateTime": "2026-11-19T14:38:58.404815Z"
+    },
+    {
+      "id": "PER000005",
+      "codigo": "PER000005",
+      "stockDisponible": 188.0,
+      "antes": {
+        "stockReservado": 24
+      },
+      "nuevo": {
+        "stockReservado": 18.0
+      },
+      "updateTime": "2026-11-19T14:38:58.404815Z"
+    },
+    {
+      "id": "PER000013",
+      "codigo": "PER000013",
+      "stockDisponible": 16.0,
+      "antes": {
+        "stockReservado": 10
+      },
+      "nuevo": {
+        "stockReservado": 9.0
+      },
+      "updateTime": "2026-11-19T21:21:47.982098Z"
+    },
+    {
+      "id": "PER000021",
+      "codigo": "PER000021",
+      "stockDisponible": 144.0,
+      "antes": {
+        "stockReservado": 24
+      },
+      "nuevo": {
+        "stockReservado": 18.0
+      },
+      "updateTime": "2026-11-19T14:38:58.404815Z"
+    },
+    {
+      "id": "PER000066",
+      "codigo": "PER000066",
+      "stockDisponible": 84.0,
+      "antes": {
+        "stockReservado": 24
+      },
+      "nuevo": {
+        "stockReservado": 18.0
+      },
+      "updateTime": "2026-11-19T14:38:59.137764Z"
+    },
+    {
+      "id": "PER000119",
+      "codigo": "PER000119",
+      "stockDisponible": 0.0,
+      "antes": {
+        "stockReservado": 8
+      },
+      "nuevo": {
+        "stockReservado": 7.0
+      },
+      "updateTime": "2026-11-19T21:21:47.581814Z"
+    },
+    {
+      "id": "PER000135",
+      "codigo": "PER000135",
+      "stockDisponible": 88.0,
+      "antes": {
+        "stockReservado": 24
+      },
+      "nuevo": {
+        "stockReservado": 18.0
+      },
+      "updateTime": "2026-11-19T14:38:59.137764Z"
+    },
+    {
+      "id": "PRT000061",
+      "codigo": "PRT000061",
+      "stockDisponible": 9.0,
+      "antes": {
+        "stockReservado": 4
+      },
+      "nuevo": {
+        "stockReservado": 3.0
+      },
+      "updateTime": "2026-11-19T14:38:59.137764Z"
+    },
+    {
+      "id": "PRT000181",
+      "codigo": "PRT000181",
+      "stockDisponible": 118.0,
+      "antes": {
+        "stockReservado": 8
+      },
+      "nuevo": {
+        "stockReservado": 7.0
+      },
+      "updateTime": "2026-11-19T21:21:49.336850Z"
+    }
+  ],
+  "ticketsMarcados": []
+}

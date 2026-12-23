@@ -1,0 +1,30 @@
+{
+  "tema": "maquinaria_diseno_presentacion",
+  "archivos": {
+    "lib/features/maquinaria/presentation/pages/confirmar_recepcion_page.dart": "confirmar_recepcion_page.dart.respaldo",
+    "lib/features/maquinaria/presentation/pages/estado_inicial_maquinaria_page.dart": "estado_inicial_maquinaria_page.dart.respaldo",
+    "lib/features/maquinaria/presentation/pages/estado_maquinaria_page.dart": "estado_maquinaria_page.dart.respaldo",
+    "lib/features/maquinaria/presentation/pages/generar_requerimiento_page.dart": "generar_requerimiento_page.dart.respaldo",
+    "lib/features/maquinaria/presentation/pages/historial_activo_page.dart": "historial_activo_page.dart.respaldo",
+    "lib/features/maquinaria/presentation/pages/reporte_maquinaria_page.dart": "reporte_maquinaria_page.dart.respaldo",
+    "lib/features/maquinaria/presentation/pages/salida_maquinaria_page.dart": "salida_maquinaria_page.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/aviso_accesorios_widget.dart": "aviso_accesorios_widget.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/aviso_hallazgos_dialog.dart": "aviso_hallazgos_dialog.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/barra_guardar_widget.dart": "barra_guardar_widget.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/cierre_view.dart": "cierre_view.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/datos_logisticos_form.dart": "datos_logisticos_form.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/editar_estado_activo_dialog.dart": "editar_estado_activo_dialog.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/fila_historial_widget.dart": "fila_historial_widget.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/item_checklist_widget.dart": "item_checklist_widget.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/resumen_estado_widget.dart": "resumen_estado_widget.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/seccion_checklist_view.dart": "seccion_checklist_view.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/selector_archivo_widget.dart": "selector_archivo_widget.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/tarjeta_activo_estado_widget.dart": "tarjeta_activo_estado_widget.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/tarjeta_estado_activo_widget.dart": "tarjeta_estado_activo_widget.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/tarjeta_propuesta_requerimiento_widget.dart": "tarjeta_propuesta_requerimiento_widget.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/tarjeta_sistema_widget.dart": "tarjeta_sistema_widget.dart.respaldo"
+  },
+  "nuevos": [
+    "lib/features/maquinaria/presentation/widgets/estilo_maquinaria.dart"
+  ]
+}

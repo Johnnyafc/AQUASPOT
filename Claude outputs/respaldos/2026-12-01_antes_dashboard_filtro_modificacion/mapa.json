@@ -1,0 +1,10 @@
+{
+  "tema": "dashboard_filtro_modificacion",
+  "archivos": {
+    "lib/features/tickets/presentation/pages/dashboard_tickets_page.dart": "dashboard_tickets_page.dart.respaldo",
+    "lib/features/tickets/domain/services/filtro_dashboard_service.dart": "filtro_dashboard_service.dart.respaldo",
+    "lib/features/tickets/domain/entities/filtro_dashboard_entity.dart": "filtro_dashboard_entity.dart.respaldo",
+    "test/features/tickets/filtro_dashboard_service_test.dart": "filtro_dashboard_service_test.dart.respaldo"
+  },
+  "nuevos": []
+}
