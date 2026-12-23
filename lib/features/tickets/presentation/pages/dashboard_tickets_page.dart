@@ -84,7 +84,7 @@ const List<Color> _seriesColors = [
 // por magnitud. Si el flujo de estados cambia en ticket_enums.dart, esta
 // lista (y la del Bloc) hay que actualizarlas juntas.
 const List<String> _ordenEstadosPipeline = [
-  'Creado', 'En camino', 'Evaluación Técnica', 'Revisión Garantía', 'Cotizando repuesto',
+  'Creado', 'En camino', 'Evaluación Técnica', 'Revisión Garantía',
   'En cotización', 'Proforma enviada', 'Costos', 'Compras', 'Bodega', 'Proceso de Trabajo',
   'Revisión de pagos', 'Entrega', 'Finalizado', 'Anulado',
 ];
@@ -929,14 +929,10 @@ class _DashboardViewState extends State<_DashboardView> {
     final total = data.length;
     var cerrados = 0;
     var anulados = 0;
-    var reclamosGarantia = 0;
-    var garantiasAprobadas = 0;
     var sumaDias = 0.0;
     for (final r in data) {
       if (r.estadoBucket == 'Finalizado') cerrados++;
       if (r.estadoBucket == 'Anulado') anulados++;
-      if (r.esReclamoGarantia) reclamosGarantia++;
-      if (r.garantiaAprobada) garantiasAprobadas++;
       if (r.estadoBucket == 'Finalizado') sumaDias += r.diasTotales;
     }
     final enProceso = total - cerrados - anulados;
@@ -947,12 +943,6 @@ class _DashboardViewState extends State<_DashboardView> {
       _kpiCard(cerrados.toString(), 'Finalizados', _good),
       _kpiCard(enProceso.toString(), 'En proceso', _warn),
       _kpiCard(anulados.toString(), 'Anulados', _bad),
-      _kpiCard(reclamosGarantia.toString(), 'Reclamos de garantía', const Color(0xFFE07A2E),
-          icono: Icons.assignment_late_outlined,
-          descripcion: 'Tickets que ingresaron como RECLAMO DE GARANTÍA (tipo de requerimiento), sin importar si la garantía después se aprobó o se rechazó.'),
-      _kpiCard(garantiasAprobadas.toString(), 'Garantías aprobadas', const Color(0xFFB23A48),
-          icono: Icons.verified_outlined,
-          descripcion: 'Reclamos cuya garantía fue APROBADA por ingeniería en la revisión de garantía. No incluye los rechazados (pasan a facturación al cliente) ni los que aún no tienen dictamen.'),
       _kpiCard(avgDias.toStringAsFixed(1), 'Días promedio (ciclo)', _sand,
           descripcion: 'Promedio de días desde la creación hasta la finalización. Solo tickets finalizados.'),
       if (resumenHH != null) ...[
@@ -1465,14 +1455,6 @@ class _DashboardViewState extends State<_DashboardView> {
     return _grid([
       _card(titulo: 'Tickets por marca', nota: 'Incluye anulados', child: _donaTickets(data, (r) => r.marca)),
       _card(
-        titulo: 'Garantía vs. reparación regular',
-        nota: 'Solo reclamos de garantía y reparaciones · Incluye anulados',
-        child: _donaTickets(
-          data.where((r) => r.esReclamoGarantia || r.tipoRequerimientoEtiqueta == 'Reparación regular').toList(),
-          (r) => r.tipoRequerimientoEtiqueta,
-        ),
-      ),
-      _card(
         titulo: 'Lugar de atención',
         nota: 'Incluye anulados',
         child: _donaTickets(data, (r) => r.lugarAtencion, colores: const [_teal, _coral, _slate, _sand]),
@@ -1859,6 +1841,7 @@ class _DashboardViewState extends State<_DashboardView> {
 
   // `etiquetaFalla`: categoría / parte elegidas en "Diagnóstico de fallas"
   // (data ya viene filtrada a los tickets con esa falla).
+  // ignore: unused_element -- se reutilizará en el dashboard de garantías.
   Widget _seccionGarantias(List<ResumenTicketDash> data, {String? etiquetaFalla}) {
     final garantias = data.where((r) => r.esReclamoGarantia).toList(growable: false);
     // Un pastel General (null) y uno por equipo, como en Diagnóstico de
@@ -2292,7 +2275,7 @@ class _DashboardViewState extends State<_DashboardView> {
     return Scaffold(
       backgroundColor: const Color(0xFFF2F5F6),
       appBar: AppBar(
-        title: const Text('Dashboard de Tickets', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text('Dashboard de Reparaciones Regulares', style: TextStyle(fontWeight: FontWeight.bold)),
         backgroundColor: _navy,
         foregroundColor: Colors.white,
         actions: [
@@ -2419,9 +2402,6 @@ class _DashboardViewState extends State<_DashboardView> {
                   _seccionClientesFallas(filtrados),
                   _seccionTitulo('Diagnóstico de fallas'),
                   _seccionDiagnosticoFallas(filtrados),
-                  _seccionTitulo('Análisis de garantías (reclamo de garantía)'),
-                  if (etiquetaFalla != null) _avisoFiltroFalla(etiquetaFalla),
-                  _seccionGarantias(debajo, etiquetaFalla: etiquetaFalla),
                   _seccionTitulo('Detalle de tickets'),
                   if (etiquetaFalla != null) _avisoFiltroFalla(etiquetaFalla),
                   _card(

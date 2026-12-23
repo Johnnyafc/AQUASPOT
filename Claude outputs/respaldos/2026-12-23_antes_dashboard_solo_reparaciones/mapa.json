@@ -1,0 +1,12 @@
+{
+  "tema": "dashboard_solo_reparaciones",
+  "archivos": {
+    "lib/features/tickets/presentation/bloc/dashboard_bloc.dart": "dashboard_bloc.dart.respaldo",
+    "lib/features/tickets/presentation/pages/dashboard_tickets_page.dart": "dashboard_tickets_page.dart.respaldo",
+    "lib/features/tickets/presentation/pages/historial_tickets_page.dart": "historial_tickets_page.dart.respaldo"
+  },
+  "nuevos": [
+    "lib/features/tickets/domain/services/alcance_dashboard_service.dart",
+    "test/features/tickets/alcance_dashboard_service_test.dart"
+  ]
+}

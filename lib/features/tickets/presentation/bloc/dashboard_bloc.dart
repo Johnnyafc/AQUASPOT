@@ -18,6 +18,7 @@
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/ticket_entity.dart';
+import '../../domain/services/alcance_dashboard_service.dart';
 import '../../domain/services/documentos_ticket_service.dart';
 import '../../domain/services/flujo_reportes_automaticos_service.dart';
 import '../../domain/services/nombre_equipo_service.dart';
@@ -242,11 +243,9 @@ List<String> _valoresUnicosBloc(Iterable<String> valores) {
 // cargados en memoria (sin ninguna lectura nueva a Firestore) y devuelve
 // los DTOs planos listos para pintar el dashboard.
 DashboardDatos _procesarDashboardEnHilo(List<TicketEntity> todos) {
-  // Este dashboard es solo de requerimientos (REQ): las ventas de repuesto
-  // y las OT de mantenimiento interno tendrán el suyo.
-  final tickets = todos
-      .where((t) => !t.esMantenimientoInterno && t.tipoRequerimiento != TipoRequerimiento.ventaRepuesto)
-      .toList();
+  // Dashboard de Reparaciones Regulares: solo reparaciones. Los reclamos de
+  // garantía, las ventas de repuesto y el mantenimiento interno tendrán el suyo.
+  final tickets = AlcanceDashboardService.soloReparaciones(todos);
   final resumen = tickets.map(_resumirTicketBloc).toList();
 
   final segmentos = <SegmentoTiempoDash>[];

@@ -226,7 +226,7 @@ class _HistorialTicketsPageState extends State<HistorialTicketsPage> {
                     color: const Color(0xFF005A9C).withOpacity(0.08),
                     borderRadius: BorderRadius.circular(12),
                     child: IconButton(
-                      tooltip: 'Dashboard',
+                      tooltip: 'Dashboard de Reparaciones Regulares',
                       icon: const Icon(Icons.analytics_outlined, color: Color(0xFF005A9C)),
                       onPressed: () {
                         final ticketsActuales = context.read<TicketBloc>().state.historial;
