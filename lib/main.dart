@@ -17,6 +17,7 @@ import 'features/tickets/presentation/bloc/reservas_stock_cubit.dart';
 import 'features/auth/presentation/pages/login_page.dart';
 import 'features/auth/presentation/pages/main_menu_page.dart';
 import 'features/tickets/presentation/pages/recepcion_externa_page.dart';
+import 'core/services/emulador_firebase.dart';
 import 'core/services/notification_service.dart';
 
 // ============================================================================
@@ -30,8 +31,9 @@ void main() async {
   
   // Arranque del motor SCADA (Firebase)
   await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
+    options: EmuladorFirebase.opciones(DefaultFirebaseOptions.currentPlatform),
   );
+  await EmuladorFirebase.conectar(); // no hace nada salvo con --dart-define=USAR_EMULADOR=true
   
   // 🚀 ARRANQUE LIMPIO: Desacoplamos la inicialización pesada.
   // Solo enlazamos el oyente de fondo estático (no bloquea el hilo).

@@ -11,6 +11,7 @@ import '../models/ticket_model.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/enum/ticket_enums.dart';
 import '../../../../core/enum/segmento_operativo.dart';
+import '../../../../core/services/emulador_firebase.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'dart:typed_data'; // <-- Ruta de tu nuevo Enum       // <-- Ruta de tu Enum de máquinas
 import '../datasources/ticket_remote_datasource.dart';
@@ -1153,14 +1154,12 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
 // 3. Extracción ordenada
 // 3. Extracción ordenada por ID de Requerimiento
 // FieldPath.documentId es la clave interna que Firestore usa para identificar el documento
-final snapshot = await query
-    .orderBy(FieldPath.documentId, descending: true) 
-    .get();
+final ordenados = await EmuladorFirebase.docsPorIdDescendente(query);
 
 // OT de otras máquinas que también le llegan a este segmento (Caracol:
 // cosechadora, bomba, vehículo…): se traen los mantenimientos internos y la
 // regla de VisibilidadSegmentoService decide cuáles ve.
-final docs = [...snapshot.docs];
+final docs = [...ordenados];
 if (VisibilidadSegmentoService.consultaMantenimientos(segmentoUsuario)) {
   final mantenimientos = await firestore
       .collection('tickets')
