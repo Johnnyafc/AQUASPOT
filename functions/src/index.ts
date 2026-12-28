@@ -4,6 +4,7 @@ import * as nodemailer from "nodemailer";
 import * as logger from "firebase-functions/logger";
 import { onDocumentWritten } from "firebase-functions/v2/firestore"
 import { defineSecret } from "firebase-functions/params";
+import { atenderCambioTicket, rutaDeFoto } from "./acta_recepcion";
 
 admin.initializeApp();
 
@@ -806,3 +807,57 @@ export {
   notificarMovimientoMaquinariaActualizado,
   notificarDisponibilidadActivo,
 } from "./maquinaria_avisos";
+
+// ============================================================================
+// 📄 Acta de recepción en el servidor (ver acta_recepcion.ts). Solo actúa si
+// la app pidió el acta (`solicitudActa`); si no, termina sin hacer nada.
+// ============================================================================
+const PESO_MAXIMO_FOTO = 30 * 1024 * 1024;
+
+export const generarActaRecepcion = onDocumentWritten(
+  {
+    document: "tickets/{ticketId}",
+    secrets: [claveSmtp],
+    memory: "1GiB",
+    timeoutSeconds: 180,
+    concurrency: 5,
+  },
+  async (event) => {
+    const refTicket = admin.firestore().collection("tickets").doc(event.params.ticketId);
+    await atenderCambioTicket(event.params.ticketId, event.data?.before.data(), event.data?.after.data(), {
+      transaccion: (_, decidir) => admin.firestore().runTransaction(async (tx) => {
+        const actual = (await tx.get(refTicket)).data();
+        const cambios = actual ? decidir(actual) : null;
+        if (cambios) tx.update(refTicket, cambios);
+        return cambios;
+      }),
+      descargarFoto: async (ticketId, url) => {
+        const bucket = admin.storage().bucket();
+        const archivo = bucket.file(rutaDeFoto(url, bucket.name, ticketId));
+        const [datos] = await archivo.getMetadata();
+        if (Number(datos.size) > PESO_MAXIMO_FOTO) throw new Error("foto demasiado pesada");
+        return (await archivo.download())[0];
+      },
+      subirActa: async (ticketId, pdf, token) => {
+        const bucket = admin.storage().bucket();
+        const ruta = `actas_recepcion/acta_${ticketId}.pdf`;
+        await bucket.file(ruta).save(pdf, {
+          resumable: false,
+          metadata: { contentType: "application/pdf", metadata: { firebaseStorageDownloadTokens: token } },
+        });
+        const emulador = process.env.FIREBASE_STORAGE_EMULATOR_HOST;
+        const base = emulador ? `http://${emulador}` : "https://firebasestorage.googleapis.com";
+        return `${base}/v0/b/${bucket.name}/o/${encodeURIComponent(ruta)}?alt=media&token=${token}`;
+      },
+      enviarCorreo: async (ticketId, urlPdf, ticket) => {
+        await crearTransporte().sendMail({
+          from: '"Soporte Técnico" <ingenieria2@aquaspot.ec>',
+          to: ticket.emailContacto,
+          subject: `Acuse de Recepción Técnica - Ticket #${ticketId}`,
+          html: _generarPlantillaRecepcion(ticket.nombreContacto || "Cliente", urlPdf, ticket),
+        });
+      },
+      avisar: (mensaje, error) => logger.warn(mensaje, error),
+    });
+  }
+);
