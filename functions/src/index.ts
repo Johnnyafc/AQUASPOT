@@ -3,19 +3,23 @@ import * as admin from "firebase-admin";
 import * as nodemailer from "nodemailer";
 import * as logger from "firebase-functions/logger";
 import { onDocumentWritten } from "firebase-functions/v2/firestore"
+import { defineSecret } from "firebase-functions/params";
 
 admin.initializeApp();
 
 // ============================================================================
-// ⚙️ MOTOR SMTP CORPORATIVO (Inicializado fuera para reusar la conexión TCP)
+// ⚙️ MOTOR SMTP CORPORATIVO (La clave vive en Secret Manager: SMTP_PASSWORD)
 // ============================================================================
-const transporter = nodemailer.createTransport({
+const claveSmtp = defineSecret("SMTP_PASSWORD");
+
+// La clave solo se puede leer dentro de la función que la declara en `secrets`.
+const crearTransporte = () => nodemailer.createTransport({
   host: 'smtp.zoho.com', // El host para cuentas corporativas de Zoho
   port: 465,
   secure: true, 
   auth: {
     user: "ingenieria2@aquaspot.ec", 
-    pass: "ugVJMxCLNejS"
+    pass: claveSmtp.value().trim()
   }
 });
 
@@ -516,7 +520,7 @@ async function dispararAlarmaFiltroSegmento(
 // ✉️ MÓDULO 3: ACTA DE RECEPCIÓN AL CLIENTE (EMAIL SMTP)
 // ============================================================================
 export const orquestadorNotificacionesTicket = onDocumentWritten(
-  "tickets/{ticketId}",
+  { document: "tickets/{ticketId}", secrets: [claveSmtp] },
   async (event) => {
     const snap = event.data;
     
@@ -556,6 +560,8 @@ export const orquestadorNotificacionesTicket = onDocumentWritten(
     // =========================================================
 
     try {
+      const transporter = crearTransporte();
+
       // 🟢 ESTADO A: INGRESO / RECEPCIÓN
       if (estadoNuevo === "recepcionFisica") {
         // 🛒 Venta de Repuesto: no se envía acuse de recepción al cliente.
