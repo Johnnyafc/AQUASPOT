@@ -195,6 +195,7 @@ class _FormularioEntregaPageState extends State<FormularioEntregaPage> {
         foregroundColor: Colors.white,
       ),
       body: BlocListener<TicketBloc, TicketState>(
+        listenWhen: TicketState.esCambioPropio,
         listener: (context, state) {
           if (state.status == TicketStatus.operationSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(

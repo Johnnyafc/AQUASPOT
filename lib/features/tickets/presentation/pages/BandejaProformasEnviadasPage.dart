@@ -153,6 +153,7 @@ class BandejaProformasEnviadasPage extends StatelessWidget {
       backgroundColor: const Color(0xFFF4F7F6),
       // ⚙️ Reemplazamos BlocBuilder por BlocConsumer para escuchar la confirmación del reporte
       body: BlocConsumer<TicketBloc, TicketState>(
+        listenWhen: TicketState.esCambioPropio,
         listener: (context, state) {
           if (state.status == TicketStatus.operationSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -188,7 +189,9 @@ class BandejaProformasEnviadasPage extends StatelessWidget {
          return ListView.builder(
             padding: const EdgeInsets.all(12),
             itemCount: tickets.length,
-            itemBuilder: (context, index) {
+            // Sin el contexto de la tarjeta: puede salir de la lista (otro
+            // usuario) con un diálogo suyo abierto.
+            itemBuilder: (_, index) {
               final ticket = tickets[index];
               
               // 🧠 Lógica de visualización para facturación

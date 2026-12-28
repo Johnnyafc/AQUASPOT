@@ -10,6 +10,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/utils/limites_foto.dart';
 
 import 'package:aquaspot_postventa/core/theme/ticket_visual_theme.dart';
 
@@ -117,7 +118,7 @@ class SelectorArchivoWidget extends StatelessWidget {
         final adjunto = await LectorArchivoUtil.deXFile(video);
         onElegido(adjunto, duracion);
       } else {
-        final foto = await picker.pickImage(source: origen, imageQuality: 70);
+        final foto = await picker.pickImage(source: origen, maxWidth: ladoMaximoFoto, maxHeight: ladoMaximoFoto, imageQuality: 70);
         if (foto == null) return;
         final adjunto = await LectorArchivoUtil.deXFile(foto, tipoContenido: 'image/jpeg');
         onElegido(adjunto, null);

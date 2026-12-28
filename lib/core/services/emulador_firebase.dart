@@ -42,11 +42,16 @@ class EmuladorFirebase {
     SemanticsBinding.instance.ensureSemantics();
   }
 
+  /// La consulta ordenada por id, del último al primero. En el emulador va sin
+  /// ordenar (no lo admite): quien la use ordena en memoria.
+  static Query<T> porIdDescendente<T>(Query<T> query) =>
+      activo ? query : query.orderBy(FieldPath.documentId, descending: true);
+
   /// Documentos por id, del último al primero. El emulador rechaza ese orden
   /// ("does not support descending key scans"), así que ahí se ordena en memoria.
   static Future<List<QueryDocumentSnapshot<T>>> docsPorIdDescendente<T>(Query<T> query) async {
     if (!activo) {
-      return (await query.orderBy(FieldPath.documentId, descending: true).get()).docs;
+      return (await porIdDescendente(query).get()).docs;
     }
     return (await query.get()).docs.toList()..sort((a, b) => b.id.compareTo(a.id));
   }

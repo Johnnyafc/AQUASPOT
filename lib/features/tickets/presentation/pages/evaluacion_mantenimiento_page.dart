@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/utils/limites_foto.dart';
 import '../../../../injection_container.dart' as di;
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
@@ -527,8 +528,8 @@ class _TarjetaActividad extends StatelessWidget {
     try {
       final picker = ImagePicker();
       final elegidas = camara
-          ? [?await picker.pickImage(source: ImageSource.camera, imageQuality: 70)]
-          : await picker.pickMultiImage(imageQuality: 70);
+          ? [?await picker.pickImage(source: ImageSource.camera, maxWidth: ladoMaximoFoto, maxHeight: ladoMaximoFoto, imageQuality: 70)]
+          : await picker.pickMultiImage(maxWidth: ladoMaximoFoto, maxHeight: ladoMaximoFoto, imageQuality: 70);
       final adjuntos = [
         for (final f in elegidas)
           ArchivoAdjunto(

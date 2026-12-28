@@ -14,6 +14,7 @@ import '../../../../core/enum/segmento_operativo.dart';
 import '../../../../core/services/emulador_firebase.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'dart:typed_data'; // <-- Ruta de tu nuevo Enum       // <-- Ruta de tu Enum de máquinas
+import '../datasources/lista_tickets_en_vivo.dart';
 import '../datasources/ticket_remote_datasource.dart';
 import '../../domain/services/codigo_requerimiento_service.dart';
 import '../../domain/services/visibilidad_segmento_service.dart';
@@ -902,6 +903,23 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
       }
       return tickets;
     });
+  }
+
+  // Misma consulta que obtenerTickets sin segmento: mientras se escucha, esa
+  // lectura la responde el SDK con lo que ya tiene. includeMetadataChanges:
+  // sin él, si el servidor solo confirma lo que había en caché, no avisa.
+  @override
+  Stream<List<TicketModel>> escucharTickets() {
+    final lista = ListaTicketsEnVivo();
+    return EmuladorFirebase.porIdDescendente(firestore.collection('tickets'))
+        .snapshots(includeMetadataChanges: true)
+        .map((snap) => lista.aplicar(
+              docs: snap.docs.map((d) => DocTicketVivo(id: d.id, datos: d.data, pendiente: d.metadata.hasPendingWrites)),
+              cambiados: {for (final c in snap.docChanges) c.doc.id},
+              deCache: snap.metadata.isFromCache,
+            ))
+        .where((tickets) => tickets != null)
+        .cast<List<TicketModel>>();
   }
 
   // NUEVO (2026-11-17): al cerrar Proceso de Trabajo, libera de stockReservado

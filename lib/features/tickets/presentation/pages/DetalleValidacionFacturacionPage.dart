@@ -16,6 +16,7 @@ class DetalleValidacionFacturacionPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocListener<TicketBloc, TicketState>(
+      listenWhen: TicketState.esCambioPropio,
       listener: (context, state) {
         // 🔄 SENSOR DE RETORNO Y RECARGA (Idéntico a Asignación de Costos)
         if (state.status == TicketStatus.operationSuccess) {

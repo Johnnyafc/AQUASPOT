@@ -18,6 +18,7 @@ import 'evaluacion_mantenimiento_page.dart';
 import 'evaluacion_tecnica_page.dart';
 import 'evaluacion_venta_repuesto_page.dart';
 import '../../../../core/theme/ticket_visual_theme.dart';
+import '../../domain/services/visibilidad_segmento_service.dart';
 
 /// Evaluaciones técnicas pendientes de un grupo: requerimientos u OT
 /// (GrupoRequerimientoService), cada uno en su tarjeta del menú.
@@ -31,6 +32,9 @@ class BandejaEvaluacionesPage extends StatefulWidget {
 }
 
 class _BandejaEvaluacionesPageState extends State<BandejaEvaluacionesPage> {
+  /// Segmento del usuario: la lista en vivo trae todos los tickets.
+  SegmentoOperativo _segmento = SegmentoOperativo.ninguno;
+
   @override
   void initState() {
     super.initState(); // ⚙️ Corregido: Un solo ciclo de inicialización.
@@ -52,6 +56,7 @@ class _BandejaEvaluacionesPageState extends State<BandejaEvaluacionesPage> {
     }
 
     // 2. DISPARAMOS EL EVENTO CON EL SEGMENTO ASIGNADO
+    _segmento = segmentoActivo;
     context.read<TicketBloc>().add(ObtenerHistorialTicketsEvent(segmento: segmentoActivo));
   }
 
@@ -94,6 +99,7 @@ class _BandejaEvaluacionesPageState extends State<BandejaEvaluacionesPage> {
             
             // ✅ FILTRO DE HARDWARE: Leemos de state.historial (la matriz que configuramos en el BLoC)
             final pendientes = state.historial.where((t) => 
+              VisibilidadSegmentoService.ve(_segmento, t) &&
               t.estadoActual == EstadoTicket.recepcionFisica && 
               t.esRegistroCompleto == true &&
               GrupoRequerimientoService.pertenece(widget.grupo, t)

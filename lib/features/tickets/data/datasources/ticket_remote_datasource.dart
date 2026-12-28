@@ -117,6 +117,10 @@ abstract class TicketRemoteDataSource {
   // Tickets activos (no anulados ni finalizados) en tiempo real.
   Stream<List<TicketModel>> escucharTicketsActivos();
 
+  // Todos los tickets en tiempo real, del último al primero. Es la misma
+  // consulta que obtenerTickets sin segmento.
+  Stream<List<TicketModel>> escucharTickets();
+
   Future<String> subirActaPdfStorage(String ticketId, Uint8List pdfBytes);
   
   // ✅ NUEVO: Sonda de extracción para el historial

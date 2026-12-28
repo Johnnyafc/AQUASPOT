@@ -21,6 +21,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/utils/limites_foto.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../widgets/check_liberacion_widget.dart';
 import '../widgets/copy_icon_button_widget.dart';
@@ -982,7 +983,7 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
       final picker = ImagePicker();
       final XFile? x = video
           ? await picker.pickVideo(source: ImageSource.camera)
-          : await picker.pickImage(source: ImageSource.camera, imageQuality: 75);
+          : await picker.pickImage(source: ImageSource.camera, maxWidth: ladoMaximoFoto, maxHeight: ladoMaximoFoto, imageQuality: 75);
       if (x == null) return;
       final bytes = await x.readAsBytes();
       final nombre = x.name.isNotEmpty
@@ -1289,6 +1290,7 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
         ],
       ),
       body: BlocListener<TicketBloc, TicketState>(
+        listenWhen: TicketState.esCambioPropio,
         listener: (context, state) {
           if (_subiendoCheck &&
               (state.status == TicketStatus.operationSuccess || state.status == TicketStatus.error)) {

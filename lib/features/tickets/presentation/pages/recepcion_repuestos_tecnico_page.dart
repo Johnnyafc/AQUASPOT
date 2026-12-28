@@ -195,6 +195,7 @@ class _RecepcionRepuestosTecnicoPageState
         widget.orden.estado == EstadoOrdenRecepcion.recibidoTotal;
 
     return BlocListener<TicketBloc, TicketState>(
+      listenWhen: TicketState.esCambioPropio,
       listener: (context, state) {
         if (state.status == TicketStatus.operationSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(

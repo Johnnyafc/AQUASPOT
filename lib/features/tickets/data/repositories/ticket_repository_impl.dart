@@ -595,6 +595,19 @@ Future<Either<Failure, String>> subirOrdenCompra(XFile file, String ticketId) as
   }
 
   @override
+  Stream<Either<Failure, List<TicketEntity>>> escucharTickets() {
+    return firebaseDataSource.escucharTickets().transform(
+          StreamTransformer.fromHandlers(
+            // List.of: una List<TicketModel> disfrazada rompe los firstWhere(orElse:).
+            handleData: (tickets, sink) =>
+                sink.add(Right<Failure, List<TicketEntity>>(List<TicketEntity>.of(tickets))),
+            handleError: (error, _, sink) =>
+                sink.add(Left<Failure, List<TicketEntity>>(ServerFailure('Error al escuchar los tickets: $error'))),
+          ),
+        );
+  }
+
+  @override
   Future<Either<Failure, void>> liberarReservaPendiente({required String ticketId}) async {
     if (await networkInfo.isConnected) {
       try {

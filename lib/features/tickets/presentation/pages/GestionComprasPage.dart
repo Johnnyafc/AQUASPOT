@@ -258,6 +258,7 @@ class _GestionComprasPageState extends State<GestionComprasPage> {
         backgroundColor: Colors.teal.shade800,
       ),
       body: BlocListener<TicketBloc, TicketState>(
+        listenWhen: TicketState.esCambioPropio,
         listener: (context, state) {
           if (state.status == TicketStatus.operationSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(

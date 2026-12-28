@@ -163,6 +163,8 @@ class MaterialesRecibidosTallerPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<TicketBloc, TicketState>(
+      listenWhen: TicketState.esCambioPropio,
+      buildWhen: TicketState.esCambioPropio,
       listener: (context, state) {
         if (state.status == TicketStatus.operationSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(

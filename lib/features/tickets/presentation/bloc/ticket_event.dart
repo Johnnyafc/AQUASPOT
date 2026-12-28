@@ -363,6 +363,33 @@ class ObtenerHistorialTicketsEvent extends TicketEvent {
   List<Object> get props => [segmento];
 }
 
+/// Abre la escucha en tiempo real para este usuario. Repetirlo no la duplica.
+class EscucharTicketsEvent extends TicketEvent {
+  final String uid;
+
+  const EscucharTicketsEvent({required this.uid});
+
+  @override
+  List<Object> get props => [uid];
+}
+
+/// Corta la escucha y vacía las listas (cierre de sesión).
+class DetenerEscuchaTicketsEvent extends TicketEvent {
+  const DetenerEscuchaTicketsEvent();
+}
+
+/// Interno del TicketBloc: llegó una lista nueva, o la escucha falló (null).
+/// [turno] identifica la escucha: lo de una ya cerrada se descarta.
+class TicketsEnVivoEvent extends TicketEvent {
+  final int turno;
+  final List<TicketEntity>? tickets;
+
+  const TicketsEnVivoEvent({required this.turno, required this.tickets});
+
+  @override
+  List<Object?> get props => [turno, tickets];
+}
+
 class SeleccionarTipoRequerimientoEvent extends TicketEvent {
   final TipoRequerimiento tipo;
 

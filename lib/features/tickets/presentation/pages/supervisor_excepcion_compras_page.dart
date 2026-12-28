@@ -11,6 +11,7 @@ import '../bloc/ticket_bloc.dart';
 import '../bloc/ticket_event.dart';
 import '../bloc/ticket_state.dart';
 import '../widgets/tarjeta_no_requiere_compras_widget.dart';
+import '../../domain/services/visibilidad_segmento_service.dart';
 
 enum FiltroExcepcionCompras { todos, requierenCompras, sinCompras }
 
@@ -22,6 +23,9 @@ class SupervisorExcepcionComprasPage extends StatefulWidget {
 }
 
 class _SupervisorExcepcionComprasPageState extends State<SupervisorExcepcionComprasPage> {
+  /// Segmento del usuario: la lista en vivo trae todos los tickets.
+  SegmentoOperativo _segmento = SegmentoOperativo.ninguno;
+
   final TextEditingController _searchController = TextEditingController();
   FiltroExcepcionCompras _filtroActivo = FiltroExcepcionCompras.todos;
   String _busquedaQuery = '';
@@ -35,6 +39,7 @@ class _SupervisorExcepcionComprasPageState extends State<SupervisorExcepcionComp
     if (authState is Authenticated) {
       segmentoActivo = authState.usuario.segmento;
     }
+    _segmento = segmentoActivo;
     context.read<TicketBloc>().add(ObtenerHistorialTicketsEvent(segmento: segmentoActivo));
   }
 
@@ -233,6 +238,7 @@ class _SupervisorExcepcionComprasPageState extends State<SupervisorExcepcionComp
         elevation: 0,
       ),
       body: BlocConsumer<TicketBloc, TicketState>(
+        listenWhen: TicketState.esCambioPropio,
         listener: (context, state) {
           if (state.status == TicketStatus.operationSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -250,6 +256,7 @@ class _SupervisorExcepcionComprasPageState extends State<SupervisorExcepcionComp
           }
 
           final ticketsActivos = state.historial.where((t) {
+            if (!VisibilidadSegmentoService.ve(_segmento, t)) return false;
             // Filtrar tickets finalizados o anulados para centrarse en los operativos
             return t.estadoActual != EstadoTicket.finalizado &&
                    t.estadoActual != EstadoTicket.anulado;
@@ -385,7 +392,9 @@ class _SupervisorExcepcionComprasPageState extends State<SupervisorExcepcionComp
                           itemCount: ticketsFinales.length,
                           itemBuilder: (context, index) {
                             final ticket = ticketsFinales[index];
-                            return _buildTicketCard(context, ticket);
+                            // Contexto de la página: la tarjeta puede salir de la lista
+                            // (otro usuario) con un diálogo suyo abierto.
+                            return _buildTicketCard(this.context, ticket);
                           },
                         ),
                       ),

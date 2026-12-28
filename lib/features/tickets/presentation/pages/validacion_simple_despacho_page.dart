@@ -83,6 +83,7 @@ class _ValidacionSimpleDespachoPageState extends State<ValidacionSimpleDespachoP
         foregroundColor: Colors.white,
       ),
       body: BlocListener<TicketBloc, TicketState>(
+        listenWhen: TicketState.esCambioPropio,
         listener: (context, state) {
           if (!_enviando) return;
           if (state.status == TicketStatus.operationSuccess) {

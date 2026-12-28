@@ -27,6 +27,8 @@ class _BandejaRecepcionBodegaPageState extends State<BandejaRecepcionBodegaPage>
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    final auth = context.read<AuthBloc>().state;
+    if (auth is Authenticated) context.read<TicketBloc>().add(EscucharTicketsEvent(uid: auth.usuario.uid));
     context.read<TicketBloc>().add(
           const ObtenerHistorialTicketsEvent(segmento: SegmentoOperativo.ninguno),
         );

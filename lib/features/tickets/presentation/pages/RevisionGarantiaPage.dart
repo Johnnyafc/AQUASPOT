@@ -34,6 +34,7 @@ class RevisionGarantiaPage extends StatelessWidget {
         foregroundColor: Colors.white,
       ),
       body: BlocListener<TicketBloc, TicketState>(
+        listenWhen: TicketState.esCambioPropio,
         listener: (context, state) {
           if (state.status == TicketStatus.operationSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(

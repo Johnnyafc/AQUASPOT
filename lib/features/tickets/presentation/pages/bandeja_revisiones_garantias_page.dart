@@ -14,6 +14,7 @@ import '../../domain/entities/ticket_entity.dart'; // ⚙️ Necesario para el e
 import '../widgets/tiempo_en_curso_widget.dart';
 import 'detalle_ticket_page.dart'; // O la página de dictamen de garantía correspondiente
 import '../../../../core/theme/ticket_visual_theme.dart';
+import '../../domain/services/visibilidad_segmento_service.dart';
 
 class BandejaRevisionesGarantiasPage extends StatefulWidget {
   const BandejaRevisionesGarantiasPage({super.key});
@@ -23,6 +24,9 @@ class BandejaRevisionesGarantiasPage extends StatefulWidget {
 }
 
 class _BandejaRevisionesGarantiasPageState extends State<BandejaRevisionesGarantiasPage> {
+  /// Segmento del usuario: la lista en vivo trae todos los tickets.
+  SegmentoOperativo _segmento = SegmentoOperativo.ninguno;
+
   @override
   void initState() {
     super.initState();
@@ -38,6 +42,7 @@ class _BandejaRevisionesGarantiasPageState extends State<BandejaRevisionesGarant
     }
 
     // 2. DISPARAMOS EL EVENTO CON EL SEGMENTO ASIGNADO
+    _segmento = segmentoActivo;
     context.read<TicketBloc>().add(ObtenerHistorialTicketsEvent(segmento: segmentoActivo));
   }
 
@@ -78,6 +83,7 @@ class _BandejaRevisionesGarantiasPageState extends State<BandejaRevisionesGarant
             
             // ✅ FILTRO DE HARDWARE ESPECÍFICO PARA GARANTÍAS
             final garantiasPendientes = state.historial.where((t) => 
+              VisibilidadSegmentoService.ve(_segmento, t) &&
               t.estadoActual == EstadoTicket.revisionGarantia
             ).toList();
 

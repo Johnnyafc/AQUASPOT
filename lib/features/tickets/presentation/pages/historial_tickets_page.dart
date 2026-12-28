@@ -246,7 +246,8 @@ class _HistorialTicketsPageState extends State<HistorialTicketsPage> {
             // ==========================================
             Expanded(
               child: BlocBuilder<TicketBloc, TicketState>(
-                buildWhen: (previous, current) => previous.status != current.status,
+                buildWhen: (previous, current) =>
+                    previous.status != current.status || previous.versionEnVivo != current.versionEnVivo,
                 builder: (context, state) {
                   
                   // 1. ESTADO DE TRABAJO (Lectura de sensores en curso)

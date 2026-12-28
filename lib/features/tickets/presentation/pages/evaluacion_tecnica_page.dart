@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:file_picker/file_picker.dart' as fp;
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/utils/limites_foto.dart';
 
 import 'package:aquaspot_postventa/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:aquaspot_postventa/features/auth/presentation/bloc/auth_state.dart';
@@ -748,14 +749,14 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
   Future<void> _agregarFoto(int indexActividad, ImageSource source) async {
     try {
       if (source == ImageSource.gallery) {
-        final List<XFile> fotos = await _imagePicker.pickMultiImage(imageQuality: 85);
+        final List<XFile> fotos = await _imagePicker.pickMultiImage(maxWidth: ladoMaximoFoto, maxHeight: ladoMaximoFoto, imageQuality: 85);
         if (fotos.isNotEmpty) {
           setState(() {
             _actividadesCaracol[indexActividad].fotos.addAll(fotos);
           });
         }
       } else {
-        final XFile? foto = await _imagePicker.pickImage(source: ImageSource.camera, imageQuality: 85);
+        final XFile? foto = await _imagePicker.pickImage(source: ImageSource.camera, maxWidth: ladoMaximoFoto, maxHeight: ladoMaximoFoto, imageQuality: 85);
         if (foto != null) {
           setState(() {
             _actividadesCaracol[indexActividad].fotos.add(foto);
@@ -900,6 +901,8 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
         ],
       ),
       body: BlocConsumer<TicketBloc, TicketState>(
+        listenWhen: TicketState.esCambioPropio,
+        buildWhen: TicketState.esCambioPropio,
         listener: (context, state) {
           if (state.status == TicketStatus.operationSuccess) {
             if (!DiagnosticoEvaluacionService.debeReaccionar(envioIniciado: _envioIniciado)) return;

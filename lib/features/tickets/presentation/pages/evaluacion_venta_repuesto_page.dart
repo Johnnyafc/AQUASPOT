@@ -267,6 +267,7 @@ class _EvaluacionVentaRepuestoPageState extends State<EvaluacionVentaRepuestoPag
         foregroundColor: Colors.white,
       ),
       body: BlocListener<TicketBloc, TicketState>(
+        listenWhen: TicketState.esCambioPropio,
         listener: (context, state) {
           if (!_enviando) return;
           if (state.status == TicketStatus.operationSuccess) {

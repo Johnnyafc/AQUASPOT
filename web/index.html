@@ -24,10 +24,34 @@
   <link rel="manifest" href="manifest.json">
 
   <!-- ⚙️ 1. DEPENDENCIAS DE FIREBASE: Sin esto, el navegador está ciego y sordo -->
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js"></script>
+
+  <!-- Pantalla de carga: se ve mientras baja la app y se quita sola con el
+       primer cuadro que dibuja Flutter. -->
+  <style>
+    body { margin: 0; background: #ffffff; }
+    #carga { position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 24px; background: #ffffff;
+      font-family: Arial, sans-serif; color: #005A9C; }
+    #carga img { width: 180px; height: auto; }
+    #carga .giro { width: 32px; height: 32px; border-radius: 50%;
+      border: 4px solid #d6e4ef; border-top-color: #005A9C; animation: giro 1s linear infinite; }
+    @keyframes giro { to { transform: rotate(360deg); } }
+  </style>
 </head>
 <body>
+  <div id="carga" role="status">
+    <img src="assets/assets/images/logo.png" alt="AQUASPOT">
+    <div class="giro"></div>
+    <div>Cargando…</div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var carga = document.getElementById('carga');
+      if (carga) carga.remove();
+    });
+  </script>
   
   <!-- ⚙️ 2. ENCLAVAMIENTO DEL SERVICE WORKER (Debe ejecutarse ANTES de Flutter) -->
   <script>

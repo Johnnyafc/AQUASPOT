@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/utils/limites_foto.dart';
 import '../../../../core/enum/rol_usuario.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
@@ -111,10 +112,10 @@ class _MantenimientoInternoFormWidgetState extends State<MantenimientoInternoFor
     try {
       final picker = ImagePicker();
       if (camara) {
-        final foto = await picker.pickImage(source: ImageSource.camera, imageQuality: 70);
+        final foto = await picker.pickImage(source: ImageSource.camera, maxWidth: ladoMaximoFoto, maxHeight: ladoMaximoFoto, imageQuality: 70);
         if (foto != null) cubit.agregarFotos([foto]);
       } else {
-        final fotos = await picker.pickMultiImage(imageQuality: 70);
+        final fotos = await picker.pickMultiImage(maxWidth: ladoMaximoFoto, maxHeight: ladoMaximoFoto, imageQuality: 70);
         if (fotos.isNotEmpty) cubit.agregarFotos(fotos);
       }
     } catch (e) {
@@ -151,7 +152,7 @@ class _MantenimientoInternoFormWidgetState extends State<MantenimientoInternoFor
     final cubit = context.read<MantenimientoInternoCubit>();
     try {
       final foto = await ImagePicker()
-          .pickImage(source: camara ? ImageSource.camera : ImageSource.gallery, imageQuality: 70);
+          .pickImage(source: camara ? ImageSource.camera : ImageSource.gallery, maxWidth: ladoMaximoFoto, maxHeight: ladoMaximoFoto, imageQuality: 70);
       if (foto != null) cubit.ponerFotoLectura(foto);
     } catch (e) {
       if (!mounted) return;

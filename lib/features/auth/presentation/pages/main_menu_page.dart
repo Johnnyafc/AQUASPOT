@@ -64,7 +64,23 @@ class MainMenuPage extends StatefulWidget {
 class _MainMenuPageState extends State<MainMenuPage> {
   int _selectedIndex = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    final auth = context.read<AuthBloc>().state;
+    if (auth is Authenticated) _escucharTickets(auth.usuario);
+  }
+
+  /// Requerimientos en tiempo real para todas las bandejas. El técnico no abre
+  /// el historial: la suya la abre su bandeja, y así no se lee de más.
+  void _escucharTickets(UsuarioEntity usuario) {
+    if (usuario.rol == RolUsuario.tecnico) return;
+    context.read<TicketBloc>().add(EscucharTicketsEvent(uid: usuario.uid));
+  }
+
   void _logout() {
+    // Antes de cerrar la sesión: sin ella, Firestore rechaza la escucha.
+    context.read<TicketBloc>().add(const DetenerEscuchaTicketsEvent());
     context.read<AuthBloc>().add(CerrarSesionEvent());
   }
 
@@ -72,7 +88,9 @@ class _MainMenuPageState extends State<MainMenuPage> {
   Widget build(BuildContext context) {
     return BlocConsumer<AuthBloc, AuthState>(
       listener: (context, state) {
+        if (state is Authenticated) _escucharTickets(state.usuario);
         if (state is Unauthenticated) {
+          context.read<TicketBloc>().add(const DetenerEscuchaTicketsEvent());
           Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
         }
       },

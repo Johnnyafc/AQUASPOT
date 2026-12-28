@@ -36,6 +36,9 @@ class TicketState extends Equatable {
   final List<String> codigoOrdenVenta;
   final List<String> codigoOrdenCompra;
 
+  /// Sube solo cuando la lista cambia por la escucha en tiempo real.
+  final int versionEnVivo;
+
   const TicketState({
     this.status = TicketStatus.initial,
     this.tickets = const [],
@@ -52,7 +55,13 @@ class TicketState extends Equatable {
     this.codigoOrdenCompra = const [],
     this.tipoGarantia = TipoGarantia.pendiente,
     this.responsableFacturacion=ResponsableFacturacion.cliente,
+    this.versionEnVivo = 0,
   });
+
+  /// Para `listenWhen` / `buildWhen`: falso si el cambio llegó de otro usuario.
+  /// Sin esto, un aviso en vivo repetiría el mensaje (o el cierre de pantalla)
+  /// de la última operación, porque el status sigue siendo el mismo.
+  static bool esCambioPropio(TicketState antes, TicketState ahora) => antes.versionEnVivo == ahora.versionEnVivo;
 
   // ⚙️ INYECTE ESTO EN SU TicketState
 bool get esSeleccionValida {
@@ -92,6 +101,7 @@ bool get esSeleccionValida {
     List<String>? codigoOrdenVenta,
     List<String>? codigoOrdenCompra,
     TipoGarantia? tipoGarantia,
+    int? versionEnVivo,
   }) {
     return TicketState(
       status: status ?? this.status,
@@ -108,6 +118,7 @@ bool get esSeleccionValida {
       codigoOrdenVenta: codigoOrdenVenta ?? this.codigoOrdenVenta,
       codigoOrdenCompra: codigoOrdenCompra ?? this.codigoOrdenCompra,
       tipoGarantia: tipoGarantia ?? this.tipoGarantia,
+      versionEnVivo: versionEnVivo ?? this.versionEnVivo,
     );
   }
 
@@ -127,5 +138,6 @@ bool get esSeleccionValida {
         codigoOrdenVenta,
         codigoOrdenCompra,
         tipoGarantia,
+        versionEnVivo,
       ];
 }

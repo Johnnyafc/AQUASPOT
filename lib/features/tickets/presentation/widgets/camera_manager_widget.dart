@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../core/utils/limites_foto.dart';
 import '../../../../core/utils/media_helper.dart';
 
 class CameraManagerWidget extends StatelessWidget {
@@ -30,7 +31,15 @@ class CameraManagerWidget extends StatelessWidget {
         // la compresión la hacemos nosotros después con MediaHelper, una
         // vez confirmado que el archivo terminó de escribirse en disco
         // (ver _esperarArchivoDeCamaraListo más abajo).
-        archivo = await picker.pickImage(source: source);
+        // En Web MediaHelper no comprime: ahí la achica el propio selector.
+        archivo = kIsWeb
+            ? await picker.pickImage(
+                source: source,
+                maxWidth: ladoMaximoFoto,
+                maxHeight: ladoMaximoFoto,
+                imageQuality: 80,
+              )
+            : await picker.pickImage(source: source);
       }
 
       if (archivo != null) {

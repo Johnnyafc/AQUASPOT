@@ -105,6 +105,7 @@ class _BandejaDespachoBodegaPageState extends State<BandejaDespachoBodegaPage> {
         foregroundColor: Colors.white,
       ),
       body: BlocConsumer<TicketBloc, TicketState>(
+        listenWhen: TicketState.esCambioPropio,
         listener: (context, state) {
           if (!_esperandoPicking) return;
           if (state.status == TicketStatus.operationSuccess || state.status == TicketStatus.error) {

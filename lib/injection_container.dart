@@ -42,7 +42,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
-import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 
 import 'core/services/emulador_firebase.dart';
@@ -64,6 +63,7 @@ import 'features/tickets/domain/usecases/subir_acta_pdf_usecase.dart';
 import 'features/tickets/domain/usecases/notificar_y_generar_acta_usecase.dart';
 import 'features/tickets/domain/usecases/obtener_clientes_usecase.dart';
 import 'features/tickets/domain/usecases/obtener_tickets_usecase.dart'; 
+import 'features/tickets/domain/usecases/escuchar_tickets_usecase.dart';
 import 'features/tickets/domain/usecases/generar_acta_pdf_usecase.dart';
 import 'features/tickets/presentation/bloc/ticket_bloc.dart';
 
@@ -157,14 +157,13 @@ Future<void> init() async {
   sl.registerLazySingleton(() => firestore);
   sl.registerLazySingleton(() => firebaseAuth);
   sl.registerLazySingleton(() => Dio());
-  sl.registerLazySingleton(() => InternetConnectionChecker.createInstance());
   sl.registerLazySingleton(() => FirebaseStorage.instance);
 
   // ===========================================================================
   // 2. CORE (Servicios de Infraestructura Base)
   // ===========================================================================
   sl.registerLazySingleton<NetworkInfo>(
-      () => EmuladorFirebase.activo ? const RedEmulador() : NetworkInfoImpl(sl()));
+      () => EmuladorFirebase.activo ? const RedEmulador() : NetworkInfoImpl.conDio(sl()));
   sl.registerLazySingleton(() => PdfService());
 
   // ===========================================================================
@@ -294,6 +293,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => ActualizarTicketUseCase(sl()));
   sl.registerLazySingleton(() => NotificarYGenerarActaUseCase(sl()));
   sl.registerLazySingleton(() => ObtenerTicketsUseCase(sl()));
+  sl.registerLazySingleton(() => EscucharTicketsUseCase(sl()));
   sl.registerLazySingleton(() => ObtenerTicketPorIdUseCase(sl())); 
   sl.registerLazySingleton(() => SubirEvidenciaUseCase(sl()));
   sl.registerLazySingleton(() => SubirActaPdfUseCase(sl())); 
@@ -364,6 +364,7 @@ sl.registerLazySingleton(() => EscucharEstadoExcelUseCase(sl()));
         actualizarTicket: sl(),
         notificarYGenerarActa: sl(),
         obtenerTickets: sl(),
+        escucharTickets: sl(),
         subirEvidenciaUseCase: sl(),
         subirActaPdfUseCase: sl(), 
         generarActaPdfUseCase: sl(), 

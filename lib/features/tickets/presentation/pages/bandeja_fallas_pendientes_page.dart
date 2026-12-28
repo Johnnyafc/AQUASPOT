@@ -22,6 +22,7 @@ import '../bloc/ticket_state.dart';
 import '../../../../core/theme/ticket_visual_theme.dart';
 import '../../domain/entities/ticket_entity.dart';
 import 'agregar_diagnostico_falla_page.dart';
+import '../../domain/services/visibilidad_segmento_service.dart';
 
 class BandejaFallasPendientesPage extends StatefulWidget {
   const BandejaFallasPendientesPage({super.key});
@@ -31,6 +32,9 @@ class BandejaFallasPendientesPage extends StatefulWidget {
 }
 
 class _BandejaFallasPendientesPageState extends State<BandejaFallasPendientesPage> {
+  /// Segmento del usuario: la lista en vivo trae todos los tickets.
+  SegmentoOperativo _segmento = SegmentoOperativo.ninguno;
+
   @override
   void initState() {
     super.initState();
@@ -46,6 +50,7 @@ class _BandejaFallasPendientesPageState extends State<BandejaFallasPendientesPag
     }
 
     // 2. DISPARAMOS EL EVENTO CON EL SEGMENTO ASIGNADO (misma partición que el resto de bandejas de supervisión)
+    _segmento = segmentoActivo;
     context.read<TicketBloc>().add(ObtenerHistorialTicketsEvent(segmento: segmentoActivo));
   }
 
@@ -97,6 +102,7 @@ class _BandejaFallasPendientesPageState extends State<BandejaFallasPendientesPag
             // se guarda en la ronda vigente con todas sus fallas con razón.
             // Ventas de repuesto y anulados no llevan diagnóstico de fallas.
             final pendientes = state.historial.where((t) {
+              if (!VisibilidadSegmentoService.ve(_segmento, t)) return false;
               if (t.tipoRequerimiento == TipoRequerimiento.ventaRepuesto) return false;
               if (t.esMantenimientoInterno) return false; // aún sin flujo de diagnóstico
               if (t.estadoActual == EstadoTicket.anulado) return false;

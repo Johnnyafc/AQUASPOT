@@ -9,6 +9,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/utils/limites_foto.dart';
 
 class EvidenciaRetiroWidget extends StatelessWidget {
   final List<XFile> fotosHojaFirmada;
@@ -90,10 +91,10 @@ class _SeccionFotos extends StatelessWidget {
     try {
       final picker = ImagePicker();
       if (origen == ImageSource.gallery) {
-        final nuevas = await picker.pickMultiImage(imageQuality: 80);
+        final nuevas = await picker.pickMultiImage(maxWidth: ladoMaximoFoto, maxHeight: ladoMaximoFoto, imageQuality: 80);
         if (nuevas.isNotEmpty) onCambio([...fotos, ...nuevas]);
       } else {
-        final nueva = await picker.pickImage(source: ImageSource.camera, imageQuality: 80);
+        final nueva = await picker.pickImage(source: ImageSource.camera, maxWidth: ladoMaximoFoto, maxHeight: ladoMaximoFoto, imageQuality: 80);
         if (nueva != null) onCambio([...fotos, nueva]);
       }
     } catch (e) {

@@ -1029,6 +1029,7 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
       appBar: AppBar(title: Text('Cotización: ${widget.ticket.id}'), backgroundColor: Colors.green),
       // 🔧 CIRCUITO LIMPIO: Un solo sensor conectado directamente al flujo principal
       body: BlocListener<TicketBloc, TicketState>(
+        listenWhen: TicketState.esCambioPropio,
         listener: (context, state) {
           if (state.status == TicketStatus.operationSuccess) { 
             final msg = state.message.isNotEmpty 
@@ -1422,6 +1423,7 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
     final sinStock = lineas.where((l) => !l.tieneStockSuficiente).length;
 
     return BlocListener<TicketBloc, TicketState>(
+      listenWhen: TicketState.esCambioPropio,
       listener: (context, state) {
         if (!_guardandoVenta) return;
         if (state.status == TicketStatus.operationSuccess) {

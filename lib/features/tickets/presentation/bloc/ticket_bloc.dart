@@ -40,6 +40,7 @@ import '../../domain/usecases/crear_ticket_usecase.dart';
 import '../../domain/usecases/notificar_y_generar_acta_usecase.dart';
 import '../../domain/usecases/obtener_clientes_usecase.dart';
 import '../../domain/usecases/obtener_tickets_usecase.dart'; 
+import '../../domain/usecases/escuchar_tickets_usecase.dart';
 import '../../domain/usecases/ActualizarTicketUseCase.dart'; 
 import '../../domain/usecases/subir_evidencia_usecase.dart'; 
 import '../../domain/usecases/subir_acta_pdf_usecase.dart';
@@ -71,6 +72,7 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
   final CrearTicketUseCase crearTicket;
   final NotificarYGenerarActaUseCase notificarYGenerarActa;
   final ObtenerTicketsUseCase obtenerTickets; 
+  final EscucharTicketsUseCase escucharTickets;
   final ActualizarTicketUseCase actualizarTicket;
   final SubirEvidenciaUseCase subirEvidenciaUseCase; 
   final SubirActaPdfUseCase subirActaPdfUseCase;
@@ -96,6 +98,7 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
     required this.crearTicket,
     required this.notificarYGenerarActa,
     required this.obtenerTickets,
+    required this.escucharTickets,
     required this.actualizarTicket,
     required this.subirEvidenciaUseCase,
     required this.subirActaPdfUseCase,
@@ -127,6 +130,9 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
     on<ActualizarEvaluacionEvent>(_onActualizarEvaluacion);
     on<NotificarYGenerarActaEvent>(_onNotificarYGenerarActa);
     on<ObtenerHistorialTicketsEvent>(_onObtenerHistorialTickets);
+    on<EscucharTicketsEvent>(_onEscucharTickets);
+    on<DetenerEscuchaTicketsEvent>(_onDetenerEscuchaTickets);
+    on<TicketsEnVivoEvent>(_onTicketsEnVivo);
     on<ConfirmarRecepcionEvent>(_onConfirmarRecepcion);
     on<SubirEvidenciaEvent>(_onSubirEvidencia);
     on<SeleccionarTipoRequerimientoEvent>(_onSeleccionarTipoRequerimiento);
@@ -1640,11 +1646,111 @@ Future<TicketEntity?> _agregarCambiosMateriales(String ticketId, List<CambioMate
   }
 
 
+  // ==========================================
+  // TIEMPO REAL: una sola escucha por sesión
+  // ==========================================
+  /// Esperas antes de reabrir una escucha que falló. Agotadas, la reabre la
+  /// siguiente carga manual.
+  static const List<Duration> esperasReintento = [Duration(seconds: 5), Duration(seconds: 30), Duration(minutes: 2)];
+
+  StreamSubscription<Either<Failure, List<TicketEntity>>>? _escucha;
+  Timer? _reintento;
+  String? _uidEscucha;
+  int _turnoEscucha = 0;
+  int _fallosEscucha = 0;
+  bool _enVivo = false; // la lista del estado ya es la de la escucha
+
+  void _abrirEscucha() {
+    _cerrarEscucha();
+    final turno = _turnoEscucha;
+    _escucha = escucharTickets().listen((resultado) {
+      if (isClosed) return;
+      add(TicketsEnVivoEvent(turno: turno, tickets: resultado.fold((_) => null, (lista) => lista)));
+    });
+  }
+
+  void _cerrarEscucha() {
+    _turnoEscucha++;
+    _reintento?.cancel();
+    _reintento = null;
+    unawaited(_escucha?.cancel());
+    _escucha = null;
+    _enVivo = false;
+  }
+
+  void _onEscucharTickets(EscucharTicketsEvent event, Emitter<TicketState> emit) {
+    final mismoUsuario = _uidEscucha == event.uid;
+    if (mismoUsuario && (_escucha != null || _reintento != null)) return;
+    if (!mismoUsuario && _uidEscucha != null) _vaciarListas(emit);
+    _uidEscucha = event.uid;
+    _fallosEscucha = 0;
+    _abrirEscucha();
+  }
+
+  void _onDetenerEscuchaTickets(DetenerEscuchaTicketsEvent event, Emitter<TicketState> emit) {
+    if (_uidEscucha == null) return;
+    _uidEscucha = null;
+    _cerrarEscucha();
+    _vaciarListas(emit);
+  }
+
+  void _vaciarListas(Emitter<TicketState> emit) => emit(state.copyWith(
+        status: TicketStatus.initial,
+        historial: const [],
+        tickets: const [],
+        versionEnVivo: state.versionEnVivo + 1,
+      ));
+
+  /// Solo cambia las listas: ni mensaje, ni currentTicket, ni una operación en
+  /// curso, para no afectar un formulario abierto.
+  void _onTicketsEnVivo(TicketsEnVivoEvent event, Emitter<TicketState> emit) {
+    if (event.turno != _turnoEscucha) return;
+    final lista = event.tickets;
+    if (lista == null) {
+      _cerrarEscucha();
+      if (_fallosEscucha < esperasReintento.length) {
+        _reintento = Timer(esperasReintento[_fallosEscucha++], _abrirEscucha);
+      }
+      return;
+    }
+    _enVivo = true;
+    _fallosEscucha = 0;
+    final sinCargar = state.status == TicketStatus.initial ||
+        (state.status == TicketStatus.error && state.historial.isEmpty);
+    emit(state.copyWith(
+      status: sinCargar ? TicketStatus.loaded : state.status,
+      historial: lista,
+      tickets: lista,
+      versionEnVivo: state.versionEnVivo + 1,
+    ));
+  }
+
+  @override
+  Future<void> close() {
+    _cerrarEscucha();
+    return super.close();
+  }
+
   Future<void> _onObtenerHistorialTickets(ObtenerHistorialTicketsEvent event, Emitter<TicketState> emit) async {
+    // Con la escucha activa la lista ya está al día: no se vuelve a leer.
+    if (_enVivo) {
+      emit(state.copyWith(status: TicketStatus.loaded));
+      return;
+    }
+    if (_uidEscucha != null && _escucha == null && _reintento == null) {
+      _fallosEscucha = 0;
+      _abrirEscucha();
+    }
+    final uidAlPedir = _uidEscucha;
     emit(state.copyWith(status: TicketStatus.loading, message: 'Consultando telemetría histórica...'));
 
     // Asumo que tu evento o caso de uso tiene la lógica para traer el historial
     final result = await obtenerTickets(event.segmento); // Pásale los parámetros de segmento si los requiere
+    if (uidAlPedir != _uidEscucha) return; // cambió la sesión mientras se leía
+    if (_enVivo) {
+      emit(state.copyWith(status: TicketStatus.loaded));
+      return;
+    }
 
     result.fold(
       (failure) => emit(state.copyWith(
@@ -2059,8 +2165,8 @@ Future<void> _onCrearTicket(CrearTicketEvent event, Emitter<TicketState> emit) a
           message: esOperacionEnCampo 
             ? '✅ $idReal registrado. Agendamiento de campo solicitado.'
             : '✅ $idReal registrado. El servidor despachará el acta.',
-          historial: [ticketGuardado, ...state.historial],
-          tickets: [ticketGuardado, ...state.tickets],
+          historial: [ticketGuardado, ...state.historial.where((t) => t.id != ticketGuardado.id)],
+          tickets: [ticketGuardado, ...state.tickets.where((t) => t.id != ticketGuardado.id)],
           currentTicket: ticketGuardado,
           pdfBytes: bytesGenerados, // Será null si es campo, la UI debe manejar esto
         ));
@@ -2082,16 +2188,16 @@ Future<void> _onCrearTicket(CrearTicketEvent event, Emitter<TicketState> emit) a
       emit(state.copyWith(
         status: TicketStatus.operationSuccess, 
         message: '⚠️ $idReal guardado INCOMPLETO. Pendiente taller.',
-        historial: [ticketParcialActualizado, ...state.historial],
-        tickets: [ticketParcialActualizado, ...state.tickets],
+        historial: [ticketParcialActualizado, ...state.historial.where((t) => t.id != ticketParcialActualizado.id)],
+        tickets: [ticketParcialActualizado, ...state.tickets.where((t) => t.id != ticketParcialActualizado.id)],
         currentTicket: ticketParcialActualizado,
       ));
     } else {
        emit(state.copyWith(
         status: TicketStatus.operationSuccess, 
         message: '⚠️ $idReal guardado INCOMPLETO. Pendiente taller.',
-        historial: [ticketOficial, ...state.historial],
-        tickets: [ticketOficial, ...state.tickets],
+        historial: [ticketOficial, ...state.historial.where((t) => t.id != ticketOficial.id)],
+        tickets: [ticketOficial, ...state.tickets.where((t) => t.id != ticketOficial.id)],
         currentTicket: ticketOficial,
       ));
     }
@@ -2214,8 +2320,8 @@ Future<void> _onCrearVentaRepuesto(CrearVentaRepuestoEvent event, Emitter<Ticket
     (ticketGuardado) => emit(state.copyWith(
       status: TicketStatus.operationSuccess,
       message: '✅ $idReal registrado → ${estadoDestino.nombreLegible}.',
-      historial: [ticketGuardado, ...state.historial],
-      tickets: [ticketGuardado, ...state.tickets],
+      historial: [ticketGuardado, ...state.historial.where((t) => t.id != ticketGuardado.id)],
+      tickets: [ticketGuardado, ...state.tickets.where((t) => t.id != ticketGuardado.id)],
       currentTicket: ticketGuardado,
     )),
   );

@@ -192,6 +192,7 @@ class _ModificarTicketPageState extends State<ModificarTicketPage> {
         foregroundColor: Colors.white,
       ),
       body: BlocConsumer<TicketBloc, TicketState>(
+        listenWhen: TicketState.esCambioPropio,
         listener: (context, state) {
           if (!_enviando) return;
           if (state.status == TicketStatus.operationSuccess) {

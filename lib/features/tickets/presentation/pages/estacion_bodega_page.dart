@@ -80,6 +80,7 @@ class EstacionBodegaPage extends StatelessWidget {
       ),
       // 🛡️ Bucle de retroalimentación del BLoC
       body: BlocListener<TicketBloc, TicketState>(
+        listenWhen: TicketState.esCambioPropio,
         listener: (context, state) {
           if (state.status == TicketStatus.operationSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(

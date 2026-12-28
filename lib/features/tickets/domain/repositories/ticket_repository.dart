@@ -87,6 +87,9 @@ abstract class ITicketRepository {
   /// Tickets activos (no anulados ni finalizados) en tiempo real.
   Stream<Either<Failure, List<TicketEntity>>> escucharTicketsActivos();
 
+  /// Todos los tickets en tiempo real, del último al primero.
+  Stream<Either<Failure, List<TicketEntity>>> escucharTickets();
+
   
   Future<Either<Failure, TicketEntity>> notificarYGenerarActa(TicketEntity ticket);
   // Añade esta línea dentro de tu abstract class TicketRepository:

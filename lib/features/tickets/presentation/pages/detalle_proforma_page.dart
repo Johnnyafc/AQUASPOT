@@ -194,6 +194,7 @@ void _mostrarDialogoAccion(BuildContext context, String accion) {
 @override
   Widget build(BuildContext context) {
     return BlocListener<TicketBloc, TicketState>(
+      listenWhen: TicketState.esCambioPropio,
       listener: (context, state) {
         if (state.status == TicketStatus.operationSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(

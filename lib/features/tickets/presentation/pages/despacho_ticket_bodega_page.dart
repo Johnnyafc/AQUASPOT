@@ -5,6 +5,7 @@ import '../../domain/services/resumen_mantenimiento_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/utils/limites_foto.dart';
 import 'package:printing/printing.dart';
 import '../../domain/entities/ticket_entity.dart';
 import '../../domain/entities/item_despacho_bodega_entity.dart';
@@ -686,6 +687,7 @@ class _DespachoTicketBodegaPageState extends State<DespachoTicketBodegaPage>
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<TicketBloc, TicketState>(
+      listenWhen: TicketState.esCambioPropio,
       listener: (context, state) {
         if (state.status == TicketStatus.operationSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -1053,7 +1055,7 @@ class _DespachoTicketBodegaPageState extends State<DespachoTicketBodegaPage>
                     onPressed: () async {
                       final foto = await _picker.pickImage(
                         source: ImageSource.camera,
-                        imageQuality: 80,
+                        maxWidth: ladoMaximoFoto, maxHeight: ladoMaximoFoto, imageQuality: 80,
                       );
                       if (foto != null) {
                         setState(() {
@@ -1075,7 +1077,7 @@ class _DespachoTicketBodegaPageState extends State<DespachoTicketBodegaPage>
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     ),
                     onPressed: () async {
-                      final fotos = await _picker.pickMultiImage(imageQuality: 80);
+                      final fotos = await _picker.pickMultiImage(maxWidth: ladoMaximoFoto, maxHeight: ladoMaximoFoto, imageQuality: 80);
                       if (fotos.isNotEmpty) {
                         setState(() {
                           _fotosRegularizacion.addAll(fotos);
@@ -1936,7 +1938,7 @@ class _ModalCargaEvidenciasState extends State<_ModalCargaEvidencias> {
                         onPressed: () async {
                           final foto = await _picker.pickImage(
                             source: ImageSource.camera,
-                            imageQuality: 80,
+                            maxWidth: ladoMaximoFoto, maxHeight: ladoMaximoFoto, imageQuality: 80,
                           );
                           if (foto != null) {
                             setState(() => _fotos.add(foto));
@@ -1956,7 +1958,7 @@ class _ModalCargaEvidenciasState extends State<_ModalCargaEvidencias> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         ),
                         onPressed: () async {
-                          final fotos = await _picker.pickMultiImage(imageQuality: 80);
+                          final fotos = await _picker.pickMultiImage(maxWidth: ladoMaximoFoto, maxHeight: ladoMaximoFoto, imageQuality: 80);
                           if (fotos.isNotEmpty) {
                             setState(() => _fotos.addAll(fotos));
                           }

@@ -4,6 +4,7 @@ import 'package:aquaspot_postventa/core/services/borrador_storage_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/utils/limites_foto.dart';
 
 import '../bloc/ticket_bloc.dart';
 import '../bloc/ticket_event.dart';
@@ -386,7 +387,7 @@ class _CreacionTicketPageState extends State<CreacionTicketPage> {
     try {
       final ImagePicker picker = ImagePicker();
       final List<XFile> fotos = await picker.pickMultiImage(
-        imageQuality: 70,
+        maxWidth: ladoMaximoFoto, maxHeight: ladoMaximoFoto, imageQuality: 70,
       );
 
       if (fotos.isNotEmpty) {

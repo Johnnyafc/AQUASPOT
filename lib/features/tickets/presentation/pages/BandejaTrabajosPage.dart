@@ -14,6 +14,7 @@ import '../../../inventario/presentation/bloc/inventario_bloc.dart';
 import '../../../inventario/presentation/bloc/inventario_state.dart';
 import '../../domain/services/flujo_reportes_automaticos_service.dart';
 import '../../domain/services/grupo_requerimiento_service.dart';
+import '../../domain/services/visibilidad_segmento_service.dart';
 import '../widgets/resumen_mantenimiento_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -81,6 +82,7 @@ class _BandejaTrabajosPageState extends State<BandejaTrabajosPage> {
       ),
       body: SafeArea(
         child: BlocConsumer<TicketBloc, TicketState>(
+          listenWhen: TicketState.esCambioPropio,
           listener: (context, state) {
             if (state.status == TicketStatus.operationSuccess) {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -115,6 +117,8 @@ class _BandejaTrabajosPageState extends State<BandejaTrabajosPage> {
 
             final ticketsTrabajo = listaAProcesar.where((t) {
               if (!GrupoRequerimientoService.pertenece(widget.grupo, t)) return false;
+              // La lista en vivo trae los tickets de todos los segmentos.
+              if (!VisibilidadSegmentoService.ve(_segmentoUsuario, t)) return false;
               return FlujoReportesAutomaticosService.estaEnProcesoDeTrabajo(t);
             }).toList();
 
@@ -140,7 +144,9 @@ class _BandejaTrabajosPageState extends State<BandejaTrabajosPage> {
                           itemCount: ticketsTrabajo.length,
                           itemBuilder: (context, index) {
                             final ticket = ticketsTrabajo[index];
-                            return _buildTicketCard(context, ticket);
+                            // Contexto de la página: la tarjeta puede salir de la lista
+                            // (otro usuario) con un diálogo suyo abierto.
+                            return _buildTicketCard(this.context, ticket);
                           },
                         ),
                       ),
