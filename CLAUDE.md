@@ -31,7 +31,7 @@ arranque con la misma memoria, sin tener que repetir todo desde cero.
 6. **Flutter SÍ está disponible en Claude Code en la máquina del usuario**
    (`C:\srclutter`): verificar siempre con `flutter analyze` (0 errores;
    hay ~149 avisos previos) y `flutter test`. Las Cloud Functions se compilan
-   con `npm run build` en `functions/`; el despliegue lo hace el usuario.
+   con `npm run build` en `functions/`; el despliegue va por la regla 14.
    (En Cowork / la nube NO hay Flutter.)
 7. Toda edición debe ser quirúrgica: leer el archivo antes de tocarlo,
    verificar que el string a reemplazar es único antes de escribir, revisar
@@ -104,6 +104,18 @@ arranque con la misma memoria, sin tener que repetir todo desde cero.
     empezaron (los Caracol antiguos siempre lo usaron). Para habilitarlo en
     otro equipo se cambia solo esa regla.
 
+14. **Despliegues al proyecto real (desde 2026-12-23).** Reglas de Firestore,
+    Cloud Functions y producción se publican **solo** con
+    `.github/workflows/desplegar.yml`, subiendo una etiqueta
+    `desplegar-reglas-…`, `desplegar-functions-…` o `desplegar-produccion-…`.
+    - Cada etiqueta necesita una autorización explícita del dueño en ese
+      mismo turno, que diga qué se publica. Aprobar un commit o un push no
+      autoriza un despliegue.
+    - La aprobación en el entorno `produccion` de GitHub la da **solo el
+      dueño**: Claude nunca la aprueba ni cambia la protección del entorno.
+    - `firestore.rules` del repositorio es la fuente de las reglas: no
+      editarlas a mano en la consola, porque el siguiente despliegue las pisa.
+
 ## Estado del repositorio (actualizado 2026-10-27)
 
 Último commit de código: `7e3a87e` (rama `aquaspot_optimizado`). Lo trabajado
@@ -113,7 +125,8 @@ hasta el 27/10/2026 está **commiteado y subido**. Verificación al cierre:
 
 **Link de prueba "desarrollo":** cada push a `aquaspot_optimizado` lo
 publica solo (GitHub Actions → canal `desarrollo` de Firebase Hosting; usa la
-base de datos REAL). `prueba-rapida` y producción son **intocables**.
+base de datos REAL). `prueba-rapida` es **intocable**; producción
+solo se publica por la regla 14.
 
 **Agentes** en `.claude/agents/`: `tester` → `revisor` después de cada cambio.
 
