@@ -292,7 +292,6 @@ class _DashboardViewState extends State<_DashboardView> {
       case 'fallaReportada': va = a.fallaReportada; vb = b.fallaReportada; break;
       case 'lugarAtencion': va = a.lugarAtencion; vb = b.lugarAtencion; break;
       case 'sede': va = a.sede; vb = b.sede; break;
-      case 'tipoGarantia': va = a.tipoGarantia ?? ''; vb = b.tipoGarantia ?? ''; break;
       case 'fecha_creacion': va = a.fechaCreacion; vb = b.fechaCreacion; break;
       case 'fecha_actualizacion': va = a.fechaActualizacion; vb = b.fechaActualizacion; break;
       case 'dias_totales': va = a.diasTotales; vb = b.diasTotales; break;
@@ -547,22 +546,6 @@ class _DashboardViewState extends State<_DashboardView> {
             onCambio: (s) => cubit.establecer(CategoriaFiltroDashboard.equipo, s),
           ),
           FiltroMultiseleccionWidget(
-            etiqueta: 'Requerimiento',
-            opciones: FiltroDashboardService.opcionesDisponibles(
-              datos.resumen,
-              filtro,
-              CategoriaFiltroDashboard.requerimiento,
-              _valores,
-              desde: _fechaDesde,
-              hasta: _fechaHasta,
-              modificadoDesde: _modDesde,
-              modificadoHasta: _modHasta,
-              soloPosterioresATrabajo: _soloPosteriores,
-            ),
-            seleccionados: filtro.valores(CategoriaFiltroDashboard.requerimiento),
-            onCambio: (s) => cubit.establecer(CategoriaFiltroDashboard.requerimiento, s),
-          ),
-          FiltroMultiseleccionWidget(
             etiqueta: 'Sede',
             opciones: FiltroDashboardService.opcionesDisponibles(
               datos.resumen,
@@ -577,23 +560,6 @@ class _DashboardViewState extends State<_DashboardView> {
             ),
             seleccionados: filtro.valores(CategoriaFiltroDashboard.sede),
             onCambio: (s) => cubit.establecer(CategoriaFiltroDashboard.sede, s),
-          ),
-          FiltroMultiseleccionWidget(
-            etiqueta: 'Garantía',
-            opciones: FiltroDashboardService.opcionesDisponibles(
-              datos.resumen,
-              filtro,
-              CategoriaFiltroDashboard.garantia,
-              _valores,
-              desde: _fechaDesde,
-              hasta: _fechaHasta,
-              modificadoDesde: _modDesde,
-              modificadoHasta: _modHasta,
-              soloPosterioresATrabajo: _soloPosteriores,
-              catalogoFijo: datos.tiposGarantia,
-            ),
-            seleccionados: filtro.valores(CategoriaFiltroDashboard.garantia),
-            onCambio: (s) => cubit.establecer(CategoriaFiltroDashboard.garantia, s),
           ),
           FiltroMultiseleccionWidget(
             etiqueta: 'Estado',
@@ -1916,7 +1882,6 @@ class _DashboardViewState extends State<_DashboardView> {
     _ColumnaTabla('Falla reportada', 220, 'fallaReportada'),
     _ColumnaTabla('Lugar', 90, 'lugarAtencion'),
     _ColumnaTabla('Sede', 90, 'sede'),
-    _ColumnaTabla('Tipo de garantía', 130, 'tipoGarantia'),
     _ColumnaTabla('Creación', 130, 'fecha_creacion'),
     _ColumnaTabla('Últ. actualización', 150, 'fecha_actualizacion'),
     _ColumnaTabla('Días', 70, 'dias_totales'),
@@ -2081,12 +2046,11 @@ class _DashboardViewState extends State<_DashboardView> {
           _celda(columnas[4].ancho, texto: r.fallaReportada),
           _celda(columnas[5].ancho, texto: r.lugarAtencion),
           _celda(columnas[6].ancho, texto: r.sede),
-          _celda(columnas[7].ancho, texto: r.tipoGarantia ?? ''),
-          _celda(columnas[8].ancho, texto: _fmtFechaHora(r.fechaCreacion)),
-          _celda(columnas[9].ancho, texto: _fmtFechaHora(r.fechaActualizacion)),
-          _celda(columnas[10].ancho, texto: r.diasTotales.toString()),
-          _celda(columnas[11].ancho, texto: r.numPasos.toString()),
-          _celda(columnas[12].ancho, child: _pillEstado(r.estadoNombre)),
+          _celda(columnas[7].ancho, texto: _fmtFechaHora(r.fechaCreacion)),
+          _celda(columnas[8].ancho, texto: _fmtFechaHora(r.fechaActualizacion)),
+          _celda(columnas[9].ancho, texto: r.diasTotales.toString()),
+          _celda(columnas[10].ancho, texto: r.numPasos.toString()),
+          _celda(columnas[11].ancho, child: _pillEstado(r.estadoNombre)),
           // 🆕 Columnas de documentos (solo las que se agregaron para este
           // conjunto de datos — ver _columnasPara).
           for (final col in columnas.skip(_columnasBase.length))
