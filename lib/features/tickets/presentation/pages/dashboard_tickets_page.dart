@@ -29,6 +29,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:printing/printing.dart';
 import '../../domain/entities/ticket_entity.dart';
+import '../../domain/services/analisis_tiempos_dashboard_service.dart';
 import '../../domain/services/indicadores_postventa_service.dart';
 import '../../domain/services/fallas_por_parte_service.dart';
 import '../../domain/services/tendencia_creacion_service.dart';
@@ -38,6 +39,7 @@ import '../bloc/dashboard_bloc.dart';
 import '../bloc/dashboard_event.dart';
 import '../bloc/dashboard_state.dart';
 import '../bloc/filtro_dashboard_cubit.dart';
+import '../widgets/dias_por_etapa_widget.dart';
 import '../widgets/filtro_multiseleccion_widget.dart';
 import '../widgets/filtros_flotantes_widget.dart';
 import '../../domain/entities/filtro_dashboard_entity.dart';
@@ -50,6 +52,7 @@ import '../../../../core/enum/ticket_enums.dart';
 import '../../domain/entities/horas_hombre_dashboard_entity.dart';
 import '../../domain/services/horas_hombre_dashboard_service.dart';
 import '../../domain/services/permisos_costos_service.dart';
+import '../widgets/linea_mensual_widget.dart';
 import '../widgets/seccion_mano_de_obra_widget.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
@@ -189,6 +192,10 @@ class _DashboardViewState extends State<_DashboardView> {
   DateTime? _semanaTendencia;
   // ⏱️ Procesos desplegados en "Tiempo promedio por proceso" (ver sus partes).
   final Set<String> _procesosExpandidos = {};
+  // 🔴 Punto elegido en "Días por etapa": filtra el resto del dashboard.
+  String? _ticketSel;
+  String? _etapaSel;
+  final GlobalKey _claveDiasEtapa = GlobalKey();
 
   FiltroDashboard get _filtro => context.read<FiltroDashboardCubit>().state;
 
@@ -214,6 +221,8 @@ class _DashboardViewState extends State<_DashboardView> {
       _parteSel = null;
       _mesTendencia = null;
       _semanaTendencia = null;
+      _ticketSel = null;
+      _etapaSel = null;
     });
   }
 
@@ -1087,6 +1096,103 @@ class _DashboardViewState extends State<_DashboardView> {
     ]);
   }
 
+  // =========================================================================
+  // 📈 DÍAS POR ETAPA Y LÍNEAS POR MES
+  // =========================================================================
+
+  /// Elige (o quita, con null) el ticket del gráfico "Días por etapa". Lo que
+  /// está encima cambia de alto al filtrar: se corrige el scroll para que el
+  /// gráfico no se mueva de donde se tocó.
+  void _elegirTicket(String? ticketId, String? etapa) {
+    double? posicion() {
+      final caja = _claveDiasEtapa.currentContext?.findRenderObject();
+      return caja is RenderBox && caja.hasSize ? caja.localToGlobal(Offset.zero).dy : null;
+    }
+
+    final antes = posicion();
+    setState(() {
+      _ticketSel = ticketId;
+      _etapaSel = etapa;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final despues = posicion();
+      if (!mounted || antes == null || despues == null || !_scrollController.hasClients) return;
+      final p = _scrollController.position;
+      _scrollController.jumpTo((p.pixels + despues - antes).clamp(p.minScrollExtent, p.maxScrollExtent));
+    });
+  }
+
+  Widget _avisoTicketElegido(String ticketId) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: InputChip(
+        avatar: const Icon(Icons.filter_alt_outlined, size: 16, color: _navy),
+        label: Text.rich(TextSpan(children: [
+          const TextSpan(text: 'Mostrando solo el ticket '),
+          TextSpan(text: ticketId, style: const TextStyle(fontWeight: FontWeight.w600)),
+        ])),
+        deleteButtonTooltipMessage: 'Quitar filtro',
+        onDeleted: () => _elegirTicket(null, null),
+        onPressed: () => _elegirTicket(null, null),
+      ),
+    );
+  }
+
+  // `base` = tickets de los filtros de arriba, sin el del punto elegido: así
+  // el gráfico conserva los demás puntos para comparar.
+  Widget _seccionDiasPorEtapa(DashboardDatos datos, List<ResumenTicketDash> base, String? ticketSel) {
+    final clientes = {for (final r in base) r.id: r.clienteId};
+    return KeyedSubtree(
+      key: _claveDiasEtapa,
+      child: _card(
+        titulo: 'Días por etapa, ticket por ticket',
+        nota: 'Cada punto es un ticket: mientras más arriba, más días pasó (o lleva) en esa etapa. Toca un punto para ver su recorrido y filtrar el dashboard por ese ticket. '
+            'La escala de días se comprime hacia arriba para que quepan los casos extremos. No incluye anulados.',
+        child: DiasPorEtapaWidget(
+          etapas: AnalisisTiemposDashboardService.analizar(
+              datos.puntosEtapa.where((p) => clientes.containsKey(p.ticketId))),
+          clientes: clientes,
+          ticketSel: ticketSel,
+          etapaSel: _etapaSel,
+          alTocar: (p) => ticketSel == p.ticketId && _etapaSel == p.etapa
+              ? _elegirTicket(null, null)
+              : _elegirTicket(p.ticketId, p.etapa),
+          alQuitar: () => _elegirTicket(null, null),
+        ),
+      ),
+    );
+  }
+
+  Widget _seccionLineasPorMes(List<ResumenTicketDash> data, DateTime ahora) {
+    final ciclos = [
+      for (final r in data)
+        if (r.fechaCreacion case final creacion?)
+          CicloTicket(creacion: creacion, fin: r.fechaFin, finalizado: r.estadoBucket == 'Finalizado'),
+    ];
+    return _grid([
+      _card(
+        titulo: 'Días para cerrar un ticket, por mes',
+        nota: 'Mediana de días desde la creación hasta la finalización, según el mes en que se finalizó. Si la línea baja, se atiende más rápido. Un mes sin cierres queda en blanco.',
+        child: LineaMensualWidget(
+          meses: AnalisisTiemposDashboardService.diasParaCerrar(ciclos),
+          color: _teal,
+          detalle: (m) =>
+              'Mediana: ${_fmtDuracionHoras(m.valor! * 24)}\n${m.tickets} ${m.tickets == 1 ? 'ticket cerrado' : 'tickets cerrados'}',
+        ),
+      ),
+      _card(
+        titulo: 'Tickets abiertos al cierre de cada mes',
+        nota: 'Creados hasta el fin de ese mes y aún sin finalizar ni anular. Si la línea sube, se está acumulando trabajo.',
+        child: LineaMensualWidget(
+          meses: AnalisisTiemposDashboardService.abiertosAlCierre(ciclos, ahora),
+          color: _coral,
+          ultimoHastaHoy: true,
+          detalle: (m) => '${m.tickets} ${m.tickets == 1 ? 'abierto' : 'abiertos'}',
+        ),
+      ),
+    ]);
+  }
+
   Widget _seccionEquipo(List<ResumenTicketDash> data) {
     // 🔒 El conteo "# de tickets por equipo" sí cuenta todos los tickets
     // (en curso, finalizados, anulados) — es un volumen, no un tiempo.
@@ -1396,7 +1502,7 @@ class _DashboardViewState extends State<_DashboardView> {
             final equipos = <String, int>{};
             final clientes = <String, int>{};
             for (final r in lista) {
-              final estado = r.estadoBucket == 'Finalizado' ? 'Finalizados' : (r.estadoBucket == 'Anulado' ? 'Anulados' : 'En curso');
+              final estado = r.estadoBucket == 'Finalizado' ? 'Finalizados' : (r.estadoBucket == 'Anulado' ? 'Anulados' : 'En proceso');
               estados[estado] = (estados[estado] ?? 0) + 1;
               equipos[r.equipo] = (equipos[r.equipo] ?? 0) + 1;
               if (r.clienteId.trim().isNotEmpty) clientes[r.clienteId.trim()] = (clientes[r.clienteId.trim()] ?? 0) + 1;
@@ -2278,9 +2384,14 @@ class _DashboardViewState extends State<_DashboardView> {
             return const Center(child: CircularProgressIndicator(color: _navy));
           }
 
-          final filtrados = _filtrar(datos.resumen, filtro);
+          final base = _filtrar(datos.resumen, filtro);
+          // Punto elegido en "Días por etapa" (si aún pasa los filtros).
+          final ticketSel = base.any((r) => r.id == _ticketSel) ? _ticketSel : null;
+          final filtrados = ticketSel == null ? base : base.where((r) => r.id == ticketSel).toList();
           final ordenados = _ordenar(filtrados);
-          final segmentosFiltrados = _segmentosDe(filtrados, datos.segmentos, filtro);
+          final segmentosFiltrados = ticketSel == null
+              ? _segmentosDe(base, datos.segmentos, filtro)
+              : datos.segmentos.where((s) => s.ticketId == ticketSel).toList();
 
           final auth = context.read<AuthBloc>().state;
           final verCostos = auth is Authenticated
@@ -2334,7 +2445,8 @@ class _DashboardViewState extends State<_DashboardView> {
                 (_fechaHasta != null ? 1 : 0) +
                 (_modDesde != null ? 1 : 0) +
                 (_modHasta != null ? 1 : 0) +
-                (_soloPosteriores ? 1 : 0),
+                (_soloPosteriores ? 1 : 0) +
+                (ticketSel != null ? 1 : 0),
             onLimpiar: _limpiarFiltros,
             child: SingleChildScrollView(
               controller: _scrollController,
@@ -2347,8 +2459,11 @@ class _DashboardViewState extends State<_DashboardView> {
                     key: _claveFiltros,
                     child: _buildFiltros(datos, filtrados.length, filtro),
                   ),
+                  if (ticketSel != null) _avisoTicketElegido(ticketSel),
                   _seccionTitulo('Volumen y tendencia'),
                   _seccionTendencia(filtrados),
+                  const SizedBox(height: 16),
+                  _seccionLineasPorMes(filtrados, datos.calculadoEn ?? DateTime.now()),
                   _seccionTitulo('Por equipo'),
                   _seccionEquipo(filtrados),
                   _seccionTitulo('Mano de obra'),
@@ -2359,6 +2474,8 @@ class _DashboardViewState extends State<_DashboardView> {
                     ),
                   ),
                   _seccionTitulo('Tiempo por proceso'),
+                  _seccionDiasPorEtapa(datos, base, ticketSel),
+                  const SizedBox(height: 16),
                   _seccionDepartamentos(segmentosFinalizados, finalizadosDelFlujo.length),
                   _seccionTitulo('Otras dimensiones'),
                   _seccionDimensiones(filtrados),

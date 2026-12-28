@@ -19,6 +19,7 @@ import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/ticket_entity.dart';
 import '../../domain/services/alcance_dashboard_service.dart';
+import '../../domain/services/analisis_tiempos_dashboard_service.dart';
 import '../../domain/services/documentos_ticket_service.dart';
 import '../../domain/services/flujo_reportes_automaticos_service.dart';
 import '../../domain/services/nombre_equipo_service.dart';
@@ -211,6 +212,7 @@ ResumenTicketDash _resumirTicketBloc(TicketEntity t) {
                 ))
             .toList() ??
         const [],
+    fechaFin: AnalisisTiemposDashboardService.fechaFin(t.estadoActual, t.historialEventos),
   );
 }
 
@@ -252,6 +254,7 @@ DashboardDatos _procesarDashboardEnHilo(List<TicketEntity> todos) {
   for (final t in tickets) {
     segmentos.addAll(_segmentosDeTicketBloc(t));
   }
+  final ahora = DateTime.now();
 
   return DashboardDatos(
     resumen: resumen,
@@ -261,5 +264,15 @@ DashboardDatos _procesarDashboardEnHilo(List<TicketEntity> todos) {
     sedes: _valoresUnicosBloc(resumen.map((r) => r.sede)),
     tiposGarantia: const ['Máquina nueva', 'Servicio'],
     estados: EstadoTicket.values.map(_nombreEstadoBloc).toList(),
+    puntosEtapa: [
+      for (final t in tickets)
+        ...AnalisisTiemposDashboardService.puntosDe(
+          ticketId: t.id,
+          estado: t.estadoActual,
+          historial: t.historialEventos,
+          ahora: ahora,
+        ),
+    ],
+    calculadoEn: ahora,
   );
 }

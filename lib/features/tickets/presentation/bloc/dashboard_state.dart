@@ -14,6 +14,7 @@
 // pantalla: ya no hay que navegar `r.ticket.campo.subcampo` en cada chart.
 
 import 'package:equatable/equatable.dart';
+import '../../domain/services/analisis_tiempos_dashboard_service.dart';
 import '../../domain/services/documentos_ticket_service.dart';
 
 enum DashboardStatus { inicial, cargando, listo, error }
@@ -83,6 +84,8 @@ class ResumenTicketDash extends Equatable {
   final double? horasHombre;
   final DateTime? fechaEvaluacion;
   final List<ActividadHHDash> actividadesHH;
+  // Momento real de la finalización o la anulación (null si está abierto).
+  final DateTime? fechaFin;
 
   const ResumenTicketDash({
     required this.id,
@@ -115,6 +118,7 @@ class ResumenTicketDash extends Equatable {
     this.horasHombre,
     this.fechaEvaluacion,
     this.actividadesHH = const [],
+    this.fechaFin,
   });
 
   @override
@@ -149,6 +153,7 @@ class ResumenTicketDash extends Equatable {
         horasHombre,
         fechaEvaluacion,
         actividadesHH,
+        fechaFin,
       ];
 }
 
@@ -203,6 +208,10 @@ class DashboardDatos extends Equatable {
   final List<String> tiposGarantia;
   // Todos los estados del ticket (nombre legible, en orden del flujo).
   final List<String> estados;
+  // Tiempo de cada ticket en cada etapa (gráfico "Días por etapa").
+  final List<PuntoEtapa> puntosEtapa;
+  // Momento del cálculo: hasta cuándo se cuenta lo que sigue abierto.
+  final DateTime? calculadoEn;
   const DashboardDatos({
     required this.resumen,
     required this.segmentos,
@@ -211,6 +220,8 @@ class DashboardDatos extends Equatable {
     required this.sedes,
     required this.tiposGarantia,
     required this.estados,
+    this.puntosEtapa = const [],
+    this.calculadoEn,
   });
 
   @override
@@ -222,6 +233,8 @@ class DashboardDatos extends Equatable {
         sedes,
         tiposGarantia,
         estados,
+        puntosEtapa,
+        calculadoEn,
       ];
 }
 
