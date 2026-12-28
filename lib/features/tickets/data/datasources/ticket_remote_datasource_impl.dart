@@ -265,6 +265,8 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
       if (ticket.codigoProyecto == null || ticket.codigoProyecto!.trim().isEmpty) {
         json.remove('codigoProyecto');
       }
+      // Igual con el check de liberación: una copia abierta antes de subirlo no lo borra.
+      if (ticket.urlCheckLiberacion == null) json.remove('urlCheckLiberacion');
 
       await firestore.collection('tickets').doc(ticket.id).update(json);
       return ticket;

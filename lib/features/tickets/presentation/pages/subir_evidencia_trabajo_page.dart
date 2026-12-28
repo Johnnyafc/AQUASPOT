@@ -22,6 +22,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../widgets/check_liberacion_widget.dart';
 import '../widgets/copy_icon_button_widget.dart';
 import '../widgets/tarjeta_no_requiere_compras_widget.dart';
 import '../../domain/services/estado_despacho_service.dart';
@@ -30,6 +31,7 @@ import 'package:aquaspot_postventa/features/tickets/domain/entities/archivo_adju
 import 'package:aquaspot_postventa/features/tickets/domain/services/borrador_trabajo_service.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/borrador_usecases.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/obtener_ticket_por_id_usecase.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/usecases/subir_check_liberacion_usecase.dart';
 import '../../../../injection_container.dart' as di;
 
 class SubirEvidenciaTrabajoPage extends StatefulWidget {
@@ -52,6 +54,8 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
   final List<DiagnosticoFallaEntity> _diagnosticoFallas = [];
   PlatformFile? _archivoInformeTecnico;
   String? _urlInformeTecnicoExistente;
+  String? _urlCheckLiberacion;
+  bool _subiendoCheck = false;
   Timer? _debounceAutoSave;
   // Guardados del borrador en fila (web): uno espera al anterior, y borrar espera a todos.
   Future<void> _colaBorrador = Future.value();
@@ -64,6 +68,7 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
     _tecnicosAsignados.addAll(widget.ticket.tecnicosAsignados);
     _diagnosticoFallas.addAll(widget.ticket.diagnosticoFallas);
     _urlInformeTecnicoExistente = widget.ticket.urlInformeTecnico;
+    _urlCheckLiberacion = widget.ticket.urlCheckLiberacion;
 
     if (widget.ticket.evidenciaTrabajo?.nombreTecnico != null) {
       _tecnicoController.text = widget.ticket.evidenciaTrabajo!.nombreTecnico!;
@@ -919,9 +924,13 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
         rol = authState.usuario.rol.name.toUpperCase();
       }
 
+      // El ticket de hoy: con la copia de cuando se abrió la pantalla se
+      // borraría de la auditoría lo registrado después (ej. el check).
+      final ticketVivo = await _ticketActual();
+      if (!mounted) return;
       context.read<TicketBloc>().add(
         SubirInformeTecnicoEvent(
-          ticket: widget.ticket,
+          ticket: ticketVivo,
           archivo: archivo,
           nombreUsuario: operador,
           rolUsuario: rol,
@@ -937,6 +946,33 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
         );
       }
     }
+  }
+
+  /// ✅ Elige el check de liberación (PDF o foto) y lo guarda en el momento.
+  Future<void> _seleccionarCheckLiberacion() async {
+    final result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: SubirCheckLiberacionUseCase.extensiones,
+      withData: true,
+    );
+    if (!mounted || result == null || result.files.isEmpty) return;
+    final archivo = result.files.first;
+    final authState = context.read<AuthBloc>().state;
+    if (archivo.bytes == null || authState is! Authenticated) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No se pudo leer el archivo. Intente de nuevo.'), backgroundColor: Colors.red),
+      );
+      return;
+    }
+    setState(() => _subiendoCheck = true);
+    context.read<TicketBloc>().add(
+          SubirCheckLiberacionEvent(
+            ticketId: widget.ticket.id,
+            archivo: ArchivoAdjunto(bytes: archivo.bytes!, nombre: archivo.name),
+            nombreUsuario: authState.usuario.nombre,
+            rolUsuario: authState.usuario.rol.name.toUpperCase(),
+          ),
+        );
   }
 
   /// 📷 Toma una foto o graba un video con la cámara y lo agrega a la misma
@@ -1254,6 +1290,14 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
       ),
       body: BlocListener<TicketBloc, TicketState>(
         listener: (context, state) {
+          if (_subiendoCheck &&
+              (state.status == TicketStatus.operationSuccess || state.status == TicketStatus.error)) {
+            setState(() => _subiendoCheck = false);
+          }
+          final vivo = state.currentTicket;
+          if (vivo?.id == widget.ticket.id && vivo?.urlCheckLiberacion != null) {
+            setState(() => _urlCheckLiberacion = vivo!.urlCheckLiberacion);
+          }
           if (state.status == TicketStatus.operationSuccess) {
             if (state.message.contains('Evidencia procesada') || state.message.contains('finalizar')) {
               _eliminarBorradores();
@@ -1710,8 +1754,20 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
                   ),
                   onPressed: _seleccionarInformeTecnico,
                 ),
+
+              // 4. CHECK DE LIBERACIÓN (opcional, todos los equipos)
+              BotonCheckLiberacion(
+                registrado: _urlCheckLiberacion?.isNotEmpty ?? false,
+                subiendo: _subiendoCheck,
+                alPulsar: _seleccionarCheckLiberacion,
+              ),
             ],
           ),
+
+          if (_urlCheckLiberacion?.isNotEmpty ?? false) ...[
+            const SizedBox(height: 14),
+            EnlaceCheckLiberacion(url: _urlCheckLiberacion!),
+          ],
 
           // VISTA DE TÉCNICOS ASIGNADOS
           if (_tecnicosAsignados.isNotEmpty) ...[

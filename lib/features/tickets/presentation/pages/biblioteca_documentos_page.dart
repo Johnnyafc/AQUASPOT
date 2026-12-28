@@ -161,6 +161,7 @@ const Map<String, IconData> _iconoCarpeta = {
   'evidenciaVideos': Icons.videocam_outlined,
   'procesoTrabajoAnterior': Icons.build_circle_outlined,
   'informeTecnico': Icons.summarize_outlined,
+  'checkLiberacion': Icons.fact_check_outlined,
   'guiaRemision': Icons.local_shipping_outlined,
   'factura': Icons.receipt_long_outlined,
 };

@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../domain/entities/ticket_entity.dart';
+import '../widgets/check_liberacion_widget.dart';
 import '../widgets/copy_icon_button_widget.dart';
 import '../widgets/tiempo_en_curso_widget.dart';
 import '../../../../core/theme/ticket_visual_theme.dart';
@@ -660,6 +661,12 @@ class _BandejaTrabajosPageState extends State<BandejaTrabajosPage> {
                   ),
                 ),
               ),
+            ],
+
+            // ✅ CHECK DE LIBERACIÓN
+            if (ticket.urlCheckLiberacion?.isNotEmpty ?? false) ...[
+              const SizedBox(height: 8),
+              EnlaceCheckLiberacion(url: ticket.urlCheckLiberacion!),
             ],
 
             const SizedBox(height: 12),

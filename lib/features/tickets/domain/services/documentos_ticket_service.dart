@@ -120,6 +120,7 @@ class DocumentosTicketService {
           t.evidenciaTrabajo?.videosUrls ?? const []),
       ('procesoTrabajoAnterior', 'Proceso de Trabajo (anterior)', ColumnaDocumentos.evidenciaTrabajo, t.procesoTrabajoUrls),
       ('informeTecnico', 'Informe Técnico', ColumnaDocumentos.informeTecnico, [t.urlInformeTecnico]),
+      ('checkLiberacion', 'Check de Liberación', ColumnaDocumentos.evidenciaTrabajo, [t.urlCheckLiberacion]),
       // Entrega
       ('guiaRemision', 'Guía de Remisión', ColumnaDocumentos.entrega, [t.urlGuiaRemision]),
       ('factura', 'Factura', ColumnaDocumentos.entrega, [t.urlFactura]),

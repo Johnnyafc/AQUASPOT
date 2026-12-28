@@ -109,6 +109,9 @@ final String marca; // 🚨 El que te habías olvidado
   // 📄 INFORME TÉCNICO ADJUNTO (Contador / Cosechadora)
   final String? urlInformeTecnico;
 
+  // ✅ CHECK DE LIBERACIÓN de la máquina (PDF o foto, opcional; todos los equipos)
+  final String? urlCheckLiberacion;
+
   // 🚚 RECEPCIÓN DE REPUESTOS EN BODEGA Y VALIDACIÓN DE TALLER
   final List<OrdenRecepcionRepuestosEntity> ordenesRecepcion;
   final bool materialesValidadosEnTaller;
@@ -207,6 +210,7 @@ const TicketEntity({
     this.diagnosticoFallas = const [],
     this.rondaDiagnosticoFallas = 0,
     this.urlInformeTecnico,
+    this.urlCheckLiberacion,
     this.ordenesRecepcion = const [],
     this.materialesValidadosEnTaller = false,
     this.supervisorValidoMateriales,
@@ -285,6 +289,7 @@ const TicketEntity({
     List<DiagnosticoFallaEntity>? diagnosticoFallas,
     int? rondaDiagnosticoFallas,
     String? urlInformeTecnico,
+    String? urlCheckLiberacion,
     List<OrdenRecepcionRepuestosEntity>? ordenesRecepcion,
     bool? materialesValidadosEnTaller,
     String? supervisorValidoMateriales,
@@ -361,6 +366,7 @@ const TicketEntity({
       diagnosticoFallas: diagnosticoFallas ?? this.diagnosticoFallas,
       rondaDiagnosticoFallas: rondaDiagnosticoFallas ?? this.rondaDiagnosticoFallas,
       urlInformeTecnico: urlInformeTecnico ?? this.urlInformeTecnico,
+      urlCheckLiberacion: urlCheckLiberacion ?? this.urlCheckLiberacion,
       ordenesRecepcion: ordenesRecepcion ?? this.ordenesRecepcion,
       materialesValidadosEnTaller: materialesValidadosEnTaller ?? this.materialesValidadosEnTaller,
       supervisorValidoMateriales: supervisorValidoMateriales ?? this.supervisorValidoMateriales,
@@ -440,6 +446,7 @@ const TicketEntity({
         diagnosticoFallas,
         rondaDiagnosticoFallas,
         urlInformeTecnico,
+        urlCheckLiberacion,
         ordenesRecepcion,
         materialesValidadosEnTaller,
         supervisorValidoMateriales,

@@ -74,6 +74,7 @@ class TicketModel extends TicketEntity {
     super.diagnosticoFallas = const [],
     super.rondaDiagnosticoFallas = 0,
     super.urlInformeTecnico,
+    super.urlCheckLiberacion,
     super.ordenesRecepcion = const [],
     super.materialesValidadosEnTaller = false,
     super.supervisorValidoMateriales,
@@ -210,6 +211,7 @@ class TicketModel extends TicketEntity {
               .toList()
           : const [],
       urlInformeTecnico: json['urlInformeTecnico'] as String?,
+      urlCheckLiberacion: json['urlCheckLiberacion'] as String?,
       ordenesRecepcion: json['ordenesRecepcion'] != null
           ? (json['ordenesRecepcion'] as List)
               .map((e) => OrdenRecepcionRepuestosModel.fromJson(Map<String, dynamic>.from(e as Map)))
@@ -323,6 +325,7 @@ class TicketModel extends TicketEntity {
       diagnosticoFallas: entity.diagnosticoFallas,
       rondaDiagnosticoFallas: entity.rondaDiagnosticoFallas,
       urlInformeTecnico: entity.urlInformeTecnico,
+      urlCheckLiberacion: entity.urlCheckLiberacion,
       ordenesRecepcion: entity.ordenesRecepcion,
       materialesValidadosEnTaller: entity.materialesValidadosEnTaller,
       supervisorValidoMateriales: entity.supervisorValidoMateriales,
@@ -432,6 +435,7 @@ class TicketModel extends TicketEntity {
       // ticket (ronda 0) nunca borra el sello de revisión del servidor.
       if (rondaDiagnosticoFallas > 0) 'rondaDiagnosticoFallas': rondaDiagnosticoFallas,
       'urlInformeTecnico': urlInformeTecnico,
+      'urlCheckLiberacion': urlCheckLiberacion,
       'ordenesRecepcion': ordenesRecepcion.map((e) {
         if (e is OrdenRecepcionRepuestosModel) return e.toJson();
         return OrdenRecepcionRepuestosModel.fromEntity(e).toJson();

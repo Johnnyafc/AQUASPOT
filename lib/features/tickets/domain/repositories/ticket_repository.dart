@@ -128,6 +128,14 @@ Future<Either<Failure, String>> subirActaPdfStorage(String ticketId, Uint8List p
     required CambioMantenimientoInterno Function(TicketEntity actual) aplicar,
   });
 
+  // ✅ Guarda el enlace del check de liberación y su evento, sin tocar el
+  // resto del ticket. Devuelve el ticket como quedó en el servidor.
+  Future<Either<Failure, TicketEntity>> guardarCheckLiberacion(
+    String ticketId,
+    String url,
+    EventoAuditoriaEntity evento,
+  );
+
   // 🛠️ Maquinaria 3a: OT abierta (no anulada ni finalizada) de correctivo con
   // origen de inspección, de esa serie; la de id mayor. Null si no hay ninguna.
   Future<Either<Failure, TicketEntity?>> buscarOtAbiertaPorSerie(String serie);

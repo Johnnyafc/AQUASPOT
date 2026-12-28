@@ -30,6 +30,7 @@ TicketEntity ticket({
   List<String> procesoTrabajo = const [],
   EvidenciaTrabajoEntity? evidencia,
   String? informe,
+  String? checkLiberacion,
 }) =>
     TicketEntity(
       id: 'REQ-1',
@@ -60,6 +61,7 @@ TicketEntity ticket({
       procesoTrabajoUrls: procesoTrabajo,
       evidenciaTrabajo: evidencia,
       urlInformeTecnico: informe,
+      urlCheckLiberacion: checkLiberacion,
     );
 
 RegistroDespachoEntity despacho(List<String> fotos) => RegistroDespachoEntity(
@@ -129,6 +131,12 @@ void main() {
     // Compras + proveedor, sin repetir el mismo enlace.
     expect(col[ColumnaDocumentos.cotizacionCompras], ['cot.pdf', 'prov.pdf']);
     expect(col[ColumnaDocumentos.informeTecnico], ['informe.pdf']);
+  });
+
+  test('2b. El check de liberación tiene su carpeta y va con la evidencia de trabajo', () {
+    final t = ticket(informe: 'informe.pdf', checkLiberacion: 'check.pdf');
+    expect(D.carpetas(t).map((c) => c.id), ['informeTecnico', 'checkLiberacion']);
+    expect(D.porColumna(t)[ColumnaDocumentos.evidenciaTrabajo], ['check.pdf']);
   });
 
   test('3. Venta de repuesto: fotosUrls son evidencias de venta, no de recepción; audios aparte', () {

@@ -20,6 +20,7 @@ import 'package:aquaspot_postventa/features/tickets/domain/usecases/guardar_repu
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/confirmar_aceptacion_cliente_venta_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/registrar_codigos_creados_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/cerrar_entrega_venta_usecase.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/usecases/subir_check_liberacion_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/sincronizar_reserva_stock_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/crear_mantenimiento_interno_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/obtener_catalogo_activos_mantenimiento_usecase.dart';
@@ -319,6 +320,7 @@ sl.registerLazySingleton(() => SubirOrdenCompraUseCase(sl()));
   sl.registerLazySingleton(() => ConfirmarAceptacionClienteVentaUseCase(sl()));
   sl.registerLazySingleton(() => RegistrarCodigosCreadosUseCase(sl()));
   sl.registerLazySingleton(() => CerrarEntregaVentaUseCase(sl()));
+  sl.registerLazySingleton(() => SubirCheckLiberacionUseCase(sl()));
   sl.registerLazySingleton(() => SincronizarReservaStockUseCase(sl()));
   sl.registerLazySingleton(() => CrearMantenimientoInternoUseCase(sl()));
   sl.registerLazySingleton(() => ObtenerCatalogoActivosMantenimientoUseCase(sl()));
@@ -376,6 +378,7 @@ sl.registerLazySingleton(() => EscucharEstadoExcelUseCase(sl()));
         confirmarAceptacionClienteVenta: sl(),
         registrarCodigosCreados: sl(),
         cerrarEntregaVenta: sl(),
+        subirCheckLiberacion: sl(),
         sincronizarReservaStock: sl(),
         ticketRepository: sl(),
         

@@ -59,6 +59,7 @@ import '../../domain/services/flujo_reportes_automaticos_service.dart';
 import '../../../asistencia_sitio/domain/services/calculo_asistencia_sitio_service.dart';
 import '../../../catalogo/domain/services/costo_repuesto_service.dart';
 import '../../domain/services/cierre_trabajo_service.dart';
+import '../../domain/usecases/subir_check_liberacion_usecase.dart';
 import '../models/archivos_linea_venta.dart';
 import '../../domain/entities/linea_repuesto_venta_entity.dart';
 import '../../data/models/orden_recepcion_repuestos_model.dart';
@@ -85,6 +86,7 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
   final ConfirmarAceptacionClienteVentaUseCase confirmarAceptacionClienteVenta;
   final RegistrarCodigosCreadosUseCase registrarCodigosCreados;
   final CerrarEntregaVentaUseCase cerrarEntregaVenta;
+  final SubirCheckLiberacionUseCase subirCheckLiberacion;
   final SincronizarReservaStockUseCase sincronizarReservaStock;
   final ITicketRepository ticketRepository;
   
@@ -108,6 +110,7 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
     required this.confirmarAceptacionClienteVenta,
     required this.registrarCodigosCreados,
     required this.cerrarEntregaVenta,
+    required this.subirCheckLiberacion,
     required this.sincronizarReservaStock,
     required this.ticketRepository,
   }) : super(const TicketState()) { // Inicializamos con el estado base unificado
@@ -160,6 +163,7 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
     on<AsignarTecnicosTrabajoEvent>(_onAsignarTecnicosTrabajo);
     on<GuardarDiagnosticoFallasEvent>(_onGuardarDiagnosticoFallas);
     on<SubirInformeTecnicoEvent>(_onSubirInformeTecnico);
+    on<SubirCheckLiberacionEvent>(_onSubirCheckLiberacion);
     on<AsignarTecnicoRecepcionBodegaEvent>(_onAsignarTecnicoRecepcionBodega);
     on<AnularOrdenRecepcionEvent>(_onAnularOrdenRecepcion);
     on<ConfirmarRecepcionRepuestosTecnicoEvent>(_onConfirmarRecepcionRepuestosTecnico);
@@ -3758,6 +3762,37 @@ Future<void> _onConfirmarRecepcion(ConfirmarRecepcionEvent event, Emitter<Ticket
           message: 'Diagnóstico de fallas guardado correctamente.',
           historial: listaActualizada,
           tickets: listaActualizada,
+          currentTicket: ticketGuardado,
+        ));
+      },
+    );
+  }
+
+  Future<void> _onSubirCheckLiberacion(
+    SubirCheckLiberacionEvent event,
+    Emitter<TicketState> emit,
+  ) async {
+    emit(state.copyWith(status: TicketStatus.loading, message: 'Subiendo check de liberación...'));
+
+    final result = await subirCheckLiberacion(
+      ticketId: event.ticketId,
+      archivo: event.archivo,
+      nombreUsuario: event.nombreUsuario,
+      rolUsuario: event.rolUsuario,
+    );
+    result.fold(
+      (failure) => emit(state.copyWith(
+        status: TicketStatus.error,
+        message: 'No se pudo subir el check de liberación: ${failure.message}',
+      )),
+      (ticketGuardado) {
+        List<TicketEntity> conCambio(List<TicketEntity> lista) =>
+            [for (final t in lista) t.id == ticketGuardado.id ? ticketGuardado : t];
+        emit(state.copyWith(
+          status: TicketStatus.operationSuccess,
+          message: 'Check de liberación guardado correctamente.',
+          historial: conCambio(state.historial),
+          tickets: conCambio(state.tickets),
           currentTicket: ticketGuardado,
         ));
       },

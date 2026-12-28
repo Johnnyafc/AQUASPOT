@@ -310,6 +310,17 @@ Future<Either<Failure, String>> subirOrdenCompra(XFile file, String ticketId) as
   }
 
   @override
+  Future<Either<Failure, TicketEntity>> guardarCheckLiberacion(
+    String ticketId,
+    String url,
+    EventoAuditoriaEntity evento,
+  ) =>
+      actualizarCampos(ticketId, {
+        'urlCheckLiberacion': url,
+        'historialEventos': FieldValue.arrayUnion([EventoAuditoriaModel.fromEntity(evento).toJson()]),
+      });
+
+  @override
   Future<Either<Failure, void>> actualizarCamposConGuardaEstado({
     required String ticketId,
     required Map<String, dynamic> campos,

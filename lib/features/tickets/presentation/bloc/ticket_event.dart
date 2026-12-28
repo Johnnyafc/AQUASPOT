@@ -4,6 +4,7 @@ import 'package:aquaspot_postventa/features/tickets/domain/entities/item_compra_
 import 'package:equatable/equatable.dart';
 import 'package:file_picker/file_picker.dart' as fp;
 import 'package:image_picker/image_picker.dart';
+import '../../domain/entities/archivo_adjunto.dart';
 import '../../domain/entities/ticket_entity.dart';
 import '../../domain/entities/evento_auditoria_entity.dart';
 import '../../domain/entities/item_despacho_bodega_entity.dart';
@@ -997,6 +998,23 @@ class GuardarDiagnosticoFallasEvent extends TicketEvent {
 
   @override
   List<Object?> get props => [ticket, fallas, nombreUsuario, rolUsuario];
+}
+
+class SubirCheckLiberacionEvent extends TicketEvent {
+  final String ticketId;
+  final ArchivoAdjunto archivo;
+  final String nombreUsuario;
+  final String rolUsuario;
+
+  const SubirCheckLiberacionEvent({
+    required this.ticketId,
+    required this.archivo,
+    required this.nombreUsuario,
+    required this.rolUsuario,
+  });
+
+  @override
+  List<Object?> get props => [ticketId, archivo, nombreUsuario, rolUsuario];
 }
 
 class SubirInformeTecnicoEvent extends TicketEvent {
