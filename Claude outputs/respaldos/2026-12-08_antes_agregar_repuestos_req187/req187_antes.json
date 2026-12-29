@@ -1,0 +1,3979 @@
+{
+ "ticket": {
+  "name": "projects/aquaspot-postventa/databases/(default)/documents/tickets/REQ-00187",
+  "fields": {
+   "procesoTrabajoUrls": {
+    "arrayValue": {}
+   },
+   "marca": {
+    "stringValue": "IOSA"
+   },
+   "esGarantia": {
+    "booleanValue": false
+   },
+   "urlInformeTecnico": {
+    "nullValue": null
+   },
+   "lineasRepuestoVenta": {
+    "arrayValue": {}
+   },
+   "codigoOrdenCompra": {
+    "arrayValue": {}
+   },
+   "trabajoIniciado": {
+    "booleanValue": false
+   },
+   "nombreContacto": {
+    "stringValue": "Javier Mejia"
+   },
+   "itemsDespachoBodega": {
+    "arrayValue": {
+     "values": [
+      {
+       "mapValue": {
+        "fields": {
+         "codigo": {
+          "stringValue": "HID00355"
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "descripcion": {
+          "stringValue": "EJE CONICO DE MOTOR CHAR-LYNN SERIE 2000 (IMP)"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "descripcion": {
+          "stringValue": "KIT DE EMPAQUES VITON CHARLYN SERIE 2000"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "codigo": {
+          "stringValue": "HID00339"
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "descripcion": {
+          "stringValue": "TUERCA CASTILLA NEGRA  1'' - 20 HILOS"
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "codigo": {
+          "stringValue": "PER000119"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "descripcion": {
+          "stringValue": "ANILLO PLANO INOX. 1\""
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "codigo": {
+          "stringValue": "PER000013"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "descripcion": {
+          "stringValue": "ADAPTADOR 8FPX - 10MB (1/2FPX - 5/8MB)"
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "codigo": {
+          "stringValue": "HID00035"
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "descripcion": {
+          "stringValue": "PLACA SEPARADORA DE MOTOR HIDRÁULICO DE ALUMINIO 3MM"
+         },
+         "codigo": {
+          "stringValue": "PRT000181"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "codigo": {
+          "stringValue": "INS000065"
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "cantidadSolicitada": {
+          "integerValue": "3"
+         },
+         "descripcion": {
+          "stringValue": "DISCO DE CORTE DE 4.5'' X 1MM"
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "despachadoPor": {
+          "nullValue": null
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "codigo": {
+          "stringValue": "INS000019"
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "descripcion": {
+          "stringValue": "BROCHA 1''"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "codigo": {
+          "stringValue": "INS000060"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "descripcion": {
+          "stringValue": "DILUYENTE"
+         },
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "despachadoPor": {
+          "nullValue": null
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "descripcion": {
+          "stringValue": "SILICONA TRANSPARENTE"
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "codigo": {
+          "stringValue": "INS000132"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "despachadoPor": {
+          "nullValue": null
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "codigo": {
+          "stringValue": "HID00020"
+         },
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         },
+         "descripcion": {
+          "stringValue": "ADAPTADOR 10MB - 8MJ (5/8MB - 1/2MJ)"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "descripcion": {
+          "stringValue": "CUADRANTE DE NYLON ESPESOR 15MM (33CM x 33CM)"
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "codigo": {
+          "stringValue": "MAP000088"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "codigo": {
+          "stringValue": "INS000130"
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "descripcion": {
+          "stringValue": "SILICON GRIS"
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "codigo": {
+          "stringValue": "HID00371"
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "descripcion": {
+          "stringValue": "TAPA DELANTERA SIN PERFORACIÓN (CARACOL AQ)"
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "codigo": {
+          "stringValue": "HID00206"
+         },
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "descripcion": {
+          "stringValue": "ADAPTADOR 12FP - 12FP (3/4FP - 3/4FP)"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "codigo": {
+          "stringValue": "HID00037"
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "descripcion": {
+          "stringValue": "ADAPTADOR 8FPX - 8MP (1/2FPX - 1/2MP)"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "despachadoPor": {
+          "nullValue": null
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "descripcion": {
+          "stringValue": "BUSHING 12MP - 8FP (3/4MP - 1/2FP)"
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "codigo": {
+          "stringValue": "HID00072"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "cantidadSolicitada": {
+          "integerValue": "2"
+         },
+         "descripcion": {
+          "stringValue": "CUADRANTE  PARA CHASIS"
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "codigo": {
+          "stringValue": "PRT000197"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "cantidadSolicitada": {
+          "integerValue": "230"
+         },
+         "unidad": {
+          "stringValue": "CENTIMETRO"
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "codigo": {
+          "stringValue": "MAP000126"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "descripcion": {
+          "stringValue": "PLATINA DE ALUMINIO NAVAL 3\" X 1/4\""
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "cantidadSolicitada": {
+          "integerValue": "4"
+         },
+         "codigo": {
+          "stringValue": "PER000063"
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "descripcion": {
+          "stringValue": "PERNO INOX. 1/2\" x 2\""
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "codigo": {
+          "stringValue": "PER000061"
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "descripcion": {
+          "stringValue": "PERNO INOX. 1/2'' x 3''"
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "descripcion": {
+          "stringValue": "ANILLO PLANO INOX. M12"
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "cantidadSolicitada": {
+          "integerValue": "5"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "codigo": {
+          "stringValue": "PER000018"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "cantidadSolicitada": {
+          "integerValue": "5"
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "codigo": {
+          "stringValue": "PER000004"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "descripcion": {
+          "stringValue": "ANILLO DE PRESION INOX. M12 (1/2'')"
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "codigo": {
+          "stringValue": "PER000134"
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "descripcion": {
+          "stringValue": "TUERCA NORMAL INOX. 1/2\""
+         },
+         "cantidadSolicitada": {
+          "integerValue": "5"
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "cantidadSolicitada": {
+          "integerValue": "2"
+         },
+         "descripcion": {
+          "stringValue": "DISCO DE CIRCONIO 4'' NO 40"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "codigo": {
+          "stringValue": "INS000061"
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "cantidadSolicitada": {
+          "integerValue": "20"
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "descripcion": {
+          "stringValue": "PERNO AVELLANADO INOX. 5/16'' x 2''"
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "codigo": {
+          "stringValue": "PER000052"
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "codigo": {
+          "stringValue": "PER000022"
+         },
+         "cantidadSolicitada": {
+          "integerValue": "32"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "descripcion": {
+          "stringValue": "ANILLO PLANO INOX. M8 (5/16\")"
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "codigo": {
+          "stringValue": "PER000006"
+         },
+         "descripcion": {
+          "stringValue": "ANILLO DE PRESION INOX. M8 (5/16\")"
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "cantidadSolicitada": {
+          "integerValue": "32"
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "codigo": {
+          "stringValue": "PER000136"
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "descripcion": {
+          "stringValue": "TUERCA NORMAL INOX. 5/16\""
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "cantidadSolicitada": {
+          "integerValue": "32"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "descripcion": {
+          "stringValue": "PINTURA EPOXICA GRIS"
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "codigo": {
+          "stringValue": "INS000111"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "codigo": {
+          "stringValue": "INS000113"
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "descripcion": {
+          "stringValue": "PINTURA EPOXICA POLIAMIDA GRIS"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "codigo": {
+          "stringValue": "INS000112"
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "descripcion": {
+          "stringValue": "PINTURA EPOXICA POLIAMIDA CELESTE"
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         },
+         "despachadoPor": {
+          "nullValue": null
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "descripcion": {
+          "stringValue": "CATALIZADOR DE PRIMER EPOXICO"
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "cantidadSolicitada": {
+          "integerValue": "3"
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "codigo": {
+          "stringValue": "INS000024"
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "descripcion": {
+          "stringValue": "SERVICIO DE SANDBLASTING PARA LIMPIEZA DE PINTURA DE CARACOLES"
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "codigo": {
+          "stringValue": "SER00052"
+         },
+         "cantidadSolicitada": {
+          "integerValue": "1"
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "descripcion": {
+          "stringValue": "MANGUERA R2 1/2\" X 15 M CON RECUBRIMIENTO CONECTORES INOX (8MP - 8MP)"
+         },
+         "codigo": {
+          "stringValue": "HID00127"
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "cantidadSolicitada": {
+          "integerValue": "2"
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "validadoPorCompras": {
+          "booleanValue": false
+         },
+         "stockDisponibleAlEvaluar": {
+          "integerValue": "0"
+         },
+         "codigo": {
+          "stringValue": "HID00014"
+         },
+         "fechaUltimoDespacho": {
+          "nullValue": null
+         },
+         "fechaValidadoCompras": {
+          "nullValue": null
+         },
+         "unidad": {
+          "stringValue": "UNIDAD"
+         },
+         "cantidadSolicitada": {
+          "integerValue": "2"
+         },
+         "cantidadDespachada": {
+          "integerValue": "0"
+         },
+         "tiempoAbastecimientoHoras": {
+          "nullValue": null
+         },
+         "despachadoPor": {
+          "nullValue": null
+         },
+         "fechaSolicitud": {
+          "nullValue": null
+         },
+         "descripcion": {
+          "stringValue": "ACOPLE RÁPIDO 1/2'' PUNTA"
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "noRequiereCompras": {
+    "booleanValue": false
+   },
+   "supervisorValidoMateriales": {
+    "nullValue": null
+   },
+   "urlFactura": {
+    "nullValue": null
+   },
+   "supervisorNoRequiereCompras": {
+    "nullValue": null
+   },
+   "gestionCompras": {
+    "nullValue": null
+   },
+   "horometro": {
+    "nullValue": null
+   },
+   "esRegistroCompleto": {
+    "booleanValue": true
+   },
+   "medioContacto": {
+    "nullValue": null
+   },
+   "numeroSerie": {
+    "stringValue": "SIN SERIE"
+   },
+   "codigoOrdenVenta": {
+    "arrayValue": {}
+   },
+   "materialesValidadosEnTaller": {
+    "booleanValue": false
+   },
+   "fallaReportada": {
+    "stringValue": "salida para reparación"
+   },
+   "historialEventos": {
+    "arrayValue": {
+     "values": [
+      {
+       "mapValue": {
+        "fields": {
+         "usuarioRol": {
+          "stringValue": "SUPERVISOR"
+         },
+         "usuarioNombre": {
+          "stringValue": "Tyrone Villavicencio"
+         },
+         "hito": {
+          "stringValue": "fin"
+         },
+         "accion": {
+          "stringValue": "CREACIÓN DE REQUERIMIENTO"
+         },
+         "proceso": {
+          "stringValue": "recepcion"
+         },
+         "habilita": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "evaluacion"
+            }
+           ]
+          }
+         },
+         "timestamp": {
+          "timestampValue": "2026-12-07T14:41:43.929Z"
+         }
+        }
+       }
+      },
+      {
+       "mapValue": {
+        "fields": {
+         "usuarioRol": {
+          "stringValue": "SUPERVISOR"
+         },
+         "hito": {
+          "stringValue": "fin"
+         },
+         "timestamp": {
+          "timestampValue": "2026-12-08T16:34:32.347Z"
+         },
+         "habilita": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "comercial"
+            }
+           ]
+          }
+         },
+         "accion": {
+          "stringValue": "EVALUACIÓN TÉCNICA Y DOCUMENTAL REGISTRADA — USA FLUJO CON GENERACIÓN DE REPORTES AUTOMÁTICOS"
+         },
+         "proceso": {
+          "stringValue": "evaluacion"
+         },
+         "usuarioNombre": {
+          "stringValue": "Tyrone Villavicencio"
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "sede": {
+    "stringValue": "DURAN"
+   },
+   "itemsCompra": {
+    "arrayValue": {}
+   },
+   "urlsEvidenciasGarantia": {
+    "arrayValue": {}
+   },
+   "urlGuiaRemision": {
+    "nullValue": null
+   },
+   "ordenesRecepcion": {
+    "arrayValue": {}
+   },
+   "emailContacto": {
+    "stringValue": "jmejia@omarsa.com.ec"
+   },
+   "proforma": {
+    "nullValue": null
+   },
+   "accesoriosRecibidos": {
+    "mapValue": {
+     "fields": {
+      "Tapa posterior": {
+       "booleanValue": true
+      },
+      "Serpentín": {
+       "booleanValue": true
+      },
+      "Tapa frontal": {
+       "booleanValue": true
+      },
+      "Carcasa": {
+       "booleanValue": true
+      },
+      "Motor hidráulico": {
+       "booleanValue": true
+      },
+      "Chasis": {
+       "booleanValue": true
+      },
+      "Impulsor": {
+       "booleanValue": true
+      },
+      "Manguera interna": {
+       "booleanValue": true
+      }
+     }
+    }
+   },
+   "numeroOrdenVenta": {
+    "nullValue": null
+   },
+   "diagnosticoFallas": {
+    "arrayValue": {}
+   },
+   "lugarAtencion": {
+    "stringValue": "taller"
+   },
+   "id": {
+    "stringValue": "REQ-00187"
+   },
+   "equipoDetalle": {
+    "nullValue": null
+   },
+   "tecnicosAsignados": {
+    "arrayValue": {}
+   },
+   "tipoGarantia": {
+    "stringValue": "pendiente"
+   },
+   "motivoNoRequiereCompras": {
+    "nullValue": null
+   },
+   "fechaValidacionMaterialesTaller": {
+    "nullValue": null
+   },
+   "responsableFacturacion": {
+    "stringValue": "cliente"
+   },
+   "campamento": {
+    "stringValue": "Omarsa-Cachugran (Isla)"
+   },
+   "notasRecepcion": {
+    "stringValue": "chasis partido, falta perno en abrazadera de serpentín, boca de succión partida y reparada"
+   },
+   "historialDespachos": {
+    "arrayValue": {}
+   },
+   "fueModificado": {
+    "booleanValue": false
+   },
+   "isCostosCompletado": {
+    "booleanValue": false
+   },
+   "urlsAudiosAsistencia": {
+    "arrayValue": {}
+   },
+   "isComprasCompletado": {
+    "booleanValue": false
+   },
+   "usaFlujoReportesAutomaticos": {
+    "booleanValue": true
+   },
+   "fechaNoRequiereCompras": {
+    "nullValue": null
+   },
+   "pdfActaUrl": {
+    "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/actas_recepcion%2Facta_REQ-00187.pdf?alt=media&token=bf6bea4a-3c31-4bb1-976a-5ed59318dd39"
+   },
+   "tipoRequerimiento": {
+    "stringValue": "reparacion"
+   },
+   "evidenciaTrabajo": {
+    "nullValue": null
+   },
+   "fotosUrls": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevidencia%2F1796654509501_image.jpg?alt=media&token=73553674-950d-4b70-bc1e-cf82d7571f92"
+      },
+      {
+       "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevidencia%2F1796654515023_image.jpg?alt=media&token=12c3fbe4-325c-41f7-aef8-d762d1057fe1"
+      },
+      {
+       "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevidencia%2F1796654519756_image.jpg?alt=media&token=100669ea-9c5f-4963-94f7-807cef49a7f8"
+      },
+      {
+       "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevidencia%2F1796654524535_image.jpg?alt=media&token=e958d153-4923-493c-880d-da22710f9797"
+      },
+      {
+       "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevidencia%2F1796654529297_image.jpg?alt=media&token=635aac7f-dd1d-4e3c-84c3-2c4fbe31b24f"
+      },
+      {
+       "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevidencia%2F1796654534489_image.jpg?alt=media&token=c72df35d-67f4-4cf0-b1a1-f292e928ad36"
+      },
+      {
+       "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevidencia%2F1796654546936_image.jpg?alt=media&token=fb250e3e-9607-4125-b20d-2aad1e75c521"
+      },
+      {
+       "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevidencia%2F1796654558122_image.jpg?alt=media&token=d0e3eb39-71cc-483b-8641-aec52422f39f"
+      },
+      {
+       "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevidencia%2F1796654568017_image.jpg?alt=media&token=a1d17956-2fb3-4840-a747-44f19dd65409"
+      }
+     ]
+    }
+   },
+   "telefonoContacto": {
+    "stringValue": "985521849"
+   },
+   "equipo": {
+    "stringValue": "Caracol"
+   },
+   "estadoActual": {
+    "stringValue": "comercial"
+   },
+   "necesitaAsistenciaTecnica": {
+    "booleanValue": false
+   },
+   "evaluacionTecnica": {
+    "mapValue": {
+     "fields": {
+      "urlsAdjuntosPdf": {
+       "arrayValue": {
+        "values": [
+         {
+          "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevaluaciones%2Fgenerales%2F1796747618247_Informe_Tecnico_REQ_00187.pdf?alt=media&token=6fe43ca2-0bdf-4f9e-b9d3-e0638fa471da"
+         }
+        ]
+       }
+      },
+      "actividades": {
+       "arrayValue": {
+        "values": [
+         {
+          "mapValue": {
+           "fields": {
+            "fotosUrls": {
+             "arrayValue": {
+              "values": [
+               {
+                "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevidencia%2F1796747631735_scaled_278.jpg?alt=media&token=7362d683-cae4-41f0-b6a3-19ac7c91b3d4"
+               }
+              ]
+             }
+            },
+            "observacion": {
+             "stringValue": "Se realiza prueba de presión a 2000 psi y se evidencia fuga por el retenedor del eje. Requiere mantenimiento preventivo."
+            },
+            "incluye": {
+             "stringValue": "Incluye: 1 KIT DE MANTENIMIENTO PARA MOTOR CHARLYNN SERIE 2000, 1 ADAPTADOR 8FPX - 10MB (1/2FPX - 5/8MB), 1 ADAPTADOR 10MB - 8MJ (5/8MB - 1/2MJ)."
+            },
+            "horasHombre": {
+             "integerValue": "4"
+            },
+            "repuestos": {
+             "arrayValue": {
+              "values": [
+               {
+                "mapValue": {
+                 "fields": {
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "descripcion": {
+                   "stringValue": "EJE CONICO DE MOTOR CHAR-LYNN SERIE 2000 (IMP)"
+                  },
+                  "codigo": {
+                   "stringValue": "HID00355"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "codigo": {
+                   "stringValue": "HID00339"
+                  },
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "descripcion": {
+                   "stringValue": "KIT DE EMPAQUES VITON CHARLYN SERIE 2000"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "codigo": {
+                   "stringValue": "PER000119"
+                  },
+                  "descripcion": {
+                   "stringValue": "TUERCA CASTILLA NEGRA  1'' - 20 HILOS"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "descripcion": {
+                   "stringValue": "ANILLO PLANO INOX. 1\""
+                  },
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "codigo": {
+                   "stringValue": "PER000013"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "descripcion": {
+                   "stringValue": "ADAPTADOR 8FPX - 10MB (1/2FPX - 5/8MB)"
+                  },
+                  "codigo": {
+                   "stringValue": "HID00035"
+                  },
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "codigo": {
+                   "stringValue": "PRT000181"
+                  },
+                  "descripcion": {
+                   "stringValue": "PLACA SEPARADORA DE MOTOR HIDRÁULICO DE ALUMINIO 3MM"
+                  },
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "codigo": {
+                   "stringValue": "INS000065"
+                  },
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "descripcion": {
+                   "stringValue": "DISCO DE CORTE DE 4.5'' X 1MM"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "descripcion": {
+                   "stringValue": "BROCHA 1''"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "codigo": {
+                   "stringValue": "INS000019"
+                  },
+                  "cantidad": {
+                   "integerValue": "1"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "codigo": {
+                   "stringValue": "INS000060"
+                  },
+                  "descripcion": {
+                   "stringValue": "DILUYENTE"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "codigo": {
+                   "stringValue": "INS000132"
+                  },
+                  "descripcion": {
+                   "stringValue": "SILICONA TRANSPARENTE"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "codigo": {
+                   "stringValue": "HID00020"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "descripcion": {
+                   "stringValue": "ADAPTADOR 10MB - 8MJ (5/8MB - 1/2MJ)"
+                  }
+                 }
+                }
+               }
+              ]
+             }
+            },
+            "nombre": {
+             "stringValue": "MANTENIMIENTO DE MOTOR HIDRÁULICO CHAR-LYNN"
+            },
+            "codigo": {
+             "stringValue": "MO001"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "repuestos": {
+             "arrayValue": {
+              "values": [
+               {
+                "mapValue": {
+                 "fields": {
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "codigo": {
+                   "stringValue": "MAP000088"
+                  },
+                  "descripcion": {
+                   "stringValue": "CUADRANTE DE NYLON ESPESOR 15MM (33CM x 33CM)"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "descripcion": {
+                   "stringValue": "SILICON GRIS"
+                  },
+                  "codigo": {
+                   "stringValue": "INS000130"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "codigo": {
+                   "stringValue": "HID00371"
+                  },
+                  "descripcion": {
+                   "stringValue": "TAPA DELANTERA SIN PERFORACIÓN (CARACOL AQ)"
+                  }
+                 }
+                }
+               }
+              ]
+             }
+            },
+            "incluye": {
+             "stringValue": "Incluye: 1 TAPA DELANTERA SIN PERFORACIÓN (CARACOL AQ), 1 CUADRANTE DE NYLON ESPESOR 15MM (33CM x 33CM)."
+            },
+            "horasHombre": {
+             "integerValue": "3"
+            },
+            "codigo": {
+             "stringValue": "MO005"
+            },
+            "fotosUrls": {
+             "arrayValue": {
+              "values": [
+               {
+                "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevidencia%2F1796747635259_scaled_287.jpg?alt=media&token=2e858a42-7533-4126-a4a2-537d9ec7aded"
+               }
+              ]
+             }
+            },
+            "nombre": {
+             "stringValue": "CAMBIO DE TAPA DELANTERA"
+            },
+            "observacion": {
+             "stringValue": "La tapa delantera se encuentra deteriorada y presenta reparaciones previas que dificulta el trabajo. Requiere cambio de tapa."
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "fotosUrls": {
+             "arrayValue": {
+              "values": [
+               {
+                "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevidencia%2F1796747638481_scaled_284.jpg?alt=media&token=f05c409e-ec1b-4693-a9da-fc663a1c7bdc"
+               },
+               {
+                "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevidencia%2F1796747641836_scaled_285.jpg?alt=media&token=4cb83c7b-9618-43c9-8a21-e16f4c5e8dc7"
+               }
+              ]
+             }
+            },
+            "observacion": {
+             "stringValue": "El impulsor presenta reparaciones previas y picaduras en sus alabes. Requiere reparar mediante actividades de desbaste y aporte de aluminio 4043."
+            },
+            "incluye": {
+             "stringValue": ""
+            },
+            "nombre": {
+             "stringValue": "REPARACIÓN DE IMPULSOR"
+            },
+            "codigo": {
+             "stringValue": "MO011"
+            },
+            "horasHombre": {
+             "integerValue": "3"
+            },
+            "repuestos": {
+             "arrayValue": {}
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "nombre": {
+             "stringValue": "CAMBIO DE ACOPLES DE SERPENTÍN"
+            },
+            "codigo": {
+             "stringValue": "MO016"
+            },
+            "fotosUrls": {
+             "arrayValue": {
+              "values": [
+               {
+                "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevidencia%2F1796747645371_scaled_289.jpg?alt=media&token=e0e5518c-306e-444b-8055-2452489e6e54"
+               },
+               {
+                "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevidencia%2F1796747648770_scaled_288.jpg?alt=media&token=65915824-4057-4a9d-88ca-94e6db98fce6"
+               }
+              ]
+             }
+            },
+            "observacion": {
+             "stringValue": "Los acoples del serpentin se encuentran en mal estado. Requiere cambio."
+            },
+            "repuestos": {
+             "arrayValue": {
+              "values": [
+               {
+                "mapValue": {
+                 "fields": {
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "descripcion": {
+                   "stringValue": "ADAPTADOR 12FP - 12FP (3/4FP - 3/4FP)"
+                  },
+                  "codigo": {
+                   "stringValue": "HID00206"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "codigo": {
+                   "stringValue": "HID00037"
+                  },
+                  "descripcion": {
+                   "stringValue": "ADAPTADOR 8FPX - 8MP (1/2FPX - 1/2MP)"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "codigo": {
+                   "stringValue": "HID00072"
+                  },
+                  "descripcion": {
+                   "stringValue": "BUSHING 12MP - 8FP (3/4MP - 1/2FP)"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  }
+                 }
+                }
+               }
+              ]
+             }
+            },
+            "incluye": {
+             "stringValue": "Incluye: 1 ADAPTADOR 12FP - 12FP (3/4FP - 3/4FP), 1 ADAPTADOR 8FPX - 8MP (1/2FPX - 1/2MP), 1 BUSHING 12MP - 8FP (3/4MP - 1/2FP)."
+            },
+            "horasHombre": {
+             "doubleValue": 0.5
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "fotosUrls": {
+             "arrayValue": {
+              "values": [
+               {
+                "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevidencia%2F1796747652749_scaled_290.jpg?alt=media&token=01b68c4e-4046-46ad-9f7e-78c72cf55f8e"
+               },
+               {
+                "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevidencia%2F1796747655966_scaled_293.jpg?alt=media&token=2397defd-d22a-4834-a444-202c879396dc"
+               },
+               {
+                "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevidencia%2F1796747659983_scaled_292.jpg?alt=media&token=fd0aaecf-937e-4a8a-91bd-850fdf1ef933"
+               }
+              ]
+             }
+            },
+            "codigo": {
+             "stringValue": "MO019"
+            },
+            "nombre": {
+             "stringValue": "FABRICACIÓN DE CHASIS"
+            },
+            "horasHombre": {
+             "integerValue": "4"
+            },
+            "incluye": {
+             "stringValue": "Incluye: 1 CHASIS (CARACOL AQ), 150 CM DE PLATINA DE ALUMINIO NAVAL 3\" X 1/4\"."
+            },
+            "repuestos": {
+             "arrayValue": {
+              "values": [
+               {
+                "mapValue": {
+                 "fields": {
+                  "cantidad": {
+                   "integerValue": "2"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "descripcion": {
+                   "stringValue": "CUADRANTE  PARA CHASIS"
+                  },
+                  "codigo": {
+                   "stringValue": "PRT000197"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "codigo": {
+                   "stringValue": "MAP000126"
+                  },
+                  "cantidad": {
+                   "integerValue": "150"
+                  },
+                  "unidad": {
+                   "stringValue": "CENTIMETRO"
+                  },
+                  "descripcion": {
+                   "stringValue": "PLATINA DE ALUMINIO NAVAL 3\" X 1/4\""
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "descripcion": {
+                   "stringValue": "PERNO INOX. 1/2\" x 2\""
+                  },
+                  "cantidad": {
+                   "integerValue": "4"
+                  },
+                  "codigo": {
+                   "stringValue": "PER000063"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "codigo": {
+                   "stringValue": "PER000061"
+                  },
+                  "descripcion": {
+                   "stringValue": "PERNO INOX. 1/2'' x 3''"
+                  },
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "descripcion": {
+                   "stringValue": "ANILLO PLANO INOX. M12"
+                  },
+                  "cantidad": {
+                   "integerValue": "5"
+                  },
+                  "codigo": {
+                   "stringValue": "PER000018"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "codigo": {
+                   "stringValue": "PER000004"
+                  },
+                  "cantidad": {
+                   "integerValue": "5"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "descripcion": {
+                   "stringValue": "ANILLO DE PRESION INOX. M12 (1/2'')"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "cantidad": {
+                   "integerValue": "5"
+                  },
+                  "codigo": {
+                   "stringValue": "PER000134"
+                  },
+                  "descripcion": {
+                   "stringValue": "TUERCA NORMAL INOX. 1/2\""
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "cantidad": {
+                   "integerValue": "2"
+                  },
+                  "descripcion": {
+                   "stringValue": "DISCO DE CORTE DE 4.5'' X 1MM"
+                  },
+                  "codigo": {
+                   "stringValue": "INS000065"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "descripcion": {
+                   "stringValue": "DISCO DE CIRCONIO 4'' NO 40"
+                  },
+                  "cantidad": {
+                   "integerValue": "2"
+                  },
+                  "codigo": {
+                   "stringValue": "INS000061"
+                  }
+                 }
+                }
+               }
+              ]
+             }
+            },
+            "observacion": {
+             "stringValue": "El chasis presenta múltiples fisuras y rupturas en su estructura. Requiere cambio."
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "fotosUrls": {
+             "arrayValue": {
+              "values": [
+               {
+                "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevidencia%2F1796747663155_scaled_294.jpg?alt=media&token=72339445-39cd-4447-9e3e-666a237514ad"
+               }
+              ]
+             }
+            },
+            "codigo": {
+             "stringValue": "MO008"
+            },
+            "nombre": {
+             "stringValue": "CAMBIO DE PERNOS DE TAPAS 5/16''"
+            },
+            "observacion": {
+             "stringValue": "La pernería correspondiente a las tapas delantera y trasera se encuentran en mal estado. Se proforma pernería en acero inoxidable."
+            },
+            "incluye": {
+             "stringValue": "Incluye: 20 PERNO AVELLANADO INOX. 5/16'' x 2'', 32 ANILLO PLANO INOX. M8 (5/16\"), 32 ANILLO DE PRESION INOX. M8 (5/16\"), 32 TUERCA NORMAL INOX. 5/16\"."
+            },
+            "horasHombre": {
+             "integerValue": "2"
+            },
+            "repuestos": {
+             "arrayValue": {
+              "values": [
+               {
+                "mapValue": {
+                 "fields": {
+                  "descripcion": {
+                   "stringValue": "PERNO AVELLANADO INOX. 5/16'' x 2''"
+                  },
+                  "codigo": {
+                   "stringValue": "PER000052"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "cantidad": {
+                   "integerValue": "20"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "descripcion": {
+                   "stringValue": "ANILLO PLANO INOX. M8 (5/16\")"
+                  },
+                  "codigo": {
+                   "stringValue": "PER000022"
+                  },
+                  "cantidad": {
+                   "integerValue": "32"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "codigo": {
+                   "stringValue": "PER000006"
+                  },
+                  "descripcion": {
+                   "stringValue": "ANILLO DE PRESION INOX. M8 (5/16\")"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "cantidad": {
+                   "integerValue": "32"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "descripcion": {
+                   "stringValue": "TUERCA NORMAL INOX. 5/16\""
+                  },
+                  "codigo": {
+                   "stringValue": "PER000136"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "cantidad": {
+                   "integerValue": "32"
+                  }
+                 }
+                }
+               }
+              ]
+             }
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "incluye": {
+             "stringValue": "Incluye: 80 CM DE PLATINA DE ALUMINIO NAVAL 3\" X 1/4\"."
+            },
+            "repuestos": {
+             "arrayValue": {
+              "values": [
+               {
+                "mapValue": {
+                 "fields": {
+                  "unidad": {
+                   "stringValue": "CENTIMETRO"
+                  },
+                  "cantidad": {
+                   "integerValue": "80"
+                  },
+                  "descripcion": {
+                   "stringValue": "PLATINA DE ALUMINIO NAVAL 3\" X 1/4\""
+                  },
+                  "codigo": {
+                   "stringValue": "MAP000126"
+                  }
+                 }
+                }
+               }
+              ]
+             }
+            },
+            "observacion": {
+             "stringValue": "Los soportes inferiores en la carcasa se encuentran en mal estado. Requiere cambio por soportes de aluminio naval."
+            },
+            "fotosUrls": {
+             "arrayValue": {
+              "values": [
+               {
+                "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevidencia%2F1796747666671_scaled_282.jpg?alt=media&token=07a1ef8f-fc9e-44dd-8aa8-c6f41bf9e4c1"
+               },
+               {
+                "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevidencia%2F1796747669883_scaled_283.jpg?alt=media&token=a37bddc5-0164-46ce-b3eb-88f3e10bd206"
+               }
+              ]
+             }
+            },
+            "horasHombre": {
+             "integerValue": "2"
+            },
+            "nombre": {
+             "stringValue": "SOPORTES INFERIORES EN CARCASA"
+            },
+            "codigo": {
+             "stringValue": "MO029"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "observacion": {
+             "stringValue": "Requiere sandblasting y pintura del caracol."
+            },
+            "nombre": {
+             "stringValue": "SERVICIO DE PINTURA"
+            },
+            "codigo": {
+             "stringValue": "MO025"
+            },
+            "fotosUrls": {
+             "arrayValue": {}
+            },
+            "horasHombre": {
+             "integerValue": "2"
+            },
+            "incluye": {
+             "stringValue": "Incluye: 1 SERVICIO DE PINTURA."
+            },
+            "repuestos": {
+             "arrayValue": {
+              "values": [
+               {
+                "mapValue": {
+                 "fields": {
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "codigo": {
+                   "stringValue": "INS000111"
+                  },
+                  "descripcion": {
+                   "stringValue": "PINTURA EPOXICA GRIS"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "codigo": {
+                   "stringValue": "INS000113"
+                  },
+                  "descripcion": {
+                   "stringValue": "PINTURA EPOXICA POLIAMIDA GRIS"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "descripcion": {
+                   "stringValue": "PINTURA EPOXICA POLIAMIDA CELESTE"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "cantidad": {
+                   "integerValue": "1"
+                  },
+                  "codigo": {
+                   "stringValue": "INS000112"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "descripcion": {
+                   "stringValue": "CATALIZADOR DE PRIMER EPOXICO"
+                  },
+                  "codigo": {
+                   "stringValue": "INS000024"
+                  },
+                  "cantidad": {
+                   "integerValue": "3"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "codigo": {
+                   "stringValue": "SER00052"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "descripcion": {
+                   "stringValue": "SERVICIO DE SANDBLASTING PARA LIMPIEZA DE PINTURA DE CARACOLES"
+                  },
+                  "cantidad": {
+                   "integerValue": "1"
+                  }
+                 }
+                }
+               }
+              ]
+             }
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "observacion": {
+             "stringValue": "El caracol no tiene mangueras largas. Requiere montaje de nuevas mangueras largas."
+            },
+            "repuestos": {
+             "arrayValue": {
+              "values": [
+               {
+                "mapValue": {
+                 "fields": {
+                  "codigo": {
+                   "stringValue": "HID00127"
+                  },
+                  "cantidad": {
+                   "integerValue": "2"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "descripcion": {
+                   "stringValue": "MANGUERA R2 1/2\" X 15 M CON RECUBRIMIENTO CONECTORES INOX (8MP - 8MP)"
+                  }
+                 }
+                }
+               },
+               {
+                "mapValue": {
+                 "fields": {
+                  "cantidad": {
+                   "integerValue": "2"
+                  },
+                  "descripcion": {
+                   "stringValue": "ACOPLE RÁPIDO 1/2'' PUNTA"
+                  },
+                  "unidad": {
+                   "stringValue": "UNIDAD"
+                  },
+                  "codigo": {
+                   "stringValue": "HID00014"
+                  }
+                 }
+                }
+               }
+              ]
+             }
+            },
+            "fotosUrls": {
+             "arrayValue": {}
+            },
+            "incluye": {
+             "stringValue": "Incluye: 2 MANGUERA R2 1/2\" X 15 M CON RECUBRIMIENTO CONECTORES INOX (8MP - 8MP), 2 ACOPLE RÁPIDO 1/2'' PUNTA."
+            },
+            "nombre": {
+             "stringValue": "MONTAJE DE MANGUERA HIDRÁULICA BOMBA - MOTOR"
+            },
+            "codigo": {
+             "stringValue": "MO021"
+            },
+            "horasHombre": {
+             "doubleValue": 0.5
+            }
+           }
+          }
+         }
+        ]
+       }
+      },
+      "observacion": {
+       "stringValue": "Evaluación técnica generada automáticamente a partir del Plan Maestro de CARACOL."
+      },
+      "urlsAdjuntosPdfGarantia": {
+       "arrayValue": {}
+      },
+      "repuestosComercial": {
+       "arrayValue": {
+        "values": [
+         {
+          "mapValue": {
+           "fields": {
+            "codigo": {
+             "stringValue": "HID00239"
+            },
+            "descripcion": {
+             "stringValue": "KIT DE MANTENIMIENTO PARA MOTOR CHARLYNN SERIE 2000"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "descripcion": {
+             "stringValue": "ADAPTADOR 8FPX - 10MB (1/2FPX - 5/8MB)"
+            },
+            "codigo": {
+             "stringValue": "HID00035"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "codigo": {
+             "stringValue": "HID00020"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "descripcion": {
+             "stringValue": "ADAPTADOR 10MB - 8MJ (5/8MB - 1/2MJ)"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "descripcion": {
+             "stringValue": "TAPA DELANTERA SIN PERFORACIÓN (CARACOL AQ)"
+            },
+            "codigo": {
+             "stringValue": "HID00371"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "descripcion": {
+             "stringValue": "CUADRANTE DE NYLON ESPESOR 15MM (33CM x 33CM)"
+            },
+            "codigo": {
+             "stringValue": "MAP000088"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "descripcion": {
+             "stringValue": "ADAPTADOR 12FP - 12FP (3/4FP - 3/4FP)"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "codigo": {
+             "stringValue": "HID00206"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "codigo": {
+             "stringValue": "HID00037"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "descripcion": {
+             "stringValue": "ADAPTADOR 8FPX - 8MP (1/2FPX - 1/2MP)"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "codigo": {
+             "stringValue": "HID00072"
+            },
+            "descripcion": {
+             "stringValue": "BUSHING 12MP - 8FP (3/4MP - 1/2FP)"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "descripcion": {
+             "stringValue": "CHASIS (CARACOL AQ)"
+            },
+            "codigo": {
+             "stringValue": "PRT000024"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "descripcion": {
+             "stringValue": "PLATINA DE ALUMINIO NAVAL 3\" X 1/4\""
+            },
+            "cantidad": {
+             "integerValue": "230"
+            },
+            "unidad": {
+             "stringValue": "CENTIMETRO"
+            },
+            "codigo": {
+             "stringValue": "MAP000126"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "descripcion": {
+             "stringValue": "PERNO AVELLANADO INOX. 5/16'' x 2''"
+            },
+            "codigo": {
+             "stringValue": "PER000052"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "cantidad": {
+             "integerValue": "20"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "cantidad": {
+             "integerValue": "32"
+            },
+            "codigo": {
+             "stringValue": "PER000022"
+            },
+            "descripcion": {
+             "stringValue": "ANILLO PLANO INOX. M8 (5/16\")"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "codigo": {
+             "stringValue": "PER000006"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "descripcion": {
+             "stringValue": "ANILLO DE PRESION INOX. M8 (5/16\")"
+            },
+            "cantidad": {
+             "integerValue": "32"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "cantidad": {
+             "integerValue": "32"
+            },
+            "descripcion": {
+             "stringValue": "TUERCA NORMAL INOX. 5/16\""
+            },
+            "codigo": {
+             "stringValue": "PER000136"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "codigo": {
+             "stringValue": "REP-MANT"
+            },
+            "descripcion": {
+             "stringValue": "SERVICIO DE PINTURA"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "codigo": {
+             "stringValue": "HID00127"
+            },
+            "descripcion": {
+             "stringValue": "MANGUERA R2 1/2\" X 15 M CON RECUBRIMIENTO CONECTORES INOX (8MP - 8MP)"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "cantidad": {
+             "integerValue": "2"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "codigo": {
+             "stringValue": "HID00014"
+            },
+            "descripcion": {
+             "stringValue": "ACOPLE RÁPIDO 1/2'' PUNTA"
+            },
+            "cantidad": {
+             "integerValue": "2"
+            }
+           }
+          }
+         }
+        ]
+       }
+      },
+      "totalHorasHombre": {
+       "integerValue": "21"
+      },
+      "repuestosTaller": {
+       "arrayValue": {
+        "values": [
+         {
+          "mapValue": {
+           "fields": {
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "descripcion": {
+             "stringValue": "EJE CONICO DE MOTOR CHAR-LYNN SERIE 2000 (IMP)"
+            },
+            "codigo": {
+             "stringValue": "HID00355"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "codigo": {
+             "stringValue": "HID00339"
+            },
+            "descripcion": {
+             "stringValue": "KIT DE EMPAQUES VITON CHARLYN SERIE 2000"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "codigo": {
+             "stringValue": "PER000119"
+            },
+            "descripcion": {
+             "stringValue": "TUERCA CASTILLA NEGRA  1'' - 20 HILOS"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "descripcion": {
+             "stringValue": "ANILLO PLANO INOX. 1\""
+            },
+            "codigo": {
+             "stringValue": "PER000013"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "codigo": {
+             "stringValue": "HID00035"
+            },
+            "descripcion": {
+             "stringValue": "ADAPTADOR 8FPX - 10MB (1/2FPX - 5/8MB)"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "descripcion": {
+             "stringValue": "PLACA SEPARADORA DE MOTOR HIDRÁULICO DE ALUMINIO 3MM"
+            },
+            "codigo": {
+             "stringValue": "PRT000181"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "cantidad": {
+             "integerValue": "3"
+            },
+            "descripcion": {
+             "stringValue": "DISCO DE CORTE DE 4.5'' X 1MM"
+            },
+            "codigo": {
+             "stringValue": "INS000065"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "codigo": {
+             "stringValue": "INS000019"
+            },
+            "descripcion": {
+             "stringValue": "BROCHA 1''"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "codigo": {
+             "stringValue": "INS000060"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "descripcion": {
+             "stringValue": "DILUYENTE"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "codigo": {
+             "stringValue": "INS000132"
+            },
+            "descripcion": {
+             "stringValue": "SILICONA TRANSPARENTE"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "codigo": {
+             "stringValue": "HID00020"
+            },
+            "descripcion": {
+             "stringValue": "ADAPTADOR 10MB - 8MJ (5/8MB - 1/2MJ)"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "codigo": {
+             "stringValue": "MAP000088"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "descripcion": {
+             "stringValue": "CUADRANTE DE NYLON ESPESOR 15MM (33CM x 33CM)"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "codigo": {
+             "stringValue": "INS000130"
+            },
+            "descripcion": {
+             "stringValue": "SILICON GRIS"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "codigo": {
+             "stringValue": "HID00371"
+            },
+            "descripcion": {
+             "stringValue": "TAPA DELANTERA SIN PERFORACIÓN (CARACOL AQ)"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "codigo": {
+             "stringValue": "HID00206"
+            },
+            "descripcion": {
+             "stringValue": "ADAPTADOR 12FP - 12FP (3/4FP - 3/4FP)"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "codigo": {
+             "stringValue": "HID00037"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "descripcion": {
+             "stringValue": "ADAPTADOR 8FPX - 8MP (1/2FPX - 1/2MP)"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "codigo": {
+             "stringValue": "HID00072"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "descripcion": {
+             "stringValue": "BUSHING 12MP - 8FP (3/4MP - 1/2FP)"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "codigo": {
+             "stringValue": "PRT000197"
+            },
+            "cantidad": {
+             "integerValue": "2"
+            },
+            "descripcion": {
+             "stringValue": "CUADRANTE  PARA CHASIS"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "descripcion": {
+             "stringValue": "PLATINA DE ALUMINIO NAVAL 3\" X 1/4\""
+            },
+            "codigo": {
+             "stringValue": "MAP000126"
+            },
+            "unidad": {
+             "stringValue": "CENTIMETRO"
+            },
+            "cantidad": {
+             "integerValue": "230"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "descripcion": {
+             "stringValue": "PERNO INOX. 1/2\" x 2\""
+            },
+            "cantidad": {
+             "integerValue": "4"
+            },
+            "codigo": {
+             "stringValue": "PER000063"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "descripcion": {
+             "stringValue": "PERNO INOX. 1/2'' x 3''"
+            },
+            "codigo": {
+             "stringValue": "PER000061"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "descripcion": {
+             "stringValue": "ANILLO PLANO INOX. M12"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "codigo": {
+             "stringValue": "PER000018"
+            },
+            "cantidad": {
+             "integerValue": "5"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "codigo": {
+             "stringValue": "PER000004"
+            },
+            "descripcion": {
+             "stringValue": "ANILLO DE PRESION INOX. M12 (1/2'')"
+            },
+            "cantidad": {
+             "integerValue": "5"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "descripcion": {
+             "stringValue": "TUERCA NORMAL INOX. 1/2\""
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "codigo": {
+             "stringValue": "PER000134"
+            },
+            "cantidad": {
+             "integerValue": "5"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "codigo": {
+             "stringValue": "INS000061"
+            },
+            "cantidad": {
+             "integerValue": "2"
+            },
+            "descripcion": {
+             "stringValue": "DISCO DE CIRCONIO 4'' NO 40"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "codigo": {
+             "stringValue": "PER000052"
+            },
+            "descripcion": {
+             "stringValue": "PERNO AVELLANADO INOX. 5/16'' x 2''"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "cantidad": {
+             "integerValue": "20"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "codigo": {
+             "stringValue": "PER000022"
+            },
+            "descripcion": {
+             "stringValue": "ANILLO PLANO INOX. M8 (5/16\")"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "cantidad": {
+             "integerValue": "32"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "descripcion": {
+             "stringValue": "ANILLO DE PRESION INOX. M8 (5/16\")"
+            },
+            "cantidad": {
+             "integerValue": "32"
+            },
+            "codigo": {
+             "stringValue": "PER000006"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "descripcion": {
+             "stringValue": "TUERCA NORMAL INOX. 5/16\""
+            },
+            "codigo": {
+             "stringValue": "PER000136"
+            },
+            "cantidad": {
+             "integerValue": "32"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "descripcion": {
+             "stringValue": "PINTURA EPOXICA GRIS"
+            },
+            "codigo": {
+             "stringValue": "INS000111"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "descripcion": {
+             "stringValue": "PINTURA EPOXICA POLIAMIDA GRIS"
+            },
+            "codigo": {
+             "stringValue": "INS000113"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "cantidad": {
+             "integerValue": "1"
+            },
+            "codigo": {
+             "stringValue": "INS000112"
+            },
+            "descripcion": {
+             "stringValue": "PINTURA EPOXICA POLIAMIDA CELESTE"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "cantidad": {
+             "integerValue": "3"
+            },
+            "codigo": {
+             "stringValue": "INS000024"
+            },
+            "descripcion": {
+             "stringValue": "CATALIZADOR DE PRIMER EPOXICO"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "codigo": {
+             "stringValue": "SER00052"
+            },
+            "descripcion": {
+             "stringValue": "SERVICIO DE SANDBLASTING PARA LIMPIEZA DE PINTURA DE CARACOLES"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            },
+            "cantidad": {
+             "integerValue": "1"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "codigo": {
+             "stringValue": "HID00127"
+            },
+            "cantidad": {
+             "integerValue": "2"
+            },
+            "descripcion": {
+             "stringValue": "MANGUERA R2 1/2\" X 15 M CON RECUBRIMIENTO CONECTORES INOX (8MP - 8MP)"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            }
+           }
+          }
+         },
+         {
+          "mapValue": {
+           "fields": {
+            "cantidad": {
+             "integerValue": "2"
+            },
+            "codigo": {
+             "stringValue": "HID00014"
+            },
+            "descripcion": {
+             "stringValue": "ACOPLE RÁPIDO 1/2'' PUNTA"
+            },
+            "unidad": {
+             "stringValue": "UNIDAD"
+            }
+           }
+          }
+         }
+        ]
+       }
+      },
+      "urlPdfRevisionTecnicaAntigua": {
+       "nullValue": null
+      },
+      "urlProformaExcel": {
+       "stringValue": "https://firebasestorage.googleapis.com/v0/b/aquaspot-postventa.firebasestorage.app/o/tickets%2FREQ-00187%2Fevaluaciones%2Fproformas%2F1796747616869_Solicitud_Materiales_REQ_00187.xlsx?alt=media&token=2f52d2e9-ba2d-4049-a329-9ab4bec31e0f"
+      },
+      "numeroOVGarantia": {
+       "nullValue": null
+      }
+     }
+    }
+   },
+   "clienteId": {
+    "stringValue": "Omarsa"
+   },
+   "urlsCotizacionCompras": {
+    "arrayValue": {}
+   },
+   "tiemposOperativos": {
+    "nullValue": null
+   },
+   "codigoProyecto": {
+    "nullValue": null
+   }
+  },
+  "createTime": "2026-12-07T14:41:47.182383Z",
+  "updateTime": "2026-12-08T16:34:46.752751Z"
+ },
+ "inventario": {
+  "HID00041": {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/inventario_bodega/HID00041",
+   "fields": {
+    "categoria": {
+     "stringValue": "HIDRAULICOS"
+    },
+    "costoActualizadoEn": {
+     "timestampValue": "2026-11-11T14:00:13.409Z"
+    },
+    "unidad": {
+     "stringValue": "Unidad"
+    },
+    "descripcion": {
+     "stringValue": "ADAPTADOR 8MJ - 12MP (1/2MJ - 3/4MP)"
+    },
+    "fechaActualizacion": {
+     "timestampValue": "2026-12-08T19:44:09.029Z"
+    },
+    "stockDisponible": {
+     "integerValue": "24"
+    },
+    "codigo": {
+     "stringValue": "HID00041"
+    },
+    "ubicacion": {
+     "stringValue": "BODEGA MATRIZ SJTCORP - HIDRAULICOS"
+    },
+    "origenCosto": {
+     "stringValue": "Stock_y_Costo_a_Fecha - 2026-11-10T125756.900.xls"
+    },
+    "costoUnitario": {
+     "doubleValue": 3.48488
+    },
+    "stockReservado": {
+     "integerValue": "1"
+    }
+   },
+   "createTime": "2026-09-12T13:10:49.138820Z",
+   "updateTime": "2026-12-08T19:44:11.128062Z"
+  },
+  "HID00045": {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/inventario_bodega/HID00045",
+   "fields": {
+    "stockDisponible": {
+     "integerValue": "14"
+    },
+    "costoActualizadoEn": {
+     "timestampValue": "2026-11-11T14:00:13.409Z"
+    },
+    "fechaActualizacion": {
+     "timestampValue": "2026-12-08T19:44:09.030Z"
+    },
+    "costoUnitario": {
+     "doubleValue": 6.772261
+    },
+    "descripcion": {
+     "stringValue": "ADAPTADOR 90° 12FP - 12FP (3/4FP - 3/4FP)"
+    },
+    "ubicacion": {
+     "stringValue": "BODEGA MATRIZ SJTCORP - HIDRAULICOS"
+    },
+    "categoria": {
+     "stringValue": "HIDRAULICOS"
+    },
+    "unidad": {
+     "stringValue": "Unidad"
+    },
+    "origenCosto": {
+     "stringValue": "Stock_y_Costo_a_Fecha - 2026-11-10T125756.900.xls"
+    },
+    "codigo": {
+     "stringValue": "HID00045"
+    }
+   },
+   "createTime": "2026-09-12T13:10:49.138820Z",
+   "updateTime": "2026-12-08T19:44:11.128062Z"
+  },
+  "PER000176": {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/inventario_bodega/PER000176",
+   "fields": {
+    "costoUnitario": {
+     "doubleValue": 0.2
+    },
+    "unidad": {
+     "stringValue": "Unidad"
+    },
+    "origenCosto": {
+     "stringValue": "Stock_y_Costo_a_Fecha - 2026-11-10T125756.900.xls"
+    },
+    "fechaActualizacion": {
+     "timestampValue": "2026-12-08T19:44:09.057Z"
+    },
+    "costoActualizadoEn": {
+     "timestampValue": "2026-11-11T14:00:14.539Z"
+    },
+    "descripcion": {
+     "stringValue": "PERNO INOX. M8 X 30"
+    },
+    "categoria": {
+     "stringValue": "PERNERIAS"
+    },
+    "stockDisponible": {
+     "integerValue": "5"
+    },
+    "ubicacion": {
+     "stringValue": "BODEGA MATRIZ SJTCORP - PERNERIAS"
+    },
+    "codigo": {
+     "stringValue": "PER000176"
+    }
+   },
+   "createTime": "2026-09-12T13:14:14.140583Z",
+   "updateTime": "2026-12-08T19:44:11.891121Z"
+  }
+ },
+ "agregados": [
+  [
+   "MO016",
+   "HID00041",
+   1
+  ],
+  [
+   "MO016",
+   "HID00045",
+   1
+  ],
+  [
+   "MO019",
+   "PER000176",
+   8
+  ]
+ ]
+}

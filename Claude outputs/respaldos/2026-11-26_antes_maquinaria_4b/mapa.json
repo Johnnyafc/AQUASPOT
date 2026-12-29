@@ -1,0 +1,28 @@
+{
+  "tema": "maquinaria_4b",
+  "archivos": {
+    "lib/features/auth/domain/services/menu_principal_service.dart": "menu_principal_service.dart.respaldo",
+    "lib/features/auth/presentation/pages/main_menu_page.dart": "main_menu_page.dart.respaldo",
+    "test/menu_principal_test.dart": "menu_principal_test.dart.respaldo",
+    "lib/injection_container.dart": "injection_container.dart.respaldo"
+  },
+  "nuevos": [
+    "lib/features/maquinaria/presentation/cubit/estado_maquinaria_cubit.dart",
+    "lib/features/maquinaria/presentation/cubit/historial_activo_cubit.dart",
+    "lib/features/maquinaria/presentation/cubit/reporte_maquinaria_cubit.dart",
+    "lib/features/maquinaria/presentation/pages/estado_maquinaria_page.dart",
+    "lib/features/maquinaria/presentation/pages/historial_activo_page.dart",
+    "lib/features/maquinaria/presentation/pages/reporte_maquinaria_page.dart",
+    "lib/features/maquinaria/presentation/widgets/resumen_estado_widget.dart",
+    "lib/features/maquinaria/presentation/widgets/tarjeta_activo_estado_widget.dart",
+    "lib/features/maquinaria/presentation/widgets/fila_historial_widget.dart",
+    "lib/features/maquinaria/presentation/services/generador_excel_maquinaria.dart",
+    "test/features/maquinaria/estado_maquinaria_cubit_test.dart",
+    "test/features/maquinaria/historial_activo_cubit_test.dart",
+    "test/features/maquinaria/reporte_maquinaria_cubit_test.dart",
+    "test/features/maquinaria/generador_excel_maquinaria_test.dart",
+    "test/features/maquinaria/tarjeta_activo_estado_widget_test.dart",
+    "test/features/maquinaria/resumen_estado_widget_test.dart",
+    "test/features/maquinaria/fila_historial_widget_test.dart"
+  ]
+}

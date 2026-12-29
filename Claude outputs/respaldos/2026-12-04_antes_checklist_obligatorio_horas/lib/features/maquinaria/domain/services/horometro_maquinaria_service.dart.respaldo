@@ -1,0 +1,21 @@
+// lib/features/maquinaria/domain/services/horometro_maquinaria_service.dart
+//
+// Validación del horómetro (o kilometraje) que se captura al salir o retornar
+// una máquina: no negativo y no menor al último registrado (blueprint 1a,
+// sección 3). Servicio puro Dart.
+
+class HorometroMaquinariaService {
+  /// null si el horómetro es válido; si no, el mensaje para el usuario.
+  static String? validar(double nuevo, double? ultimo) {
+    if (nuevo < 0) return 'El horómetro no puede ser negativo.';
+    if (ultimo != null && nuevo < ultimo) {
+      return 'El horómetro (${_numero(nuevo)}) no puede ser menor al último '
+          'registrado (${_numero(ultimo)}).';
+    }
+    return null;
+  }
+
+  /// Entero sin decimales (2618) o decimal con su punto (2618.5).
+  static String _numero(double valor) =>
+      valor == valor.truncateToDouble() ? valor.toInt().toString() : valor.toString();
+}

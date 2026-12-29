@@ -1,0 +1,300 @@
+// lib/features/reportes/presentation/widgets/pasteles_estado_reporte_widget.dart
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import '../../../../core/enum/ticket_enums.dart';
+import '../../domain/entities/reporte_semanal_entity.dart';
+import 'colores_reporte.dart';
+
+class PastelesEstadoReporteWidget extends StatelessWidget {
+  final List<PastelEquipo> pasteles;
+  final (TipoEquipo? equipo, EstadoFacturacion estado)? filtroPastel;
+  final void Function(TipoEquipo? equipo, EstadoFacturacion estado) onTocarPastel;
+  final VoidCallback? onScrollAlDetalle;
+
+  const PastelesEstadoReporteWidget({
+    super.key,
+    required this.pasteles,
+    required this.filtroPastel,
+    required this.onTocarPastel,
+    this.onScrollAlDetalle,
+  });
+
+  static const colorFacturado = Color(0xFF1BAF7A);
+  static const colorConOvSinFacturar = Color(0xFFEDA100);
+  static const colorProformadoSinOv = Color(0xFF2A78D6);
+  static const colorSinProforma = Color(0xFFB4B2A9);
+
+  static Color colorPorEstado(EstadoFacturacion estado) => switch (estado) {
+        EstadoFacturacion.facturado => colorFacturado,
+        EstadoFacturacion.conOvSinFacturar => colorConOvSinFacturar,
+        EstadoFacturacion.proformadoSinOv => colorProformadoSinOv,
+        EstadoFacturacion.sinProforma => colorSinProforma,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    if (pasteles.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'ESTADO DE FACTURACIÓN POR EQUIPO',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+          ),
+          const SizedBox(height: 12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final p in pasteles) ...[
+                  _TarjetaPastel(
+                    pastel: p,
+                    filtroPastel: filtroPastel,
+                    onTap: (estado) {
+                      onTocarPastel(p.equipo, estado);
+                      onScrollAlDetalle?.call();
+                    },
+                  ),
+                  const SizedBox(width: 16),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TarjetaPastel extends StatelessWidget {
+  final PastelEquipo pastel;
+  final (TipoEquipo? equipo, EstadoFacturacion estado)? filtroPastel;
+  final ValueChanged<EstadoFacturacion> onTap;
+
+  const _TarjetaPastel({
+    required this.pastel,
+    required this.filtroPastel,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final titulo = pastel.equipo?.nombreLegible ?? 'General (Todos)';
+    final hayFiltro = filtroPastel != null;
+
+    EstadoFacturacion? estadoDominante;
+    int maxConteo = -1;
+    for (final entry in pastel.conteos.entries) {
+      if (entry.value > maxConteo) {
+        maxConteo = entry.value;
+        estadoDominante = entry.key;
+      }
+    }
+
+    final sections = <PieChartSectionData>[];
+    for (final estado in EstadoFacturacion.values) {
+      final cantidad = pastel.conteos[estado] ?? 0;
+      if (cantidad == 0) continue;
+
+      final bool esActivo = hayFiltro &&
+          filtroPastel!.$1 == pastel.equipo &&
+          filtroPastel!.$2 == estado;
+
+      final baseColor = PastelesEstadoReporteWidget.colorPorEstado(estado);
+      final color = hayFiltro
+          ? (esActivo ? baseColor : baseColor.withAlpha(60))
+          : baseColor;
+
+      final radius = esActivo ? 40.0 : 32.0;
+
+      sections.add(
+        PieChartSectionData(
+          color: color,
+          value: cantidad.toDouble(),
+          title: '$cantidad',
+          radius: radius,
+          titleStyle: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      width: 260,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: ColoresReporte.superficie,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: ColoresReporte.borde),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 4,
+            offset: Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (estadoDominante != null && maxConteo > 0) ...[
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: PastelesEstadoReporteWidget.colorPorEstado(estadoDominante),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ],
+              Flexible(
+                child: Text(
+                  titulo,
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 130,
+            width: 130,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                PieChart(
+                  PieChartData(
+                    sections: sections,
+                    centerSpaceRadius: 32,
+                    sectionsSpace: 2,
+                    pieTouchData: PieTouchData(
+                      touchCallback: (event, pieTouchResponse) {
+                        if (pieTouchResponse?.touchedSection == null) return;
+                        final evt = event;
+                        if (evt is! FlTapUpEvent && evt is! FlPanEndEvent) return;
+
+                        final idx = pieTouchResponse!.touchedSection!.touchedSectionIndex;
+                        final estadosConDatos = EstadoFacturacion.values
+                            .where((e) => (pastel.conteos[e] ?? 0) > 0)
+                            .toList();
+                        if (idx >= 0 && idx < estadosConDatos.length) {
+                          onTap(estadosConDatos[idx]);
+                        }
+                      },
+                    ),
+                  ),
+                ),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '${pastel.total}',
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                    const Text('Total', style: TextStyle(fontSize: 10, color: ColoresReporte.textoSecundario)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Column(
+            children: [
+              for (final estado in EstadoFacturacion.values)
+                _FilaLeyenda(
+                  pastel: pastel,
+                  estado: estado,
+                  filtroPastel: filtroPastel,
+                  onTap: () => onTap(estado),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FilaLeyenda extends StatelessWidget {
+  final PastelEquipo pastel;
+  final EstadoFacturacion estado;
+  final (TipoEquipo? equipo, EstadoFacturacion estado)? filtroPastel;
+  final VoidCallback onTap;
+
+  const _FilaLeyenda({
+    required this.pastel,
+    required this.estado,
+    required this.filtroPastel,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cantidad = pastel.conteos[estado] ?? 0;
+    final total = pastel.total > 0 ? pastel.total : 1;
+    final porcentaje = (cantidad / total * 100).toStringAsFixed(1);
+    final monto = pastel.montos[estado] ?? 0.0;
+    final eqNombre = pastel.equipo?.nombreLegible ?? 'General';
+    final tooltipMensaje = '$eqNombre · ${estado.etiqueta}: $cantidad ($porcentaje%) · \$${monto.toStringAsFixed(2)}';
+
+    final bool estaActivo = filtroPastel != null &&
+        filtroPastel!.$1 == pastel.equipo &&
+        filtroPastel!.$2 == estado;
+
+    return Tooltip(
+      message: tooltipMensaje,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(4),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
+          child: Row(
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: PastelesEstadoReporteWidget.colorPorEstado(estado),
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  estado.etiqueta,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: estaActivo ? FontWeight.bold : FontWeight.normal,
+                    color: estaActivo ? ColoresReporte.primario : Colors.black87,
+                  ),
+                ),
+              ),
+              Text(
+                '$cantidad ($porcentaje%)',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: estaActivo ? FontWeight.bold : FontWeight.w500,
+                  color: ColoresReporte.textoSecundario,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

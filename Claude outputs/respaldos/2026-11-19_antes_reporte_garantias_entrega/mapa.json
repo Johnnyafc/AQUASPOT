@@ -1,0 +1,20 @@
+{
+  "tema": "reporte_garantias_entrega",
+  "archivos": {
+    "lib/features/reportes/domain/entities/reporte_semanal_entity.dart": "reporte_semanal_entity.dart.respaldo",
+    "lib/features/reportes/domain/services/reporte_semanal_service.dart": "reporte_semanal_service.dart.respaldo",
+    "lib/features/reportes/domain/services/columnas_reporte_service.dart": "columnas_reporte_service.dart.respaldo",
+    "lib/features/reportes/presentation/widgets/tabla_por_equipo_reporte_widget.dart": "tabla_por_equipo_reporte_widget.dart.respaldo",
+    "lib/features/reportes/presentation/widgets/tabla_detalle_reporte_widget.dart": "tabla_detalle_reporte_widget.dart.respaldo",
+    "lib/features/reportes/presentation/pages/reporte_semanal_page.dart": "reporte_semanal_page.dart.respaldo",
+    "lib/features/reportes/presentation/services/generador_pdf_reporte_semanal.dart": "generador_pdf_reporte_semanal.dart.respaldo",
+    "test/features/reportes/columnas_reporte_service_test.dart": "columnas_reporte_service_test.dart.respaldo"
+  },
+  "nuevos": [
+    "lib/features/reportes/domain/services/entrega_facturacion_service.dart",
+    "lib/features/reportes/domain/services/garantias_reporte_service.dart",
+    "lib/features/reportes/presentation/widgets/tabla_garantias_reporte_widget.dart",
+    "test/features/reportes/entrega_facturacion_service_test.dart",
+    "test/features/reportes/garantias_reporte_service_test.dart"
+  ]
+}

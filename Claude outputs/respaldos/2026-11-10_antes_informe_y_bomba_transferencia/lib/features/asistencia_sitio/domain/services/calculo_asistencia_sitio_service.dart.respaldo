@@ -1,0 +1,205 @@
+// lib/features/asistencia_sitio/domain/services/calculo_asistencia_sitio_service.dart
+//
+// 📐 Reglas y cálculos puros de Asistencia en Sitio (100% puro Dart, sin Flutter ni Firebase).
+// Provee:
+// - Verificación de aplicabilidad para tickets (Cosechadora / Contador en campo y no mantenimiento interno).
+// - Proposición inicial a partir de Sector, Camaronera y Tarifas.
+// - Cálculo del desglose detallado línea por línea de costos y PVP.
+// - Recálculo manteniendo snapshots o actualizando tarifas.
+// - Validación exhaustiva de contratos.
+
+import '../../../../core/enum/ticket_enums.dart';
+import '../../../tickets/domain/entities/ticket_entity.dart';
+import '../entities/asistencia_sitio_evaluacion_entity.dart';
+import '../entities/sector_asistencia_entity.dart';
+import '../entities/tarifas_asistencia_entity.dart';
+import 'sectores_asistencia_service.dart';
+
+class CalculoAsistenciaSitioService {
+  /// Redondeo estándar a 2 decimales para importes monetarios y horas.
+  static double _redondear(double valor) => (valor * 100).roundToDouble() / 100;
+
+  /// Condición de aplicabilidad:
+  /// Aplica si el equipo es Cosechadora o Contador, el lugar de atención es campo,
+  /// y no corresponde a mantenimiento interno.
+  static bool aplicaParaTicket(TicketEntity ticket) {
+    final esEquipoAplicable =
+        ticket.equipo == TipoEquipo.Cosechadora || ticket.equipo == TipoEquipo.Contador;
+    final esEnCampo = ticket.lugarAtencion == LugarAtencion.campo;
+    final esMantenimientoInterno = ticket.esMantenimientoInterno;
+
+    return esEquipoAplicable && esEnCampo && !esMantenimientoInterno;
+  }
+
+  /// Construye la propuesta de asistencia en sitio inicial a partir del sector,
+  /// camaronera y tarifas vigentes.
+  static AsistenciaSitioEvaluacion proponerDesdeSeleccion({
+    required SectorAsistencia sector,
+    required CamaroneraAsistencia camaronera,
+    required TarifasAsistencia tarifas,
+    int numeroTecnicos = 1,
+    int numeroDias = 1,
+  }) {
+    final horasViaje = SectoresAsistenciaService.horasSugeridas(camaronera) ??
+        sector.valores.horasViaje ??
+        0.0;
+    final km = camaronera.kmIdaVuelta ?? sector.valores.km ?? 0.0;
+    final peajes = camaronera.peajes ?? sector.valores.peajes ?? 0.0;
+
+    final tarifasCopia = Map<RubroAsistencia, TarifaRubro>.from(tarifas.rubros);
+
+    final borrador = AsistenciaSitioEvaluacion(
+      equipo: sector.equipo,
+      sectorId: sector.id,
+      sectorNombre: sector.nombre,
+      camaroneraNombre: camaronera.nombre,
+      numeroTecnicos: numeroTecnicos,
+      numeroDias: numeroDias,
+      horasViaje: horasViaje,
+      km: km,
+      peajes: peajes,
+      incluyeDesayuno: sector.comidas.desayuno,
+      incluyeAlmuerzo: sector.comidas.almuerzo,
+      incluyeMerienda: sector.comidas.merienda,
+      tarifasSnapshot: tarifasCopia,
+      camaroneraSnapshot: camaronera,
+      comidasPorDefectoSnapshot: sector.comidas,
+    );
+
+    final desglose = calcularDesglose(borrador);
+
+    return borrador.copyWith(
+      totalCosto: desglose.totalCosto,
+      totalPvp: desglose.totalPvp,
+    );
+  }
+
+  /// Calcula el desglose línea por línea para cada rubro:
+  /// - horaHombre: horasViaje * numeroTecnicos
+  /// - comidas: si marcada, numeroTecnicos * numeroDias; si desmarcada, 0
+  /// - peajes: cantidad peajes (1 sola vez)
+  /// - vehiculoDia: numeroDias
+  /// - vehiculoKm: km (1 sola vez)
+  static DesgloseAsistenciaSitio calcularDesglose(AsistenciaSitioEvaluacion datos) {
+    final lineas = <LineaCalculoAsistencia>[];
+
+    for (final rubro in RubroAsistencia.values) {
+      final tarifa = datos.tarifasSnapshot[rubro] ?? const TarifaRubro();
+      final unidad = tarifa.unidad.isNotEmpty ? tarifa.unidad : rubro.unidadPorDefecto;
+      final costoUnitario = tarifa.costo ?? 0.0;
+      final pvpUnitario = tarifa.pvp ?? 0.0;
+
+      double cantidad = 0.0;
+
+      switch (rubro) {
+        case RubroAsistencia.horaHombre:
+          cantidad = datos.horasViaje * datos.numeroTecnicos;
+          break;
+        case RubroAsistencia.desayuno:
+          cantidad = datos.incluyeDesayuno ? (datos.numeroTecnicos * datos.numeroDias).toDouble() : 0.0;
+          break;
+        case RubroAsistencia.almuerzo:
+          cantidad = datos.incluyeAlmuerzo ? (datos.numeroTecnicos * datos.numeroDias).toDouble() : 0.0;
+          break;
+        case RubroAsistencia.merienda:
+          cantidad = datos.incluyeMerienda ? (datos.numeroTecnicos * datos.numeroDias).toDouble() : 0.0;
+          break;
+        case RubroAsistencia.peaje:
+          cantidad = datos.peajes;
+          break;
+        case RubroAsistencia.vehiculoDia:
+          cantidad = datos.numeroDias.toDouble();
+          break;
+        case RubroAsistencia.vehiculoKm:
+          cantidad = datos.km;
+          break;
+      }
+
+      cantidad = _redondear(cantidad);
+      final costoTotal = _redondear(cantidad * costoUnitario);
+      final pvpTotal = _redondear(cantidad * pvpUnitario);
+
+      lineas.add(
+        LineaCalculoAsistencia(
+          rubro: rubro,
+          unidad: unidad,
+          cantidad: cantidad,
+          costoUnitario: costoUnitario,
+          costoTotal: costoTotal,
+          pvpUnitario: pvpUnitario,
+          pvpTotal: pvpTotal,
+        ),
+      );
+    }
+
+    final totalCosto = _redondear(lineas.fold<double>(0.0, (acc, l) => acc + l.costoTotal));
+    final totalPvp = _redondear(lineas.fold<double>(0.0, (acc, l) => acc + l.pvpTotal));
+
+    return DesgloseAsistenciaSitio(
+      lineas: lineas,
+      totalCosto: totalCosto,
+      totalPvp: totalPvp,
+    );
+  }
+
+  /// Recalcula los totales y el desglose. Si se proporcionan [nuevasTarifas],
+  /// actualiza el snapshot; de lo contrario preserva el snapshot existente.
+  static AsistenciaSitioEvaluacion recalcular(
+    AsistenciaSitioEvaluacion actual, {
+    Map<RubroAsistencia, TarifaRubro>? nuevasTarifas,
+  }) {
+    final base = nuevasTarifas != null
+        ? actual.copyWith(
+            tarifasSnapshot: Map<RubroAsistencia, TarifaRubro>.from(nuevasTarifas),
+          )
+        : actual;
+
+    final desglose = calcularDesglose(base);
+
+    return base.copyWith(
+      totalCosto: desglose.totalCosto,
+      totalPvp: desglose.totalPvp,
+    );
+  }
+
+  /// Valida que la configuración de asistencia sea completa y coherente:
+  /// - No nula
+  /// - Sector y camaronera no vacíos
+  /// - numeroTecnicos >= 1
+  /// - numeroDias >= 1
+  /// - Valores numéricos no negativos ni NaN
+  /// Retorna un mensaje descriptivo si es inválida, o null si es válida.
+  static String? validar(AsistenciaSitioEvaluacion? datos) {
+    if (datos == null) {
+      return 'No se han seleccionado datos de asistencia en sitio.';
+    }
+    if (datos.sectorId.trim().isEmpty || datos.sectorNombre.trim().isEmpty) {
+      return 'El sector es obligatorio.';
+    }
+    if (datos.camaroneraNombre.trim().isEmpty) {
+      return 'La camaronera es obligatoria.';
+    }
+    if (datos.numeroTecnicos < 1) {
+      return 'El número de técnicos debe ser mayor o igual a 1.';
+    }
+    if (datos.numeroDias < 1) {
+      return 'El número de días debe ser mayor o igual a 1.';
+    }
+    if (datos.horasViaje < 0 || datos.horasViaje.isNaN) {
+      return 'Las horas de viaje no pueden ser negativas.';
+    }
+    if (datos.km < 0 || datos.km.isNaN) {
+      return 'Los kilómetros no pueden ser negativos.';
+    }
+    if (datos.peajes < 0 || datos.peajes.isNaN) {
+      return 'Los peajes no pueden ser negativos.';
+    }
+    if (datos.totalCosto < 0 || datos.totalCosto.isNaN || datos.totalPvp < 0 || datos.totalPvp.isNaN) {
+      return 'Los totales no pueden ser negativos.';
+    }
+    return null;
+  }
+
+  /// Retorna true si los datos pasan la validación sin errores.
+  static bool esValida(AsistenciaSitioEvaluacion? datos) => validar(datos) == null;
+}

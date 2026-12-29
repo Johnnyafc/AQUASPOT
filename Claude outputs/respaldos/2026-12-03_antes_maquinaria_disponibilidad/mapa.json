@@ -1,0 +1,22 @@
+{
+  "tema": "maquinaria_disponibilidad",
+  "archivos": {
+    "lib/features/maquinaria/domain/entities/estado_activo.dart": "estado_activo.dart.respaldo",
+    "lib/features/maquinaria/data/models/estado_activo_model.dart": "estado_activo_model.dart.respaldo",
+    "lib/features/maquinaria/domain/services/estado_activo_service.dart": "estado_activo_service.dart.respaldo",
+    "lib/features/maquinaria/data/datasources/maquinaria_remote_datasource.dart": "maquinaria_remote_datasource.dart.respaldo",
+    "lib/features/maquinaria/data/datasources/maquinaria_remote_datasource_impl.dart": "maquinaria_remote_datasource_impl.dart.respaldo",
+    "lib/features/maquinaria/data/repositories/maquinaria_repository_impl.dart": "maquinaria_repository_impl.dart.respaldo",
+    "lib/features/maquinaria/domain/repositories/maquinaria_repository.dart": "maquinaria_repository.dart.respaldo",
+    "lib/features/maquinaria/presentation/cubit/salida_maquinaria_cubit.dart": "salida_maquinaria_cubit.dart.respaldo",
+    "lib/features/maquinaria/presentation/cubit/salida_maquinaria_state.dart": "salida_maquinaria_state.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/datos_logisticos_form.dart": "datos_logisticos_form.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/tarjeta_activo_estado_widget.dart": "tarjeta_activo_estado_widget.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/tarjeta_estado_activo_widget.dart": "tarjeta_estado_activo_widget.dart.respaldo",
+    "lib/features/maquinaria/presentation/cubit/estado_maquinaria_cubit.dart": "estado_maquinaria_cubit.dart.respaldo",
+    "lib/features/maquinaria/presentation/pages/estado_maquinaria_page.dart": "estado_maquinaria_page.dart.respaldo",
+    "lib/features/maquinaria/domain/services/resumen_estado_maquinaria_service.dart": "resumen_estado_maquinaria_service.dart.respaldo",
+    "lib/injection_container.dart": "injection_container.dart.respaldo"
+  },
+  "nuevos": []
+}

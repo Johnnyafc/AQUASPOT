@@ -1,0 +1,104 @@
+import 'package:aquaspot_postventa/features/tickets/domain/entities/filtro_dashboard_entity.dart';
+
+class FiltroDashboardService {
+  const FiltroDashboardService._();
+
+  static List<T> aplicar<T>(
+    List<T> filas,
+    FiltroDashboard f,
+    ValoresFiltroDashboard Function(T) extraer, {
+    DateTime? desde,
+    DateTime? hasta,
+  }) {
+    if (f.sinFiltros && desde == null && hasta == null) {
+      return List<T>.from(filas);
+    }
+
+    final desdeDia = desde != null ? DateTime(desde.year, desde.month, desde.day) : null;
+    final hastaDia = hasta != null ? DateTime(hasta.year, hasta.month, hasta.day) : null;
+
+    final activas = <CategoriaFiltroDashboard, Set<String>>{};
+    for (final cat in CategoriaFiltroDashboard.values) {
+      final s = f.valores(cat);
+      if (s.isNotEmpty) {
+        activas[cat] = s;
+      }
+    }
+
+    return filas.where((fila) {
+      final v = extraer(fila);
+
+      for (final entry in activas.entries) {
+        final val = v.de(entry.key);
+        if (!entry.value.contains(val)) {
+          return false;
+        }
+      }
+
+      if (desdeDia != null) {
+        if (v.fecha == null) return false;
+        final dia = DateTime(v.fecha!.year, v.fecha!.month, v.fecha!.day);
+        if (dia.isBefore(desdeDia)) return false;
+      }
+
+      if (hastaDia != null) {
+        if (v.fecha == null) return false;
+        final dia = DateTime(v.fecha!.year, v.fecha!.month, v.fecha!.day);
+        if (dia.isAfter(hastaDia)) return false;
+      }
+
+      return true;
+    }).toList(growable: false);
+  }
+
+  static List<String> opcionesDisponibles<T>(
+    List<T> filas,
+    FiltroDashboard f,
+    CategoriaFiltroDashboard cat,
+    ValoresFiltroDashboard Function(T) extraer, {
+    DateTime? desde,
+    DateTime? hasta,
+    List<String>? catalogoFijo,
+  }) {
+    final fSinCat = f.conValores(cat, const {});
+    final filasFiltradas = aplicar(filas, fSinCat, extraer, desde: desde, hasta: hasta);
+
+    final valoresPresentes = <String>{};
+    for (final fila in filasFiltradas) {
+      final val = extraer(fila).de(cat);
+      if (cat == CategoriaFiltroDashboard.garantia && val.isEmpty) {
+        continue;
+      }
+      if (val.isNotEmpty) {
+        valoresPresentes.add(val);
+      }
+    }
+
+    final seleccionados = f.valores(cat);
+    final todosLosValores = Set<String>.from(valoresPresentes);
+    for (final s in seleccionados) {
+      if (cat == CategoriaFiltroDashboard.garantia && s.isEmpty) {
+        continue;
+      }
+      if (s.isNotEmpty) {
+        todosLosValores.add(s);
+      }
+    }
+
+    if (catalogoFijo != null) {
+      return catalogoFijo.where((opcion) => todosLosValores.contains(opcion)).toList();
+    }
+
+    final lista = todosLosValores.toList();
+    lista.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    return lista;
+  }
+
+  static List<T> filtrarPorIds<T>(
+    List<T> todos,
+    Set<String> ids,
+    String Function(T) idDe,
+  ) {
+    return todos.where((item) => ids.contains(idDe(item))).toList(growable: false);
+  }
+}

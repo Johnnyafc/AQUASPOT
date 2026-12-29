@@ -1,0 +1,115 @@
+// test/features/reportes/barra_filtros_reporte_widget_test.dart
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:aquaspot_postventa/features/reportes/domain/entities/reporte_semanal_entity.dart';
+import 'package:aquaspot_postventa/features/reportes/presentation/widgets/barra_filtros_reporte_widget.dart';
+
+void main() {
+  Widget montar({
+    required FiltroReporte filtro,
+    required ReporteSemanalResultado resultado,
+    String usuario = 'Administrador',
+  }) {
+    return MaterialApp(
+      home: Scaffold(
+        body: CustomScrollView(
+          slivers: [
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: BarraFiltrosReporteDelegate(
+                filtro: filtro,
+                resultado: resultado,
+                usuario: usuario,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void usarTamano(WidgetTester tester, Size size) {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  }
+
+  final filtroDefecto = FiltroReporte(
+    desde: DateTime(2026, 11, 2),
+    hasta: DateTime(2026, 11, 8),
+  );
+
+  const resultadoDefecto = ReporteSemanalResultado(
+    filas: [],
+    detalle: [],
+    resumen: ResumenReporte.vacio(),
+    porEquipo: {},
+    pasteles: [],
+    pendientes: [],
+  );
+
+  group('BarraFiltrosReporteWidget', () {
+    testWidgets('Row de fechas con scroll horizontal en pantalla angosta', (tester) async {
+      // Arrange
+      usarTamano(tester, const Size(320, 800));
+
+      // Act
+      await tester.pumpWidget(
+        montar(
+          filtro: filtroDefecto,
+          resultado: resultadoDefecto,
+        ),
+      );
+
+      // Assert
+      expect(find.byType(SingleChildScrollView), findsAtLeastNWidgets(2));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Botón PDF siempre visible', (tester) async {
+      // Arrange
+      usarTamano(tester, const Size(320, 800));
+
+      // Act
+      await tester.pumpWidget(
+        montar(
+          filtro: filtroDefecto,
+          resultado: resultadoDefecto,
+        ),
+      );
+
+      // Assert
+      expect(find.byIcon(Icons.download), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Tocar la barra compacta abre los controles completos', (tester) async {
+      // Arrange
+      usarTamano(tester, const Size(360, 800));
+      final delegate = BarraFiltrosReporteDelegate(
+        filtro: filtroDefecto,
+        resultado: resultadoDefecto,
+        usuario: 'Administrador',
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => delegate.build(context, 40, false),
+            ),
+          ),
+        ),
+      );
+
+      // Act
+      await tester.tap(find.byIcon(Icons.calendar_month));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text('Semana anterior'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+}

@@ -1,0 +1,12 @@
+{
+  "tema": "maquinaria_confirmar_recepcion",
+  "archivos": {
+    "lib/features/maquinaria/domain/entities/confirmacion_recepcion.dart": "confirmacion_recepcion.dart.respaldo",
+    "lib/features/maquinaria/data/models/movimiento_maquinaria_model.dart": "movimiento_maquinaria_model.dart.respaldo",
+    "lib/features/maquinaria/domain/usecases/confirmar_recepcion_usecase.dart": "confirmar_recepcion_usecase.dart.respaldo",
+    "lib/features/maquinaria/domain/usecases/listar_recepciones_pendientes_usecase.dart": "listar_recepciones_pendientes_usecase.dart.respaldo",
+    "lib/features/maquinaria/presentation/cubit/confirmar_recepcion_cubit.dart": "confirmar_recepcion_cubit.dart.respaldo",
+    "lib/features/maquinaria/presentation/pages/confirmar_recepcion_page.dart": "confirmar_recepcion_page.dart.respaldo"
+  },
+  "nuevos": []
+}

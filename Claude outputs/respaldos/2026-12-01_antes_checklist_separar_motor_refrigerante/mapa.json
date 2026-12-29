@@ -1,0 +1,10 @@
+{
+  "tema": "checklist_separar_motor_refrigerante",
+  "archivos": {
+    "lib/features/maquinaria/domain/services/checklist_maquinaria_catalogo.dart": "checklist_maquinaria_catalogo.dart.respaldo",
+    "test/features/maquinaria/checklist_catalogo_test.dart": "checklist_catalogo_test.dart.respaldo",
+    "test/features/maquinaria/constructor_movimiento_test.dart": "constructor_movimiento_test.dart.respaldo",
+    "test/features/maquinaria/checklist_service_test.dart": "checklist_service_test.dart.respaldo"
+  },
+  "nuevos": []
+}

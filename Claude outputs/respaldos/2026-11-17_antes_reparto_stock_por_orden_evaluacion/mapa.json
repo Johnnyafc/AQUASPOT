@@ -1,0 +1,25 @@
+{
+  "tema": "reparto_stock_por_orden_evaluacion",
+  "archivos": {
+    "lib/features/tickets/domain/services/disponibilidad_stock_service.dart": "disponibilidad_stock_service.dart.respaldo",
+    "test/features/tickets/disponibilidad_stock_service_test.dart": "disponibilidad_stock_service_test.dart.respaldo",
+    "lib/features/tickets/data/datasources/ticket_remote_datasource.dart": "ticket_remote_datasource.dart.respaldo",
+    "lib/features/tickets/data/datasources/ticket_remote_datasource_impl.dart": "ticket_remote_datasource_impl.dart.respaldo",
+    "lib/features/tickets/data/repositories/ticket_repository_impl.dart": "ticket_repository_impl.dart.respaldo",
+    "lib/features/tickets/domain/repositories/ticket_repository.dart": "ticket_repository.dart.respaldo",
+    "lib/injection_container.dart": "injection_container.dart.respaldo",
+    "lib/main.dart": "main.dart.respaldo",
+    "lib/features/tickets/presentation/pages/GestionComprasPage.dart": "GestionComprasPage.dart.respaldo",
+    "lib/features/tickets/presentation/pages/validacion_bodega_compras_page.dart": "validacion_bodega_compras_page.dart.respaldo",
+    "lib/features/tickets/presentation/pages/despacho_ticket_bodega_page.dart": "despacho_ticket_bodega_page.dart.respaldo",
+    "lib/features/tickets/presentation/pages/BandejaTrabajosPage.dart": "BandejaTrabajosPage.dart.respaldo"
+  },
+  "nuevos": [
+    "lib/features/tickets/domain/entities/reserva_ticket_entity.dart",
+    "lib/features/tickets/domain/services/reservas_activas_service.dart",
+    "lib/features/tickets/domain/usecases/escuchar_reservas_activas_usecase.dart",
+    "lib/features/tickets/presentation/bloc/reservas_stock_cubit.dart",
+    "test/features/tickets/reservas_activas_service_test.dart",
+    "test/features/tickets/reservas_stock_cubit_test.dart"
+  ]
+}

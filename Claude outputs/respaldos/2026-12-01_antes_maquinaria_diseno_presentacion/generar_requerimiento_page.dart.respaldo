@@ -1,0 +1,180 @@
+// lib/features/maquinaria/presentation/pages/generar_requerimiento_page.dart
+//
+// Pantalla "Generar requerimiento" de un movimiento con hallazgos: una tarjeta
+// por activo con daño (componentes, descripción y evidencias extra). Toma el
+// usuario de AuthBloc; las reglas viven en el cubit y en los casos de uso.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:aquaspot_postventa/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:aquaspot_postventa/features/auth/presentation/bloc/auth_state.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/movimiento_maquinaria.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/usecases/generar_requerimiento_usecase.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/usecases/preparar_requerimientos_usecase.dart';
+import 'package:aquaspot_postventa/features/maquinaria/presentation/cubit/generar_requerimiento_cubit.dart';
+import 'package:aquaspot_postventa/features/maquinaria/presentation/cubit/salida_maquinaria_state.dart';
+import 'package:aquaspot_postventa/features/maquinaria/presentation/widgets/tarjeta_propuesta_requerimiento_widget.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/entities/archivo_adjunto.dart';
+
+import '../../../../injection_container.dart' as di;
+
+class GenerarRequerimientoPage extends StatelessWidget {
+  final MovimientoMaquinaria movimiento;
+
+  const GenerarRequerimientoPage({super.key, required this.movimiento});
+
+  @override
+  Widget build(BuildContext context) {
+    final sesion = context.read<AuthBloc>().state;
+    if (sesion is! Authenticated) {
+      return Scaffold(
+        appBar: AppBar(title: Text('Generar requerimiento')),
+        body: Center(child: Text('Inicia sesión para generar el requerimiento.')),
+      );
+    }
+    return BlocProvider(
+      create: (_) => GenerarRequerimientoCubit(
+        preparar: di.sl<PrepararRequerimientosUseCase>(),
+        generar: di.sl<GenerarRequerimientoUseCase>(),
+        movimiento: movimiento,
+        usuarioNombre: sesion.usuario.nombre,
+        rol: sesion.usuario.rol,
+      )..cargar(),
+      child: const _GenerarScaffold(),
+    );
+  }
+}
+
+/// Scaffold con el AppBar fijo; solo el cuerpo se reconstruye con el estado.
+class _GenerarScaffold extends StatelessWidget {
+  const _GenerarScaffold();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Generar requerimiento')),
+      body: BlocListener<GenerarRequerimientoCubit, GenerarRequerimientoState>(
+        listenWhen: (antes, ahora) => ahora.mensaje.isNotEmpty && ahora.mensaje != antes.mensaje,
+        listener: (context, state) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.mensaje)));
+        },
+        child: BlocBuilder<GenerarRequerimientoCubit, GenerarRequerimientoState>(
+          builder: (context, state) => _CuerpoGenerar(
+            state: state,
+            cubit: context.read<GenerarRequerimientoCubit>(),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Cuerpo: cargando, error, vacío o la lista de tarjetas por activo.
+class _CuerpoGenerar extends StatelessWidget {
+  final GenerarRequerimientoState state;
+  final GenerarRequerimientoCubit cubit;
+
+  const _CuerpoGenerar({required this.state, required this.cubit});
+
+  @override
+  Widget build(BuildContext context) {
+    return switch (state.carga) {
+      Carga.cargando => const Center(child: CircularProgressIndicator()),
+      Carga.error => _ErrorCarga(mensaje: state.mensajeError, onReintentar: cubit.cargar),
+      Carga.lista => state.propuestas.isEmpty
+          ? const _SinHallazgos()
+          : _ListaPropuestas(state: state, cubit: cubit),
+    };
+  }
+}
+
+class _ErrorCarga extends StatelessWidget {
+  final String mensaje;
+  final VoidCallback onReintentar;
+
+  const _ErrorCarga({required this.mensaje, required this.onReintentar});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              mensaje.isEmpty ? 'No se pudieron preparar los requerimientos.' : mensaje,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: onReintentar,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Reintentar'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Estado vacío: el movimiento no tiene hallazgos que generen requerimiento.
+class _SinHallazgos extends StatelessWidget {
+  const _SinHallazgos();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Padding(
+        padding: EdgeInsets.all(24),
+        child: Text('No hay hallazgos para generar requerimiento', textAlign: TextAlign.center),
+      ),
+    );
+  }
+}
+
+/// Una tarjeta por activo con hallazgos.
+class _ListaPropuestas extends StatelessWidget {
+  final GenerarRequerimientoState state;
+  final GenerarRequerimientoCubit cubit;
+
+  const _ListaPropuestas({required this.state, required this.cubit});
+
+  @override
+  Widget build(BuildContext context) {
+    // Más aire en escritorio y márgenes menores en 360 px.
+    return LayoutBuilder(
+      builder: (context, constraints) => Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: ListView.separated(
+            padding: EdgeInsets.all(constraints.maxWidth < 400 ? 12 : 16),
+            itemCount: state.propuestas.length,
+            separatorBuilder: (context, indice) => const SizedBox(height: 12),
+            itemBuilder: (context, indice) {
+              final propuesta = state.propuestas[indice];
+              final serie = propuesta.grupo.serie;
+              return TarjetaPropuestaRequerimientoWidget(
+                key: ValueKey('propuesta_$serie'),
+                propuesta: propuesta,
+                seleccion: state.seleccion[serie] ?? const <String>{},
+                detalle: state.detalles[serie] ?? '',
+                extras: state.extras[serie] ?? const <ArchivoAdjunto>[],
+                generando: state.generandoSerie == serie,
+                puedeGenerar: state.puedeGenerar(serie),
+                generado: state.generados[serie],
+                onAlternar: (itemId) => cubit.alternarComponente(serie, itemId),
+                onDetalle: (texto) => cubit.cambiarDetalle(serie, texto),
+                onAgregarExtra: (archivo) => cubit.agregarExtra(serie, archivo),
+                onQuitarExtra: (posicion) => cubit.quitarExtra(serie, posicion),
+                onGenerar: () => cubit.generar(serie),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}

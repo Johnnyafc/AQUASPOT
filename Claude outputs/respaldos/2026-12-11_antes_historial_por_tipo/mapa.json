@@ -1,0 +1,12 @@
+{
+  "tema": "historial_por_tipo",
+  "archivos": {
+    "lib/features/maquinaria/domain/services/historial_activo_service.dart": "historial_activo_service.dart.respaldo",
+    "lib/features/maquinaria/presentation/cubit/historial_activo_cubit.dart": "historial_activo_cubit.dart.respaldo",
+    "lib/features/maquinaria/presentation/pages/historial_activo_page.dart": "historial_activo_page.dart.respaldo",
+    "lib/features/maquinaria/presentation/pages/estado_maquinaria_page.dart": "estado_maquinaria_page.dart.respaldo"
+  },
+  "nuevos": [
+    "test/features/maquinaria/historial_activo_por_tipo_test.dart"
+  ]
+}

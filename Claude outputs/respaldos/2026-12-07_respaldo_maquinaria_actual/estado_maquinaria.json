@@ -1,0 +1,543 @@
+{
+ "documents": [
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/AQ12",
+   "fields": {
+    "actualizadoEn": {
+     "timestampValue": "2026-12-03T14:11:20.369633Z"
+    },
+    "ubicacion": {
+     "stringValue": "taller"
+    },
+    "tipo": {
+     "stringValue": "maquina"
+    },
+    "serie": {
+     "stringValue": "AQ12"
+    }
+   },
+   "createTime": "2026-11-30T14:39:02.199373Z",
+   "updateTime": "2026-12-03T14:11:36.222273Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/AQ12__caracol",
+   "fields": {
+    "tipo": {
+     "stringValue": "caracol"
+    },
+    "serie": {
+     "stringValue": "AQ12"
+    },
+    "ubicacion": {
+     "stringValue": "taller"
+    },
+    "actualizadoEn": {
+     "timestampValue": "2026-12-03T14:11:20.369633Z"
+    }
+   },
+   "createTime": "2026-12-01T14:49:29.473268Z",
+   "updateTime": "2026-12-03T14:11:37.220104Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/AQ14",
+   "fields": {
+    "ubicacion": {
+     "stringValue": "taller"
+    },
+    "tipo": {
+     "stringValue": "maquina"
+    },
+    "actualizadoEn": {
+     "timestampValue": "2026-12-03T14:11:20.369633Z"
+    },
+    "serie": {
+     "stringValue": "AQ14"
+    }
+   },
+   "createTime": "2026-12-01T13:41:40.719448Z",
+   "updateTime": "2026-12-03T14:11:38.082579Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/AQ14__caracol",
+   "fields": {
+    "actualizadoEn": {
+     "timestampValue": "2026-12-03T14:11:20.369633Z"
+    },
+    "tipo": {
+     "stringValue": "caracol"
+    },
+    "serie": {
+     "stringValue": "AQ14"
+    },
+    "ubicacion": {
+     "stringValue": "taller"
+    }
+   },
+   "createTime": "2026-12-01T13:41:40.719448Z",
+   "updateTime": "2026-12-03T14:11:38.515590Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/AQ2",
+   "fields": {
+    "serie": {
+     "stringValue": "AQ2"
+    },
+    "actualizadoEn": {
+     "timestampValue": "2026-12-03T14:33:17.895Z"
+    },
+    "ultimoHorometro": {
+     "doubleValue": 3555.6
+    },
+    "camaronera": {
+     "stringValue": "caesa"
+    },
+    "tipo": {
+     "stringValue": "maquina"
+    },
+    "ultimoMovimientoId": {
+     "stringValue": "nOPkQwOmIm4TSHEgpGW8"
+    },
+    "ubicacion": {
+     "stringValue": "camaronera"
+    },
+    "ultimoMovimientoCodigo": {
+     "stringValue": "MOV-00001"
+    }
+   },
+   "createTime": "2026-11-30T20:32:34.949077Z",
+   "updateTime": "2026-12-03T14:33:20.511911Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/AQ2__caracol",
+   "fields": {
+    "ultimoMovimientoCodigo": {
+     "stringValue": "MOV-00005"
+    },
+    "tipo": {
+     "stringValue": "caracol"
+    },
+    "ubicacion": {
+     "stringValue": "camaronera"
+    },
+    "camaronera": {
+     "stringValue": "LUKMAR"
+    },
+    "actualizadoEn": {
+     "timestampValue": "2026-12-04T13:50:00.298Z"
+    },
+    "serie": {
+     "stringValue": "AQ2"
+    },
+    "ultimoMovimientoId": {
+     "stringValue": "wkZbppAGGIks7kCBladf"
+    }
+   },
+   "createTime": "2026-11-30T21:04:34.373196Z",
+   "updateTime": "2026-12-04T13:50:02.480728Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/AQ4",
+   "fields": {
+    "ultimoHorometro": {
+     "integerValue": "15"
+    },
+    "recepcionPendiente": {
+     "booleanValue": false
+    },
+    "ultimoMovimientoId": {
+     "stringValue": "QNjPukuLoDfNwJqVCvQr"
+    },
+    "ubicacion": {
+     "stringValue": "taller"
+    },
+    "serie": {
+     "stringValue": "AQ4"
+    },
+    "tipo": {
+     "stringValue": "maquina"
+    },
+    "actualizadoEn": {
+     "timestampValue": "2026-12-07T13:45:17.204Z"
+    },
+    "ultimoMovimientoCodigo": {
+     "stringValue": "MOV-00007"
+    }
+   },
+   "createTime": "2026-12-01T14:49:35.797435Z",
+   "updateTime": "2026-12-07T13:45:17.263167Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/AQ4__caracol",
+   "fields": {
+    "tipo": {
+     "stringValue": "caracol"
+    },
+    "ultimoMovimientoCodigo": {
+     "stringValue": "MOV-00007"
+    },
+    "serie": {
+     "stringValue": "AQ4"
+    },
+    "actualizadoEn": {
+     "timestampValue": "2026-12-04T19:10:47.984Z"
+    },
+    "recepcionPendiente": {
+     "booleanValue": false
+    },
+    "ultimoMovimientoId": {
+     "stringValue": "QNjPukuLoDfNwJqVCvQr"
+    },
+    "ubicacion": {
+     "stringValue": "taller"
+    }
+   },
+   "createTime": "2026-12-01T14:49:23.979098Z",
+   "updateTime": "2026-12-04T19:10:49.849669Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/AQ6",
+   "fields": {
+    "actualizadoEn": {
+     "timestampValue": "2026-12-04T13:50:00.298Z"
+    },
+    "ultimoMovimientoId": {
+     "stringValue": "wkZbppAGGIks7kCBladf"
+    },
+    "ultimoHorometro": {
+     "doubleValue": 2660.4
+    },
+    "camaronera": {
+     "stringValue": "LUKMAR"
+    },
+    "tipo": {
+     "stringValue": "maquina"
+    },
+    "serie": {
+     "stringValue": "AQ6"
+    },
+    "ubicacion": {
+     "stringValue": "camaronera"
+    },
+    "ultimoMovimientoCodigo": {
+     "stringValue": "MOV-00005"
+    }
+   },
+   "createTime": "2026-12-01T14:49:33.854197Z",
+   "updateTime": "2026-12-04T13:50:02.480728Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/AQ6__caracol",
+   "fields": {
+    "tipo": {
+     "stringValue": "caracol"
+    },
+    "serie": {
+     "stringValue": "AQ6"
+    },
+    "actualizadoEn": {
+     "timestampValue": "2026-12-03T14:11:20.369633Z"
+    },
+    "ubicacion": {
+     "stringValue": "taller"
+    }
+   },
+   "createTime": "2026-12-01T14:49:21.978620Z",
+   "updateTime": "2026-12-03T14:11:42.639535Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/AQ8",
+   "fields": {
+    "serie": {
+     "stringValue": "AQ8"
+    },
+    "tipo": {
+     "stringValue": "maquina"
+    },
+    "ubicacion": {
+     "stringValue": "taller"
+    },
+    "actualizadoEn": {
+     "timestampValue": "2026-12-03T14:11:20.369633Z"
+    }
+   },
+   "createTime": "2026-11-30T17:36:05.899342Z",
+   "updateTime": "2026-12-03T14:11:43.592489Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/AQ8__caracol",
+   "fields": {
+    "serie": {
+     "stringValue": "AQ8"
+    },
+    "actualizadoEn": {
+     "timestampValue": "2026-12-03T14:11:20.369633Z"
+    },
+    "ubicacion": {
+     "stringValue": "taller"
+    },
+    "tipo": {
+     "stringValue": "caracol"
+    }
+   },
+   "createTime": "2026-11-30T21:04:32.715616Z",
+   "updateTime": "2026-12-03T14:11:44.170157Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/BT1",
+   "fields": {
+    "ubicacion": {
+     "stringValue": "taller"
+    },
+    "ultimoHorometro": {
+     "integerValue": "23"
+    },
+    "serie": {
+     "stringValue": "BT1"
+    },
+    "recepcionPendiente": {
+     "booleanValue": false
+    },
+    "ultimoMovimientoId": {
+     "stringValue": "9ywW71VBiwXfmnCQFVPK"
+    },
+    "actualizadoEn": {
+     "timestampValue": "2026-12-07T13:45:24.725Z"
+    },
+    "ultimoMovimientoCodigo": {
+     "stringValue": "MOV-00009"
+    },
+    "tipo": {
+     "stringValue": "maquina"
+    }
+   },
+   "createTime": "2026-11-30T21:08:51.616299Z",
+   "updateTime": "2026-12-07T13:45:24.882008Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/BT1__caracol",
+   "fields": {
+    "actualizadoEn": {
+     "timestampValue": "2026-12-04T21:29:41.974Z"
+    },
+    "tipo": {
+     "stringValue": "caracol"
+    },
+    "ultimoMovimientoCodigo": {
+     "stringValue": "MOV-00009"
+    },
+    "ubicacion": {
+     "stringValue": "taller"
+    },
+    "recepcionPendiente": {
+     "booleanValue": false
+    },
+    "ultimoMovimientoId": {
+     "stringValue": "9ywW71VBiwXfmnCQFVPK"
+    },
+    "serie": {
+     "stringValue": "BT1"
+    }
+   },
+   "createTime": "2026-12-01T14:49:19.344700Z",
+   "updateTime": "2026-12-04T21:29:43.895130Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/BT2",
+   "fields": {
+    "actualizadoEn": {
+     "timestampValue": "2026-12-03T14:11:20.369633Z"
+    },
+    "tipo": {
+     "stringValue": "maquina"
+    },
+    "ubicacion": {
+     "stringValue": "taller"
+    },
+    "serie": {
+     "stringValue": "BT2"
+    }
+   },
+   "createTime": "2026-12-01T14:49:31.741434Z",
+   "updateTime": "2026-12-03T14:11:46.329721Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/CONTADOR AQUASPOT__contador",
+   "fields": {
+    "tipo": {
+     "stringValue": "contador"
+    },
+    "actualizadoEn": {
+     "timestampValue": "2026-12-03T14:43:54.123Z"
+    },
+    "camaronera": {
+     "stringValue": "caesa"
+    },
+    "ubicacion": {
+     "stringValue": "camaronera"
+    },
+    "serie": {
+     "stringValue": "Contador AQUASPOT"
+    },
+    "ultimoMovimientoId": {
+     "stringValue": "E3hfBwNUEKSdxj7Po0UT"
+    },
+    "ultimoMovimientoCodigo": {
+     "stringValue": "MOV-00002"
+    }
+   },
+   "createTime": "2026-12-01T14:48:48.329166Z",
+   "updateTime": "2026-12-03T14:43:56.419857Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/CP1__caracol",
+   "fields": {
+    "tipo": {
+     "stringValue": "caracol"
+    },
+    "serie": {
+     "stringValue": "CP1"
+    },
+    "actualizadoEn": {
+     "timestampValue": "2026-12-03T14:11:20.369633Z"
+    },
+    "ubicacion": {
+     "stringValue": "taller"
+    }
+   },
+   "createTime": "2026-11-30T21:08:51.616299Z",
+   "updateTime": "2026-12-03T14:11:47.686313Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/CP2__caracol",
+   "fields": {
+    "tipo": {
+     "stringValue": "caracol"
+    },
+    "ubicacion": {
+     "stringValue": "taller"
+    },
+    "serie": {
+     "stringValue": "CP2"
+    },
+    "actualizadoEn": {
+     "timestampValue": "2026-12-03T14:11:20.369633Z"
+    }
+   },
+   "createTime": "2026-12-01T14:49:16.086059Z",
+   "updateTime": "2026-12-03T14:11:48.599999Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/CP3__caracol",
+   "fields": {
+    "ubicacion": {
+     "stringValue": "taller"
+    },
+    "serie": {
+     "stringValue": "CP3"
+    },
+    "actualizadoEn": {
+     "timestampValue": "2026-12-03T14:11:20.369633Z"
+    },
+    "tipo": {
+     "stringValue": "caracol"
+    }
+   },
+   "createTime": "2026-12-01T14:49:14.708276Z",
+   "updateTime": "2026-12-03T14:11:49.492828Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/CP4__caracol",
+   "fields": {
+    "camaronera": {
+     "stringValue": "caesa"
+    },
+    "ubicacion": {
+     "stringValue": "camaronera"
+    },
+    "ultimoMovimientoCodigo": {
+     "stringValue": "MOV-00001"
+    },
+    "tipo": {
+     "stringValue": "caracol"
+    },
+    "serie": {
+     "stringValue": "CP4"
+    },
+    "actualizadoEn": {
+     "timestampValue": "2026-12-03T14:33:17.895Z"
+    },
+    "ultimoMovimientoId": {
+     "stringValue": "nOPkQwOmIm4TSHEgpGW8"
+    }
+   },
+   "createTime": "2026-12-01T14:49:12.769428Z",
+   "updateTime": "2026-12-03T14:33:20.511911Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/CP5__caracol",
+   "fields": {
+    "ubicacion": {
+     "stringValue": "taller"
+    },
+    "tipo": {
+     "stringValue": "caracol"
+    },
+    "actualizadoEn": {
+     "timestampValue": "2026-12-03T14:11:20.369633Z"
+    },
+    "serie": {
+     "stringValue": "CP5"
+    }
+   },
+   "createTime": "2026-12-01T14:49:11.053515Z",
+   "updateTime": "2026-12-03T14:11:50.456528Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/CP6__caracol",
+   "fields": {
+    "ubicacion": {
+     "stringValue": "taller"
+    },
+    "serie": {
+     "stringValue": "CP6"
+    },
+    "actualizadoEn": {
+     "timestampValue": "2026-12-03T14:11:20.369633Z"
+    },
+    "tipo": {
+     "stringValue": "caracol"
+    }
+   },
+   "createTime": "2026-12-01T14:49:07.929928Z",
+   "updateTime": "2026-12-03T14:11:51.246823Z"
+  },
+  {
+   "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/CP7__caracol",
+   "fields": {
+    "ubicacion": {
+     "stringValue": "camaronera"
+    },
+    "ultimoMovimientoCodigo": {
+     "stringValue": "MOV-00002"
+    },
+    "actualizadoEn": {
+     "timestampValue": "2026-12-03T14:43:54.123Z"
+    },
+    "tipo": {
+     "stringValue": "caracol"
+    },
+    "ultimoMovimientoId": {
+     "stringValue": "E3hfBwNUEKSdxj7Po0UT"
+    },
+    "camaronera": {
+     "stringValue": "caesa"
+    },
+    "serie": {
+     "stringValue": "CP7"
+    }
+   },
+   "createTime": "2026-12-01T14:49:05.293691Z",
+   "updateTime": "2026-12-03T14:43:56.419857Z"
+  }
+ ]
+}

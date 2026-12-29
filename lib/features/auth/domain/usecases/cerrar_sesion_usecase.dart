@@ -9,6 +9,8 @@ class CerrarSesionUseCase {
 
   CerrarSesionUseCase(this.repository);
 
+  Future<bool> hayCambiosSinEnviar() => repository.hayCambiosSinEnviar();
+
   Future<Either<Failure, void>> call() async {
     return await repository.cerrarSesion();
   }

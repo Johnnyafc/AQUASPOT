@@ -1,0 +1,11 @@
+{
+  "tema": "proforma_sin_adicionales_con_asistencia",
+  "archivos": {
+    "lib/features/tickets/presentation/widgets/proforma_editable_widget.dart": "proforma_editable_widget.dart.respaldo",
+    "lib/features/tickets/domain/services/proforma_editable_service.dart": "proforma_editable_service.dart.respaldo",
+    "lib/features/tickets/presentation/pages/GenerarCotizacionPage.dart": "GenerarCotizacionPage.dart.respaldo",
+    "test/features/tickets/proforma_editable_service_test.dart": "proforma_editable_service_test.dart.respaldo",
+    "test/features/tickets/proforma_editable_widget_test.dart": "proforma_editable_widget_test.dart.respaldo"
+  },
+  "nuevos": []
+}

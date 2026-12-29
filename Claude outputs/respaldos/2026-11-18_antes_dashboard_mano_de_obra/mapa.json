@@ -1,0 +1,19 @@
+{
+  "tema": "dashboard_mano_de_obra",
+  "archivos": {
+    "lib/features/tickets/presentation/bloc/dashboard_state.dart": "dashboard_state.dart.respaldo",
+    "lib/features/tickets/presentation/bloc/dashboard_bloc.dart": "dashboard_bloc.dart.respaldo",
+    "lib/features/tickets/presentation/pages/dashboard_tickets_page.dart": "dashboard_tickets_page.dart.respaldo",
+    "lib/features/tickets/presentation/pages/GenerarCotizacionPage.dart": "GenerarCotizacionPage.dart.respaldo"
+  },
+  "nuevos": [
+    "lib/features/tickets/domain/constant/tarifa_mano_obra.dart",
+    "lib/features/tickets/domain/entities/horas_hombre_dashboard_entity.dart",
+    "lib/features/tickets/domain/services/horas_hombre_dashboard_service.dart",
+    "lib/features/tickets/domain/services/permisos_costos_service.dart",
+    "lib/features/tickets/presentation/widgets/seccion_mano_de_obra_widget.dart",
+    "test/features/tickets/horas_hombre_dashboard_service_test.dart",
+    "test/features/tickets/permisos_costos_service_test.dart",
+    "test/features/tickets/seccion_mano_de_obra_widget_test.dart"
+  ]
+}

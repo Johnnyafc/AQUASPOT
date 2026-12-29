@@ -1,0 +1,28 @@
+{
+  "tema": "reserva_aprobada",
+  "archivos": {
+    "lib/features/inventario/domain/entities/item_inventario_entity.dart": "item_inventario_entity.dart.respaldo",
+    "lib/features/inventario/data/models/item_inventario_model.dart": "item_inventario_model.dart.respaldo",
+    "lib/features/tickets/domain/entities/ticket_entity.dart": "ticket_entity.dart.respaldo",
+    "lib/features/tickets/data/models/ticket_model.dart": "ticket_model.dart.respaldo",
+    "lib/features/tickets/domain/entities/reserva_ticket_entity.dart": "reserva_ticket_entity.dart.respaldo",
+    "lib/features/tickets/domain/services/reservas_activas_service.dart": "reservas_activas_service.dart.respaldo",
+    "lib/features/tickets/domain/services/disponibilidad_stock_service.dart": "disponibilidad_stock_service.dart.respaldo",
+    "lib/features/tickets/domain/repositories/ticket_repository.dart": "ticket_repository.dart.respaldo",
+    "lib/features/tickets/data/repositories/ticket_repository_impl.dart": "ticket_repository_impl.dart.respaldo",
+    "lib/features/tickets/data/datasources/ticket_remote_datasource.dart": "ticket_remote_datasource.dart.respaldo",
+    "lib/features/tickets/data/datasources/ticket_remote_datasource_impl.dart": "ticket_remote_datasource_impl.dart.respaldo",
+    "lib/features/tickets/domain/usecases/guardar_evaluacion_mantenimiento_usecase.dart": "guardar_evaluacion_mantenimiento_usecase.dart.respaldo",
+    "lib/features/tickets/presentation/bloc/ticket_bloc.dart": "ticket_bloc.dart.respaldo",
+    "lib/injection_container.dart": "injection_container.dart.respaldo",
+    "lib/features/tickets/presentation/pages/GestionComprasPage.dart": "GestionComprasPage.dart.respaldo",
+    "lib/features/tickets/presentation/pages/despacho_ticket_bodega_page.dart": "despacho_ticket_bodega_page.dart.respaldo",
+    "test/features/tickets/disponibilidad_stock_service_test.dart": "disponibilidad_stock_service_test.dart.respaldo",
+    "test/features/tickets/reservas_activas_service_test.dart": "reservas_activas_service_test.dart.respaldo"
+  },
+  "nuevos": [
+    "lib/features/tickets/domain/services/reserva_aprobada_service.dart",
+    "lib/features/tickets/domain/usecases/sincronizar_reserva_stock_usecase.dart",
+    "test/features/tickets/reserva_aprobada_service_test.dart"
+  ]
+}

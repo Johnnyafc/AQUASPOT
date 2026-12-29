@@ -1,0 +1,12 @@
+{
+  "tema": "prefijo_vent_ventas",
+  "archivos": {
+    "lib/features/tickets/domain/services/codigo_requerimiento_service.dart": "codigo_requerimiento_service.dart.respaldo",
+    "test/codigo_requerimiento_test.dart": "codigo_requerimiento_test.dart.respaldo",
+    "functions/src/index.ts": "index.ts.respaldo",
+    "tool/colab/facturacion_parser.py": "facturacion_parser.py.respaldo",
+    "tool/colab/facturacion_colab.py": "facturacion_colab.py.respaldo",
+    "tool/colab/tests/test_facturacion_parser.py": "test_facturacion_parser.py.respaldo"
+  },
+  "nuevos": []
+}

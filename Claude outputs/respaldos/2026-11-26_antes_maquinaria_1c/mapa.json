@@ -1,0 +1,27 @@
+{
+  "tema": "maquinaria_1c",
+  "archivos": {
+    "lib/injection_container.dart": "injection_container.dart.respaldo",
+    "lib/features/auth/presentation/pages/main_menu_page.dart": "main_menu_page.dart.respaldo"
+  },
+  "nuevos": [
+    "lib/features/maquinaria/presentation/cubit/salida_maquinaria_state.dart",
+    "lib/features/maquinaria/presentation/cubit/salida_maquinaria_cubit.dart",
+    "lib/features/maquinaria/presentation/cubit/confirmar_recepcion_cubit.dart",
+    "lib/features/maquinaria/presentation/pages/salida_maquinaria_page.dart",
+    "lib/features/maquinaria/presentation/pages/confirmar_recepcion_page.dart",
+    "lib/features/maquinaria/presentation/widgets/datos_logisticos_form.dart",
+    "lib/features/maquinaria/presentation/widgets/tarjeta_sistema_widget.dart",
+    "lib/features/maquinaria/presentation/widgets/seccion_checklist_view.dart",
+    "lib/features/maquinaria/presentation/widgets/item_checklist_widget.dart",
+    "lib/features/maquinaria/presentation/widgets/selector_archivo_widget.dart",
+    "lib/features/maquinaria/presentation/widgets/cierre_view.dart",
+    "lib/features/maquinaria/presentation/widgets/barra_guardar_widget.dart",
+    "lib/features/maquinaria/presentation/util/lector_archivo_util.dart",
+    "test/features/maquinaria/salida_maquinaria_cubit_test.dart",
+    "test/features/maquinaria/confirmar_recepcion_cubit_test.dart",
+    "test/features/maquinaria/item_checklist_widget_test.dart",
+    "test/features/maquinaria/tarjeta_sistema_widget_test.dart",
+    "test/features/maquinaria/barra_guardar_widget_test.dart"
+  ]
+}

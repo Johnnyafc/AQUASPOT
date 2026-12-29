@@ -1,0 +1,13 @@
+{
+  "tema": "maquinaria_borrador_salida_retorno",
+  "archivos": {
+    "lib/features/maquinaria/presentation/cubit/salida_maquinaria_cubit.dart": "salida_maquinaria_cubit.dart.respaldo",
+    "lib/features/maquinaria/presentation/cubit/salida_maquinaria_state.dart": "salida_maquinaria_state.dart.respaldo",
+    "lib/features/maquinaria/presentation/pages/salida_maquinaria_page.dart": "salida_maquinaria_page.dart.respaldo"
+  },
+  "nuevos": [
+    "lib/features/maquinaria/domain/services/borrador_movimiento_service.dart",
+    "test/features/maquinaria/borrador_movimiento_service_test.dart",
+    "test/features/maquinaria/salida_maquinaria_cubit_borrador_test.dart"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+ "name": "projects/aquaspot-postventa/databases/(default)/documents/metadata/contadores",
+ "fields": {
+  "ot_count": {
+   "integerValue": "31"
+  },
+  "ticket_count": {
+   "integerValue": "184"
+  },
+  "vent_count": {
+   "integerValue": "25"
+  },
+  "mov_count": {
+   "integerValue": "9"
+  }
+ },
+ "createTime": "2026-08-01T14:51:24.599199Z",
+ "updateTime": "2026-12-07T13:56:01.192191Z"
+}

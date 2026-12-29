@@ -1,0 +1,141 @@
+// lib/features/maquinaria/presentation/pages/historial_activo_page.dart
+//
+// Historial de un activo (blueprint 4b, sección 5): sus movimientos de salida y retorno,
+// del más reciente al más antiguo. Recibe la serie; el cubit se crea con el caso de uso
+// de la inyección de dependencias.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/fila_historial_activo.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/usecases/listar_movimientos_activo_usecase.dart';
+import 'package:aquaspot_postventa/features/maquinaria/presentation/cubit/historial_activo_cubit.dart';
+import 'package:aquaspot_postventa/features/maquinaria/presentation/cubit/salida_maquinaria_state.dart';
+import 'package:aquaspot_postventa/features/maquinaria/presentation/widgets/fila_historial_widget.dart';
+
+import '../../../../injection_container.dart' as di;
+
+class HistorialActivoPage extends StatelessWidget {
+  const HistorialActivoPage({super.key, required this.serie});
+
+  final String serie;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => HistorialActivoCubit(
+        listarMovimientos: di.sl<ListarMovimientosActivoUseCase>(),
+        serie: serie,
+      )..cargar(),
+      child: _HistorialScaffold(serie: serie),
+    );
+  }
+}
+
+/// Scaffold con el AppBar fijo; solo el cuerpo se reconstruye con el estado.
+class _HistorialScaffold extends StatelessWidget {
+  const _HistorialScaffold({required this.serie});
+
+  final String serie;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Historial $serie')),
+      body: BlocBuilder<HistorialActivoCubit, HistorialActivoState>(
+        builder: (context, state) => _CuerpoHistorial(
+          state: state,
+          cubit: context.read<HistorialActivoCubit>(),
+        ),
+      ),
+    );
+  }
+}
+
+/// Cuerpo según la carga: indicador, error con reintento o la lista.
+class _CuerpoHistorial extends StatelessWidget {
+  const _CuerpoHistorial({required this.state, required this.cubit});
+
+  final HistorialActivoState state;
+  final HistorialActivoCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    return switch (state.carga) {
+      Carga.cargando => const Center(child: CircularProgressIndicator()),
+      Carga.error => _ErrorHistorial(
+          mensaje: state.mensajeError,
+          onReintentar: () => cubit.cargar(),
+        ),
+      Carga.lista => state.filas.isEmpty
+          ? const _SinMovimientos()
+          : _ListaHistorial(filas: state.filas),
+    };
+  }
+}
+
+class _ErrorHistorial extends StatelessWidget {
+  const _ErrorHistorial({required this.mensaje, required this.onReintentar});
+
+  final String mensaje;
+  final VoidCallback onReintentar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              mensaje.isEmpty ? 'No se pudo cargar el historial.' : mensaje,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: onReintentar,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Reintentar'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SinMovimientos extends StatelessWidget {
+  const _SinMovimientos();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Padding(
+        padding: EdgeInsets.all(24),
+        child: Text('Sin movimientos registrados', textAlign: TextAlign.center),
+      ),
+    );
+  }
+}
+
+/// Lista de filas del historial, centrada y con ancho máximo en pantallas anchas.
+class _ListaHistorial extends StatelessWidget {
+  const _ListaHistorial({required this.filas});
+
+  final List<FilaHistorialActivo> filas;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 720),
+        child: ListView.builder(
+          padding: const EdgeInsets.all(16),
+          itemCount: filas.length,
+          itemBuilder: (context, indice) => FilaHistorialWidget(filas[indice]),
+        ),
+      ),
+    );
+  }
+}

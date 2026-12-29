@@ -1,0 +1,21 @@
+{
+  "tema": "trabajo_borrador_indexeddb_descarga",
+  "archivos": {
+    "lib/features/tickets/presentation/pages/subir_evidencia_trabajo_page.dart": "subir_evidencia_trabajo_page.dart.respaldo",
+    "lib/features/tickets/domain/repositories/ticket_repository.dart": "ticket_repository.dart.respaldo",
+    "lib/features/tickets/data/datasources/ticket_remote_datasource.dart": "ticket_remote_datasource.dart.respaldo",
+    "lib/features/tickets/data/datasources/ticket_remote_datasource_impl.dart": "ticket_remote_datasource_impl.dart.respaldo",
+    "lib/features/tickets/data/repositories/ticket_repository_impl.dart": "ticket_repository_impl.dart.respaldo",
+    "lib/injection_container.dart": "injection_container.dart.respaldo",
+    "lib/features/tickets/domain/services/borrador_mantenimiento_service.dart": "borrador_mantenimiento_service.dart.respaldo"
+  },
+  "nuevos": [
+    "lib/features/tickets/domain/services/borrador_trabajo_service.dart",
+    "lib/features/tickets/domain/usecases/obtener_ticket_por_id_usecase.dart",
+    "lib/core/utils/descargador_archivos.dart",
+    "lib/core/utils/descargador_archivos_stub.dart",
+    "lib/core/utils/descargador_archivos_web.dart",
+    "test/borrador_trabajo_service_test.dart",
+    "test/obtener_ticket_por_id_usecase_test.dart"
+  ]
+}

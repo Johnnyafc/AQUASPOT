@@ -1,0 +1,50 @@
+// lib/features/maquinaria/presentation/widgets/aviso_accesorios_widget.dart
+//
+// Aviso informativo del retorno (blueprint 2b, sección 3): accesorios que vuelven con
+// menos cantidad de la que salió. No bloquea el guardado. Sin avisos no ocupa espacio.
+
+import 'package:flutter/material.dart';
+
+class AvisoAccesoriosWidget extends StatelessWidget {
+  const AvisoAccesoriosWidget(this.avisos, {super.key});
+
+  final List<String> avisos;
+
+  @override
+  Widget build(BuildContext context) {
+    if (avisos.isEmpty) return const SizedBox.shrink();
+    return SizedBox(
+      width: double.infinity,
+      child: Card(
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        color: Colors.amber.shade50,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.warning_amber_rounded, color: Colors.amber.shade900),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      'Accesorios que no vuelven completos',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+              for (final aviso in avisos)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(aviso),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

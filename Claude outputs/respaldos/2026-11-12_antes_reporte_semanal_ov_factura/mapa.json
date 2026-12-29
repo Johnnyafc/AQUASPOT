@@ -1,0 +1,8 @@
+{
+  "tema": "reporte_semanal_ov_factura",
+  "archivos": {
+    "lib/injection_container.dart": "injection_container.dart.respaldo",
+    "lib/features/tickets/presentation/pages/dashboard_tickets_page.dart": "dashboard_tickets_page.dart.respaldo"
+  },
+  "nuevos": []
+}

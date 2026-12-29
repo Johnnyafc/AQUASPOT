@@ -1,0 +1,13 @@
+{
+  "tema": "estado_maquinaria_por_categoria",
+  "archivos": {
+    "lib/features/maquinaria/presentation/cubit/estado_maquinaria_cubit.dart": "estado_maquinaria_cubit.dart.respaldo",
+    "lib/features/maquinaria/presentation/pages/estado_maquinaria_page.dart": "estado_maquinaria_page.dart.respaldo"
+  },
+  "nuevos": [
+    "lib/features/maquinaria/domain/entities/categoria_activo.dart",
+    "lib/features/maquinaria/domain/entities/grupo_estado_activos.dart",
+    "lib/features/maquinaria/domain/services/categoria_activo_service.dart",
+    "test/features/maquinaria/categoria_activo_service_test.dart"
+  ]
+}

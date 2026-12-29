@@ -1,0 +1,26 @@
+---
+name: flujo-gemini-antigravity
+description: "Reparto con Gemini (Antigravity): Claude hace @arch y @audit y desde 2026-11-12 lanza a Gemini solo por el CLI agy (skill /ciclo-gemini, bandera .ai/estado.json)"
+metadata:
+  node_type: memory
+  type: feedback
+  originSessionId: dfe12879-f5a9-455c-b161-f145018380dc
+  modified: 2026-11-16T16:36:16.826Z
+---
+
+El usuario trabaja con 6 agentes de Antigravity (`.antigravity/agents/`, comunicación por `.ai/context.md`, `blueprint.md`, `audit.md`, `estado.json`). Gemini hace @scout, @capataz (respaldos + tests) y @obrero (código). Claude hace SOLO @arch (blueprint) y @audit (diff contra `.respaldo`, analyze, test, `.ai/audit.md`).
+
+Desde 2026-11-12 el usuario autorizó que Claude sea autónomo y se coordine con Gemini: Claude lanza Gemini con `~/.gemini/bin/agy.exe -p ... --output-format json` siguiendo el skill `.claude/skills/ciclo-gemini/SKILL.md`. Sin `--dangerously-skip-permissions` (el clasificador lo bloqueó): Gemini con `--mode accept-edits` solo edita; Claude corre analyze/test.
+
+**Why:** ahorrar tokens de Claude ("no gastemos tokens por gusto") y que el usuario no tenga que pasar mensajes entre herramientas.
+**Reparto vigente (2026-11-16):** Gemini = @scout, @capataz (respaldos + escribir Y correr tests), @obrero (código). Claude = @arch y @audit (sin preauditor). Dueño = prueba manual y autoriza commit. Ojo: agy en `accept-edits` no puede correr comandos (v10 falló por permisos en @capataz); pendiente resolver para que Gemini corra los tests.
+
+**Desde 2026-11-16 ya NO hay @preauditor:** el dueño pidió que Claude audite todo directamente (leer el diff completo contra los respaldos, no apoyarse en `.ai/preauditoria.md`). Lo de abajo sobre el preauditor queda obsoleto. Skills `auditoria` y `ciclo-gemini` ya actualizados (16/11); `qa.dart diff` ahora da solo RESUMEN (`--archivos <texto>` para contenido, `--completo` para todo); timeouts de agy 20 min (scout/capataz) y 30 min (obrero); `.ai/` viejos en `.ai/archivo_2026-11-16/`. Subagente `preparador-commit` eliminado (los commits los arma Claude con autorización). Modelo de Claude en el ciclo: Sonnet 5.5, esfuerzo medio.
+
+Desde 2026-11-12: Claude NO lee ni escribe código por defecto ("no quiero que hagas trabajo pesado"). @preauditor = gemini-3.8-flash-high (esfuerzo máximo de Flash; no usar --effort max, choca) (Argon descartado por caro) responde una lista cerrada con evidencia en `.ai/preauditoria.md`; Claude solo lee diffs en zonas de riesgo (Firestore, transacciones, stock, dinero, Functions, reglas, roles) o dudas. Scripts: `tool/qa/qa.dart`. Permisos de agy: solo texto EXACTO del comando (sin comodines).
+
+La prueba funcional en la app la hace el dueño (2026-11-12, "para ahorrar tokens"): no levantar la app ni el navegador; dejarle una lista de prueba manual (skill `auditoria`).
+
+**How to apply:** no explorar el repo a fondo ni escribir código; pausar solo ante decisiones de producto abiertas; commit SIEMPRE con autorización explícita. Gemini a veces se auto-aprueba en audit.md y deja respaldos con `.dart` o RESTAURAR.ps1 roto: revisarlo siempre. Ver [[forma-de-trabajo-aquaspot]].
+
+**Prueba en seco 2026-11-16:** Gemini SÍ corre `dart run tool/qa/qa.dart rapido` con el permiso exacto (no se deniega). Tarda ~4 min para mí y ~6,5 min para Gemini; los cortes anteriores eran por `--print-timeout` corto (3 y 6 min), NO por Antigravity cerrado. Para @capataz usar `--print-timeout` ≥ 10m (el comando puede repetirse varias veces).

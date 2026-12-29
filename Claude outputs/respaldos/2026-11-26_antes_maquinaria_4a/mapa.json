@@ -1,0 +1,24 @@
+{
+  "tema": "maquinaria_4a",
+  "archivos": {
+    "lib/features/maquinaria/domain/repositories/maquinaria_repository.dart": "maquinaria_repository.dart.respaldo",
+    "lib/features/maquinaria/data/repositories/maquinaria_repository_impl.dart": "maquinaria_repository_impl.dart.respaldo",
+    "lib/features/maquinaria/data/datasources/maquinaria_remote_datasource.dart": "maquinaria_remote_datasource.dart.respaldo",
+    "lib/features/maquinaria/data/datasources/maquinaria_remote_datasource_impl.dart": "maquinaria_remote_datasource_impl.dart.respaldo",
+    "lib/injection_container.dart": "injection_container.dart.respaldo"
+  },
+  "nuevos": [
+    "lib/features/maquinaria/domain/entities/resumen_estado_maquinaria.dart",
+    "lib/features/maquinaria/domain/entities/fila_historial_activo.dart",
+    "lib/features/maquinaria/domain/entities/tabla_reporte.dart",
+    "lib/features/maquinaria/domain/services/resumen_estado_maquinaria_service.dart",
+    "lib/features/maquinaria/domain/services/historial_activo_service.dart",
+    "lib/features/maquinaria/domain/services/reporte_maquinaria_service.dart",
+    "lib/features/maquinaria/domain/usecases/listar_movimientos_activo_usecase.dart",
+    "lib/features/maquinaria/domain/usecases/listar_movimientos_entre_usecase.dart",
+    "test/features/maquinaria/resumen_estado_maquinaria_service_test.dart",
+    "test/features/maquinaria/historial_activo_service_test.dart",
+    "test/features/maquinaria/reporte_maquinaria_service_test.dart",
+    "test/features/maquinaria/movimientos_usecases_test.dart"
+  ]
+}

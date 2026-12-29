@@ -1,0 +1,117 @@
+// lib/features/reportes/presentation/widgets/tabla_por_equipo_reporte_widget.dart
+import 'package:flutter/material.dart';
+import '../../../../core/enum/ticket_enums.dart';
+import '../../domain/entities/reporte_semanal_entity.dart';
+import '../../domain/services/reporte_semanal_service.dart';
+
+class TablaPorEquipoReporteWidget extends StatelessWidget {
+  final Map<TipoEquipo, ResumenReporte> porEquipo;
+  final ResumenReporte total;
+
+  const TablaPorEquipoReporteWidget({
+    super.key,
+    required this.porEquipo,
+    required this.total,
+  });
+
+  static String _fmt(double valor) => '\$${valor.toStringAsFixed(2)}';
+
+  @override
+  Widget build(BuildContext context) {
+    if (porEquipo.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'RESUMEN FINANCIERO POR EQUIPO',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+          ),
+          const SizedBox(height: 8),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: DataTable(
+              headingRowColor: WidgetStateProperty.all(Colors.teal.shade50),
+              headingTextStyle: TextStyle(fontWeight: FontWeight.bold, color: Colors.teal.shade900),
+              columns: [
+                const DataColumn(label: Text('Equipo')),
+                const DataColumn(label: Text('Entraron'), numeric: true),
+                const DataColumn(label: Text('Con proforma'), numeric: true),
+                const DataColumn(label: Text('Con OV'), numeric: true),
+                const DataColumn(label: Text('Facturados'), numeric: true),
+                const DataColumn(label: Text('\$ OV'), numeric: true),
+                const DataColumn(label: Text('\$ Facturado'), numeric: true),
+                DataColumn(
+                  label: Tooltip(
+                    message: ReporteSemanalService.textoAyuda['diferencia'] ?? '',
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('Diferencia'),
+                        SizedBox(width: 4),
+                        Icon(Icons.info_outline, size: 14, color: Colors.grey),
+                      ],
+                    ),
+                  ),
+                  numeric: true,
+                ),
+              ],
+              rows: [
+                for (final e in porEquipo.entries) ...[
+                  DataRow(
+                    cells: [
+                      DataCell(Text(e.key.nombreLegible, style: const TextStyle(fontWeight: FontWeight.w500))),
+                      DataCell(Text('${e.value.entraron}')),
+                      DataCell(Text('${e.value.conProforma}')),
+                      DataCell(Text('${e.value.conOv}')),
+                      DataCell(Text('${e.value.facturados}')),
+                      DataCell(Text(_fmt(e.value.montoOv))),
+                      DataCell(Text(_fmt(e.value.montoFacturado))),
+                      DataCell(
+                        Text(
+                          _fmt(e.value.diferencia),
+                          style: TextStyle(
+                            color: e.value.diferencia < 0
+                                ? Colors.red.shade700
+                                : Colors.green.shade800,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+                // Fila Total
+                DataRow(
+                  color: WidgetStateProperty.all(Colors.grey.shade100),
+                  cells: [
+                    const DataCell(Text('TOTAL', style: TextStyle(fontWeight: FontWeight.bold))),
+                    DataCell(Text('${total.entraron}', style: const TextStyle(fontWeight: FontWeight.bold))),
+                    DataCell(Text('${total.conProforma}', style: const TextStyle(fontWeight: FontWeight.bold))),
+                    DataCell(Text('${total.conOv}', style: const TextStyle(fontWeight: FontWeight.bold))),
+                    DataCell(Text('${total.facturados}', style: const TextStyle(fontWeight: FontWeight.bold))),
+                    DataCell(Text(_fmt(total.montoOv), style: const TextStyle(fontWeight: FontWeight.bold))),
+                    DataCell(Text(_fmt(total.montoFacturado), style: const TextStyle(fontWeight: FontWeight.bold))),
+                    DataCell(
+                      Text(
+                        _fmt(total.diferencia),
+                        style: TextStyle(
+                          color: total.diferencia < 0
+                              ? Colors.red.shade700
+                              : Colors.green.shade800,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

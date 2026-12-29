@@ -1,0 +1,32 @@
+{
+  "tema": "maquinaria_1a",
+  "archivos": {
+    "lib/features/maquinaria/domain/services/capacidades_maquinaria_service.dart": "capacidades_maquinaria_service.dart.respaldo",
+    "lib/features/maquinaria/domain/entities/capacidad_activo.dart": "capacidad_activo.dart.respaldo"
+  },
+  "nuevos": [
+    "lib/features/maquinaria/domain/entities/estado_item.dart",
+    "lib/features/maquinaria/domain/entities/tipo_movimiento.dart",
+    "lib/features/maquinaria/domain/entities/seccion_checklist.dart",
+    "lib/features/maquinaria/domain/entities/definicion_item.dart",
+    "lib/features/maquinaria/domain/entities/activos_viaje.dart",
+    "lib/features/maquinaria/domain/entities/respuesta_item.dart",
+    "lib/features/maquinaria/domain/entities/persona_movimiento.dart",
+    "lib/features/maquinaria/domain/entities/datos_movimiento.dart",
+    "lib/features/maquinaria/domain/services/checklist_maquinaria_catalogo.dart",
+    "lib/features/maquinaria/domain/services/checklist_maquinaria_service.dart",
+    "lib/features/maquinaria/domain/services/resumen_tarjeta_service.dart",
+    "lib/features/maquinaria/domain/services/horometro_maquinaria_service.dart",
+    "lib/features/maquinaria/domain/services/validacion_movimiento_service.dart",
+    "lib/features/maquinaria/domain/services/activos_maquinaria_service.dart",
+    "lib/features/maquinaria/domain/services/resumen_inspeccion_service.dart",
+    "test/features/maquinaria/estado_y_tipo_test.dart",
+    "test/features/maquinaria/checklist_catalogo_test.dart",
+    "test/features/maquinaria/checklist_service_test.dart",
+    "test/features/maquinaria/resumen_tarjeta_test.dart",
+    "test/features/maquinaria/horometro_maquinaria_test.dart",
+    "test/features/maquinaria/validacion_movimiento_test.dart",
+    "test/features/maquinaria/activos_maquinaria_test.dart",
+    "test/features/maquinaria/resumen_inspeccion_test.dart"
+  ]
+}

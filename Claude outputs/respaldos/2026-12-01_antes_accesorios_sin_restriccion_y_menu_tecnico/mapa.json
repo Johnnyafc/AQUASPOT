@@ -1,0 +1,13 @@
+{
+  "tema": "accesorios_sin_restriccion_y_menu_tecnico",
+  "archivos": {
+    "lib/features/maquinaria/domain/services/checklist_maquinaria_catalogo.dart": "checklist_maquinaria_catalogo.dart.respaldo",
+    "lib/features/maquinaria/domain/services/referencia_salida_service.dart": "referencia_salida_service.dart.respaldo",
+    "lib/features/auth/domain/services/menu_principal_service.dart": "menu_principal_service.dart.respaldo",
+    "test/menu_principal_test.dart": "menu_principal_test.dart.respaldo",
+    "test/features/maquinaria/referencia_salida_service_test.dart": "referencia_salida_service_test.dart.respaldo",
+    "test/features/maquinaria/checklist_catalogo_test.dart": "checklist_catalogo_test.dart.respaldo",
+    "test/features/maquinaria/checklist_service_test.dart": "checklist_service_test.dart.respaldo"
+  },
+  "nuevos": []
+}

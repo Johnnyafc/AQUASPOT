@@ -1,0 +1,17 @@
+{
+  "tema": "checklist_separar_aceite",
+  "archivos": {
+    "lib/features/maquinaria/domain/services/checklist_maquinaria_catalogo.dart": "checklist_maquinaria_catalogo.dart.respaldo",
+    "test/features/maquinaria/checklist_catalogo_test.dart": "checklist_catalogo_test.dart.respaldo",
+    "test/features/maquinaria/checklist_service_test.dart": "checklist_service_test.dart.respaldo",
+    "test/features/maquinaria/validacion_movimiento_test.dart": "validacion_movimiento_test.dart.respaldo",
+    "test/features/maquinaria/validacion_retorno_test.dart": "validacion_retorno_test.dart.respaldo",
+    "test/features/maquinaria/registrar_movimiento_usecase_test.dart": "registrar_movimiento_usecase_test.dart.respaldo",
+    "test/features/maquinaria/constructor_movimiento_test.dart": "constructor_movimiento_test.dart.respaldo",
+    "test/features/maquinaria/salida_maquinaria_cubit_test.dart": "salida_maquinaria_cubit_test.dart.respaldo",
+    "test/features/maquinaria/retorno_maquinaria_cubit_test.dart": "retorno_maquinaria_cubit_test.dart.respaldo",
+    "test/features/maquinaria/resumen_tarjeta_test.dart": "resumen_tarjeta_test.dart.respaldo",
+    "test/features/maquinaria/resumen_inspeccion_test.dart": "resumen_inspeccion_test.dart.respaldo"
+  },
+  "nuevos": []
+}

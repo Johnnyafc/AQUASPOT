@@ -1,0 +1,12 @@
+{
+  "tema": "diagnostico_en_evaluacion",
+  "archivos": {
+    "lib/features/tickets/presentation/pages/evaluacion_tecnica_page.dart": "evaluacion_tecnica_page.dart.respaldo",
+    "lib/features/tickets/presentation/pages/agregar_diagnostico_falla_page.dart": "agregar_diagnostico_falla_page.dart.respaldo"
+  },
+  "nuevos": [
+    "lib/features/tickets/domain/services/diagnostico_evaluacion_service.dart",
+    "lib/features/tickets/presentation/widgets/tarjeta_diagnostico_falla_evaluacion.dart",
+    "test/features/tickets/evaluacion_tecnica_diagnostico_test.dart"
+  ]
+}

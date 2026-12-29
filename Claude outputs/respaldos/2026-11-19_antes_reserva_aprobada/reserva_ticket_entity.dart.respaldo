@@ -1,0 +1,22 @@
+// lib/features/tickets/domain/entities/reserva_ticket_entity.dart
+import 'package:equatable/equatable.dart';
+
+/// Lo que UN ticket activo tiene apartado (pendiente por despachar) de UN
+/// código, con la fecha en que lo apartó (su Evaluación Técnica). Sirve para
+/// repartir el stock por orden de llegada.
+class ReservaTicket extends Equatable {
+  final String ticketId;
+  final String codigo; // en mayúsculas, sin espacios a los lados
+  final double cantidad;
+  final DateTime? fecha;
+
+  const ReservaTicket({
+    required this.ticketId,
+    required this.codigo,
+    required this.cantidad,
+    this.fecha,
+  });
+
+  @override
+  List<Object?> get props => [ticketId, codigo, cantidad, fecha];
+}

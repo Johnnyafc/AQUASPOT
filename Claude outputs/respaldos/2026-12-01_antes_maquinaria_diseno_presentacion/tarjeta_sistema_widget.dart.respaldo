@@ -1,0 +1,112 @@
+// lib/features/maquinaria/presentation/widgets/tarjeta_sistema_widget.dart
+//
+// Tarjeta de una sección del checklist (blueprint 1c, sección 3). Firma del plano:
+// TarjetaSistemaWidget(ResumenTarjeta resumen, VoidCallback onTap). Muestra el nombre
+// de la sección, "N de M respondidos", la insignia de hallazgos (ámbar, si hay) y el
+// estado: completa (borde y check verdes) o "Falta: <obligatorios>" en rojo con
+// "Obligatorio".
+
+import 'package:flutter/material.dart';
+
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/seccion_checklist.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/services/resumen_tarjeta_service.dart';
+
+class TarjetaSistemaWidget extends StatelessWidget {
+  const TarjetaSistemaWidget(this.resumen, this.onTap, {super.key});
+
+  final ResumenTarjeta resumen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final completa = resumen.estado == EstadoTarjeta.completa;
+    final color = completa ? Colors.green.shade700 : Theme.of(context).colorScheme.error;
+    final hallazgos = resumen.hallazgos;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: color, width: 1.5),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(completa ? Icons.check_circle : Icons.error_outline, color: color),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      resumen.seccion.etiqueta,
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                    ),
+                    const SizedBox(height: 4),
+                    Text('${resumen.respondidos} de ${resumen.total} respondidos'),
+                    if (!completa) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'Falta: ${resumen.obligatoriosFaltantes.join(', ')}',
+                        style: TextStyle(color: color),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (hallazgos > 0)
+                    _Insignia(texto: '$hallazgos ${hallazgos == 1 ? 'hallazgo' : 'hallazgos'}'),
+                  if (!completa) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      'Obligatorio',
+                      style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Cantidad de hallazgos en ámbar.
+class _Insignia extends StatelessWidget {
+  const _Insignia({required this.texto});
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Colors.amber.shade100,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: Colors.amber.shade800),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        child: Text(
+          texto,
+          style: TextStyle(
+            color: Colors.amber.shade900,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+}

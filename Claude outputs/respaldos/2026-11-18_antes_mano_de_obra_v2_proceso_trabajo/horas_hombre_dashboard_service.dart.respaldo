@@ -1,0 +1,205 @@
+import 'package:aquaspot_postventa/core/enum/ticket_enums.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/constant/tarifa_mano_obra.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/entities/horas_hombre_dashboard_entity.dart';
+
+class HorasHombreDashboardService {
+  static EtapaTrabajo? etapaDe(EstadoTicket e, bool trabajoIniciado) {
+    switch (e) {
+      case EstadoTicket.procesoTrabajo:
+        return EtapaTrabajo.enTaller;
+      case EstadoTicket.costos:
+      case EstadoTicket.compras:
+      case EstadoTicket.bodega:
+        return trabajoIniciado
+            ? EtapaTrabajo.enTaller
+            : EtapaTrabajo.costosABodega;
+      case EstadoTicket.creado:
+      case EstadoTicket.enCamino:
+      case EstadoTicket.recepcionFisica:
+      case EstadoTicket.revisionGarantia:
+      case EstadoTicket.cotizandoRepuesto:
+      case EstadoTicket.comercial:
+      case EstadoTicket.cotizado:
+        return EtapaTrabajo.antesDeCostos;
+      case EstadoTicket.validacionFacturacion:
+      case EstadoTicket.entrega:
+      case EstadoTicket.finalizado:
+        return EtapaTrabajo.terminado;
+      case EstadoTicket.anulado:
+        return null;
+    }
+  }
+
+  static ResumenHorasHombre calcular({
+    required List<FilaHorasHombre> filtradas,
+    required List<FilaHorasHombre> todas,
+    double tarifa = TarifaManoObra.precioHoraCotizado,
+  }) {
+    final validas = filtradas.where((f) {
+      if (f.esVenta) return false;
+      if (!f.evaluado) return false;
+      if (f.estado == EstadoTicket.anulado) return false;
+      if (f.horasHombre == null || f.horasHombre! <= 0) return false;
+      return etapaDe(f.estado, f.trabajoIniciado) != null;
+    }).toList();
+
+    double totalHoras = 0.0;
+    int totalRequerimientos = validas.length;
+    double valorTotal = 0.0;
+
+    final Map<EtapaTrabajo, int> etapasReq = {
+      for (final e in EtapaTrabajo.values) e: 0,
+    };
+    final Map<EtapaTrabajo, double> etapasHoras = {
+      for (final e in EtapaTrabajo.values) e: 0.0,
+    };
+    final Map<EtapaTrabajo, double> etapasValor = {
+      for (final e in EtapaTrabajo.values) e: 0.0,
+    };
+
+    for (final f in validas) {
+      final etapa = etapaDe(f.estado, f.trabajoIniciado)!;
+      final horas = f.horasHombre!;
+      final valor = f.esMantenimientoInterno ? 0.0 : (horas * tarifa);
+
+      totalHoras += horas;
+      valorTotal += valor;
+
+      etapasReq[etapa] = etapasReq[etapa]! + 1;
+      etapasHoras[etapa] = etapasHoras[etapa]! + horas;
+      etapasValor[etapa] = etapasValor[etapa]! + valor;
+    }
+
+    final Map<EtapaTrabajo, TotalEtapa> etapas = {
+      for (final e in EtapaTrabajo.values)
+        e: TotalEtapa(
+          requerimientos: etapasReq[e]!,
+          horas: etapasHoras[e]!,
+          valor: etapasValor[e]!,
+        ),
+    };
+
+    final Map<String, int> equiposReq = {};
+    final Map<String, double> equiposHoras = {};
+
+    for (final f in validas) {
+      equiposReq[f.equipo] = (equiposReq[f.equipo] ?? 0) + 1;
+      equiposHoras[f.equipo] = (equiposHoras[f.equipo] ?? 0.0) + f.horasHombre!;
+    }
+
+    final equipos = equiposHoras.keys.map((equipo) {
+      return TotalEquipo(
+        equipo: equipo,
+        requerimientos: equiposReq[equipo] ?? 0,
+        horas: equiposHoras[equipo] ?? 0.0,
+      );
+    }).toList()
+      ..sort((a, b) {
+        final cmp = b.horas.compareTo(a.horas);
+        if (cmp != 0) return cmp;
+        return a.equipo.compareTo(b.equipo);
+      });
+
+    final Map<String, _ActividadAcumulada> mapActividades = {};
+
+    for (final f in validas) {
+      for (final act in f.actividades) {
+        if (act.horas <= 0) continue;
+        final key = act.nombre.trim().toLowerCase();
+        if (key.isEmpty) continue;
+        final entry = mapActividades.putIfAbsent(
+          key,
+          () => _ActividadAcumulada(act.nombre.trim()),
+        );
+        entry.horas += act.horas;
+        entry.ticketIds.add(f.id);
+      }
+    }
+
+    final actividades = mapActividades.values.map((a) {
+      return TotalActividad(
+        nombre: a.displayNombre,
+        horas: a.horas,
+        requerimientos: a.ticketIds.length,
+      );
+    }).toList()
+      ..sort((a, b) {
+        final cmp = b.horas.compareTo(a.horas);
+        if (cmp != 0) return cmp;
+        return a.nombre.compareTo(b.nombre);
+      });
+
+    final top8Actividades = actividades.take(8).toList();
+
+    // Avisos de cobertura por equipo presente en filtradas
+    final equiposEnFiltro =
+        filtradas.map((f) => f.equipo).toSet().toList()..sort();
+    final List<AvisoCobertura> avisos = [];
+
+    for (final equipo in equiposEnFiltro) {
+      final filasEquipo = filtradas
+          .where((f) =>
+              f.equipo == equipo &&
+              !f.esVenta &&
+              f.estado != EstadoTicket.anulado &&
+              f.evaluado)
+          .toList();
+      final evaluados = filasEquipo.length;
+      final conHoras = filasEquipo
+          .where((f) => f.horasHombre != null && f.horasHombre! > 0)
+          .length;
+
+      if (evaluados > 0 && conHoras < evaluados) {
+        final candidatos = todas
+            .where((t) =>
+                t.equipo == equipo &&
+                !t.esVenta &&
+                t.estado != EstadoTicket.anulado &&
+                t.horasHombre != null &&
+                t.horasHombre! > 0)
+            .toList();
+
+        if (candidatos.isNotEmpty) {
+          candidatos.sort((a, b) {
+            if (a.fechaEvaluacion != null && b.fechaEvaluacion != null) {
+              final cmp = a.fechaEvaluacion!.compareTo(b.fechaEvaluacion!);
+              if (cmp != 0) return cmp;
+            } else if (a.fechaEvaluacion != null && b.fechaEvaluacion == null) {
+              return -1;
+            } else if (a.fechaEvaluacion == null && b.fechaEvaluacion != null) {
+              return 1;
+            }
+            return a.id.compareTo(b.id);
+          });
+
+          avisos.add(
+            AvisoCobertura(
+              equipo: equipo,
+              desdeTicketId: candidatos.first.id,
+              conHoras: conHoras,
+              evaluados: evaluados,
+            ),
+          );
+        }
+      }
+    }
+
+    return ResumenHorasHombre(
+      totalHoras: totalHoras,
+      totalRequerimientos: totalRequerimientos,
+      valorTotal: valorTotal,
+      etapas: etapas,
+      equipos: equipos,
+      actividades: top8Actividades,
+      avisos: avisos,
+    );
+  }
+}
+
+class _ActividadAcumulada {
+  final String displayNombre;
+  double horas = 0.0;
+  final Set<String> ticketIds = {};
+
+  _ActividadAcumulada(this.displayNombre);
+}

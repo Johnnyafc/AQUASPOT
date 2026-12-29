@@ -1,0 +1,11 @@
+{
+  "tema": "por_hacer_cotizado",
+  "archivos": {
+    "lib/features/tickets/domain/entities/horas_hombre_dashboard_entity.dart": "horas_hombre_dashboard_entity.dart.respaldo",
+    "lib/features/tickets/domain/services/horas_hombre_dashboard_service.dart": "horas_hombre_dashboard_service.dart.respaldo",
+    "lib/features/tickets/presentation/widgets/seccion_mano_de_obra_widget.dart": "seccion_mano_de_obra_widget.dart.respaldo",
+    "test/features/tickets/horas_hombre_dashboard_service_test.dart": "horas_hombre_dashboard_service_test.dart.respaldo",
+    "test/features/tickets/seccion_mano_de_obra_widget_test.dart": "seccion_mano_de_obra_widget_test.dart.respaldo"
+  },
+  "nuevos": []
+}

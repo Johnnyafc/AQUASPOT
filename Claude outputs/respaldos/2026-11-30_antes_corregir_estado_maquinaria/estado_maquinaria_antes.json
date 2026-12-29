@@ -1,0 +1,83 @@
+[
+  {
+    "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/AQ12",
+    "fields": {
+      "ubicacion": {
+        "stringValue": "taller"
+      },
+      "serie": {
+        "stringValue": "AQ12"
+      },
+      "tipo": {
+        "stringValue": "maquina"
+      },
+      "ultimoHorometro": {
+        "integerValue": "12345"
+      },
+      "actualizadoEn": {
+        "timestampValue": "2026-11-30T14:39:02.090Z"
+      }
+    },
+    "createTime": "2026-11-30T14:39:02.199373Z",
+    "updateTime": "2026-11-30T14:39:02.199373Z"
+  },
+  {
+    "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/AQ2",
+    "fields": {
+      "ubicacion": {
+        "stringValue": "taller"
+      },
+      "tipo": {
+        "stringValue": "caracol"
+      },
+      "ultimoMovimientoId": {
+        "stringValue": "duqhsMW6YAk0ko7VzUqE"
+      },
+      "serie": {
+        "stringValue": "AQ2"
+      },
+      "ultimoHorometro": {
+        "integerValue": "1000"
+      },
+      "ultimoMovimientoCodigo": {
+        "stringValue": "MOV-00003"
+      },
+      "actualizadoEn": {
+        "timestampValue": "2026-11-30T20:37:13.861Z"
+      }
+    },
+    "createTime": "2026-11-30T20:32:34.949077Z",
+    "updateTime": "2026-11-30T20:37:13.930153Z"
+  },
+  {
+    "name": "projects/aquaspot-postventa/databases/(default)/documents/estado_maquinaria/AQ8",
+    "fields": {
+      "tipo": {
+        "stringValue": "caracol"
+      },
+      "ubicacion": {
+        "stringValue": "camaronera"
+      },
+      "ultimoHorometro": {
+        "integerValue": "1000"
+      },
+      "camaronera": {
+        "stringValue": "caesa"
+      },
+      "ultimoMovimientoId": {
+        "stringValue": "1dMeKfc0CPOTFOWKNlrV"
+      },
+      "actualizadoEn": {
+        "timestampValue": "2026-11-30T20:43:37.780Z"
+      },
+      "ultimoMovimientoCodigo": {
+        "stringValue": "MOV-00004"
+      },
+      "serie": {
+        "stringValue": "AQ8"
+      }
+    },
+    "createTime": "2026-11-30T17:36:05.899342Z",
+    "updateTime": "2026-11-30T20:43:42.300261Z"
+  }
+]

@@ -1,0 +1,64 @@
+// lib/features/maquinaria/domain/repositories/maquinaria_repository.dart
+//
+// Contrato de datos de maquinaria: configuración, personal por rol, último
+// horómetro, archivos, registro de movimientos y confirmación de recepción.
+// Sin Firebase: la implementación vive en data/.
+
+import 'package:dartz/dartz.dart';
+
+import 'package:aquaspot_postventa/core/errors/failures.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/entities/archivo_adjunto.dart';
+import '../entities/activos_viaje.dart';
+import '../entities/configuracion_maquinaria.dart';
+import '../entities/estado_activo.dart';
+import '../entities/movimiento_maquinaria.dart';
+import '../entities/persona_movimiento.dart';
+
+abstract class IMaquinariaRepository {
+  /// Series, camaroneras y capacidades para el formulario.
+  Future<Either<Failure, ConfiguracionMaquinaria>> obtenerConfiguracion();
+
+  /// Personas con ese rol (para elegir quién reporta y quién recibe).
+  Future<Either<Failure, List<PersonaMovimiento>>> obtenerPersonalPorRol(String rol);
+
+  /// Último horómetro registrado de la máquina; null si no tiene.
+  Future<Either<Failure, double?>> obtenerUltimoHorometro(String serie);
+
+  /// Id nuevo para un movimiento (se usa antes de subir sus archivos).
+  String nuevoIdMovimiento();
+
+  /// Sube un archivo del movimiento y devuelve su URL.
+  Future<Either<Failure, String>> subirArchivo(
+    ArchivoAdjunto archivo, {
+    required String movimientoId,
+    required String carpeta,
+  });
+
+  /// Guarda el movimiento y devuelve el movimiento con su código.
+  Future<Either<Failure, MovimientoMaquinaria>> registrarMovimiento(
+    MovimientoMaquinaria m,
+  );
+
+  /// Movimientos que esperan la confirmación de recepción de ese usuario.
+  Future<Either<Failure, List<MovimientoMaquinaria>>> recepcionesPendientes(String uid);
+
+  /// Confirma la recepción de un movimiento.
+  Future<Either<Failure, void>> confirmarRecepcion({
+    required String movimientoId,
+    required PersonaMovimiento por,
+  });
+
+  /// Estados de los activos que están en una camaronera (los que pueden regresar).
+  Future<Either<Failure, List<EstadoActivo>>> obtenerActivosEnCamaronera();
+
+  /// Última salida de cada activo elegido (la que dejó su estado en camaronera).
+  Future<Either<Failure, List<MovimientoMaquinaria>>> obtenerSalidasReferencia(
+    ActivosViaje activos,
+  );
+
+  /// Estado de todos los activos registrados.
+  Future<Either<Failure, List<EstadoActivo>>> listarEstadosActivos();
+
+  /// Guarda el estado de un activo.
+  Future<Either<Failure, void>> guardarEstadoActivo(EstadoActivo estado);
+}

@@ -1,0 +1,23 @@
+{
+  "tema": "proforma_editable_comercial",
+  "archivos": {
+    "lib/features/tickets/domain/entities/cambio_material_entity.dart": "cambio_material_entity.dart.respaldo",
+    "lib/features/tickets/presentation/widgets/cambios_materiales_widget.dart": "cambios_materiales_widget.dart.respaldo",
+    "lib/features/tickets/domain/services/proforma_costos_evaluacion_service.dart": "proforma_costos_evaluacion_service.dart.respaldo",
+    "lib/features/tickets/presentation/widgets/panel_proforma_costos_evaluacion_widget.dart": "panel_proforma_costos_evaluacion_widget.dart.respaldo",
+    "lib/features/tickets/presentation/pages/GenerarCotizacionPage.dart": "GenerarCotizacionPage.dart.respaldo",
+    "lib/features/tickets/presentation/bloc/ticket_bloc.dart": "ticket_bloc.dart.respaldo",
+    "test/features/tickets/proforma_costos_evaluacion_service_test.dart": "proforma_costos_evaluacion_service_test.dart.respaldo"
+  },
+  "nuevos": [
+    "lib/features/tickets/domain/services/proforma_editable_service.dart",
+    "lib/features/tickets/domain/services/cambios_proforma_service.dart",
+    "lib/features/tickets/presentation/widgets/proforma_editable_widget.dart",
+    "lib/features/tickets/presentation/widgets/dialogo_linea_proforma.dart",
+    "lib/features/tickets/presentation/widgets/dialogo_agregar_actividad_proforma.dart",
+    "test/features/tickets/proforma_editable_service_test.dart",
+    "test/features/tickets/cambios_proforma_service_test.dart",
+    "test/features/tickets/cambio_material_entity_test.dart",
+    "test/features/tickets/proforma_editable_widget_test.dart"
+  ]
+}

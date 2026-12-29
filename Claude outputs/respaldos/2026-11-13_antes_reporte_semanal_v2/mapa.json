@@ -1,0 +1,10 @@
+{
+  "tema": "reporte_semanal_v2",
+  "archivos": {
+    "lib/features/auth/domain/services/menu_principal_service.dart": "menu_principal_service.dart.respaldo",
+    "lib/features/auth/presentation/pages/main_menu_page.dart": "main_menu_page.dart.respaldo",
+    "lib/injection_container.dart": "injection_container.dart.respaldo",
+    "test/menu_principal_test.dart": "menu_principal_test.dart.respaldo"
+  },
+  "nuevos": []
+}

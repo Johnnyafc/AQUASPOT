@@ -1,0 +1,172 @@
+# .github/workflows/desplegar.yml
+#
+# Publica en el proyecto REAL (aquaspot-postventa), una sola cosa a la vez y
+# SIEMPRE con la aprobación del dueño. Se lanza subiendo una etiqueta:
+#
+#   desplegar-reglas-AAAA-MM-DD-N      → reglas de Firestore
+#   desplegar-functions-AAAA-MM-DD-N   → Cloud Functions
+#   desplegar-produccion-AAAA-MM-DD-N  → app web en producción (live)
+#
+# 1. "verificar" revisa y prueba, sin acceso a ninguna clave.
+# 2. "publicar" espera la aprobación en el entorno "produccion" de GitHub.
+#
+# Requiere (Settings → Environments → produccion):
+#   - Required reviewers: el dueño del proyecto.
+#   - Deployment branches and tags: solo etiquetas "desplegar-*".
+#   - Secreto del entorno FIREBASE_DEPLOY_SERVICE_ACCOUNT (clave JSON de la
+#     cuenta de servicio github-despliegue). No guardarlo como secreto del
+#     repositorio: ahí se podría usar sin aprobación.
+#
+# No toca los canales "desarrollo" ni "prueba-rapida".
+
+name: Desplegar
+
+on:
+  push:
+    tags:
+      - 'desplegar-reglas-*'
+      - 'desplegar-functions-*'
+      - 'desplegar-produccion-*'
+
+# Un despliegue a la vez; nunca se corta uno a la mitad.
+concurrency:
+  group: desplegar
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PROYECTO: aquaspot-postventa
+  FIREBASE_TOOLS: firebase-tools@16.0.1
+
+jobs:
+  verificar:
+    name: Verificar
+    runs-on: ubuntu-latest
+    outputs:
+      objetivo: ${{ steps.objetivo.outputs.objetivo }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Qué se va a publicar
+        id: objetivo
+        run: |
+          case "$GITHUB_REF_NAME" in
+            desplegar-reglas-*)     objetivo=reglas ;;
+            desplegar-functions-*)  objetivo=functions ;;
+            desplegar-produccion-*) objetivo=produccion ;;
+            *) echo "::error::Etiqueta no reconocida"; exit 1 ;;
+          esac
+          echo "objetivo=$objetivo" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Publicar: $objetivo"
+            echo
+            git log -1 --format='Commit %h del %ad: %s' --date=short
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: El commit debe estar en aquaspot_optimizado
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/aquaspot_optimizado; then
+            echo "::error::La etiqueta apunta a un commit que no está en aquaspot_optimizado"
+            exit 1
+          fi
+
+      # ---------------------------------------------------------- Functions
+      - name: Functions sin contraseñas en el código
+        if: steps.objetivo.outputs.objetivo == 'functions'
+        run: |
+          if grep -rnqE "\bpass(word)?[[:space:]]*:[[:space:]]*[\"'\`]" functions/src; then
+            echo "::error::Hay una contraseña escrita en functions/src. Pásela a Secret Manager antes de publicar."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.objetivo.outputs.objetivo == 'functions'
+        with:
+          node-version: 22
+
+      - name: Compilar y probar Functions
+        if: steps.objetivo.outputs.objetivo == 'functions'
+        working-directory: functions
+        run: |
+          npm ci
+          npm test
+
+      # --------------------------------------------------------- Producción
+      - name: Instalar Flutter 3.47.2
+        if: steps.objetivo.outputs.objetivo == 'produccion'
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.2
+          channel: stable
+          cache: true
+
+      - name: Analizar, probar y compilar la app web
+        if: steps.objetivo.outputs.objetivo == 'produccion'
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings
+          flutter test
+          flutter build web --release
+
+      # Se publica exactamente lo que se probó.
+      - uses: actions/upload-artifact@v4
+        if: steps.objetivo.outputs.objetivo == 'produccion'
+        with:
+          name: web
+          path: build/web
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  publicar:
+    name: Publicar ${{ needs.verificar.outputs.objetivo }}
+    needs: verificar
+    runs-on: ubuntu-latest
+    environment: produccion # ← aquí espera la aprobación del dueño
+    env:
+      OBJETIVO: ${{ needs.verificar.outputs.objetivo }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar Firebase CLI
+        run: npm install -g "$FIREBASE_TOOLS"
+
+      - name: Compilar Functions
+        if: env.OBJETIVO == 'functions'
+        working-directory: functions
+        run: |
+          npm ci
+          npm run build
+
+      - uses: actions/download-artifact@v4
+        if: env.OBJETIVO == 'produccion'
+        with:
+          name: web
+          path: build/web
+
+      # La clave entra recién aquí, después de instalar y compilar todo.
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_DEPLOY_SERVICE_ACCOUNT }}
+
+      # Firebase rechaza las reglas con errores de sintaxis sin publicarlas.
+      - name: Publicar reglas de Firestore
+        if: env.OBJETIVO == 'reglas'
+        run: firebase deploy --only firestore:rules --project "$PROYECTO" --non-interactive
+
+      # Sin --force: si hubiera que borrar una función, se detiene.
+      - name: Publicar Cloud Functions
+        if: env.OBJETIVO == 'functions'
+        run: firebase deploy --only functions --project "$PROYECTO" --non-interactive
+
+      - name: Publicar producción
+        if: env.OBJETIVO == 'produccion'
+        run: firebase deploy --only hosting --project "$PROYECTO" --non-interactive -m "$GITHUB_REF_NAME"

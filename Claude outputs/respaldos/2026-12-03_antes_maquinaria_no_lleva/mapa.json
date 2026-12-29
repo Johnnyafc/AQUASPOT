@@ -1,0 +1,15 @@
+{
+  "tema": "maquinaria_no_lleva",
+  "archivos": {
+    "lib/features/maquinaria/domain/entities/respuesta_item.dart": "respuesta_item.dart.respaldo",
+    "lib/features/maquinaria/domain/entities/item_inspeccion.dart": "item_inspeccion.dart.respaldo",
+    "lib/features/maquinaria/domain/services/regla_retorno_service.dart": "regla_retorno_service.dart.respaldo",
+    "lib/features/maquinaria/domain/services/reporte_maquinaria_service.dart": "reporte_maquinaria_service.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/item_checklist_widget.dart": "item_checklist_widget.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/seccion_checklist_view.dart": "seccion_checklist_view.dart.respaldo",
+    "lib/features/maquinaria/presentation/cubit/salida_maquinaria_cubit.dart": "salida_maquinaria_cubit.dart.respaldo",
+    "lib/features/maquinaria/presentation/pages/salida_maquinaria_page.dart": "salida_maquinaria_page.dart.respaldo",
+    "pubspec.yaml": "pubspec.yaml.respaldo"
+  },
+  "nuevos": []
+}

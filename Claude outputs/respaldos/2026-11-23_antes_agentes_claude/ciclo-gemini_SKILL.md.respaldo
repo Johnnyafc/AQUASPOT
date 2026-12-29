@@ -1,0 +1,74 @@
+---
+name: ciclo-gemini
+description: Ciclo Claude + Gemini (Antigravity) en Aquaspot Postventa. Claude hace @arch y @audit (sin preauditor) y lanza a Gemini por el CLI `agy` como @scout, @capataz (escribe y corre los tests) y @obrero (código y correcciones), coordinándose por .ai/estado.json. Úsalo cuando el dueño pida que un cambio lo haga Gemini.
+---
+
+# Ciclo Claude ↔ Gemini
+
+Roles (reparto 2026-11-16): **Claude** = `@arch` (blueprint) y `@audit` (revisión directa del diff, sin
+preauditor). **Gemini** (CLI `agy`) = `@scout`, `@capataz` (escribe y corre los tests), `@obrero` (código y
+correcciones). Comunicación SOLO por `.ai/` (`context.md`, `blueprint.md`, `audit.md`,
+`estado.json`). Las reglas de `CLAUDE.md` siguen vigentes.
+
+## Bandera `.ai/estado.json`
+Campos: `tarea`, `fase` (`libre → scout → arch → capataz → obrero → audit → correccion → … → aprobado`),
+`turno`, `iteracion`, `max_iteraciones` (3), `actualizado_por`. Claude la actualiza antes y después de cada paso.
+
+## Cómo lanzar a Gemini (Bash, desde la raíz del proyecto)
+```bash
+git log -1 --format=%h > "$TEMP/head_antes.txt"
+timeout <SEG> ~/.gemini/bin/agy.exe -p "<ORDEN>" --model <MODELO> --mode <MODO> --output-format json --print-timeout <MIN>m
+```
+- **Tiempo máximo (ahorro de tokens, una sesión atascada gasta hasta el límite):** `@scout` y `@capataz`
+  `timeout 1260` / `--print-timeout 20m`; `@obrero` `timeout 1860` / `--print-timeout 30m`. Si se corta,
+  revisar el estado y relanzar acotado, no repetir la misma orden.
+- **Antes del primer ciclo con permisos de comando:** probar en seco que los comandos permitidos corren
+  (la v10 se cortó porque @capataz fue denegado y no produjo nada).
+- `@scout` → `--model gemini-3.8-flash-medium --mode plan` (solo lectura).
+- `@capataz` / `@obrero` → `--model gemini-3.8-flash-high --mode accept-edits` + lista de comandos
+  permitidos por sesión (verificado 2026-11-12: lo no listado que modifica se DENIEGA; lo de solo lectura
+  como `git status` agy lo permite solo):
+  `--settings '{"permissions":{"allow":["command(dart run tool/qa/qa.dart tests --afectados)","command(dart run tool/qa/qa.dart rapido)"]}}'`
+  Verificado 2026-11-12: `agy` solo acepta el texto EXACTO del comando (sin comodines; `command(flutter)` o
+  `command(flutter test)` NO permiten argumentos extra). Por eso Gemini usa solo esos 2 comandos fijos.
+  **Nunca** `--dangerously-skip-permissions`.
+  El modo Turbo de la app Antigravity NO aplica al CLI.
+- Leer SOLO el campo `response` del JSON. Llamadas largas: `run_in_background`.
+- **Guardia después de cada llamada:** `git log -1 --format=%h` igual al guardado y `git status` sin
+  archivos fuera del blueprint. Si no → DETENER y avisar al dueño (no revertir por cuenta propia).
+- Toda ORDEN incluye: "NO uses herramientas MCP ni plugins (Firebase, Flutter, etc.): solo leer, buscar y editar archivos; en modo sin ventana una herramienta denegada corta la sesión." y empieza con: "Eres @<agente>. Lee y cumple `.antigravity/rules.md` y
+  `.antigravity/agents/<archivo>.md`. Solo edita los archivos del blueprint. PROHIBIDO ejecutar git,
+  dart format o despliegues, y escribir `.ai/audit.md`. Al terminar, actualiza `.ai/estado.json` y
+  responde en ≤ 10 líneas."
+
+## Pasos
+1. **Scout:** `fase=scout`; orden para `1_scout.md` con el requerimiento. Leer `.ai/context.md` y verificar
+   en el código los puntos clave.
+2. **Arch (Claude):** escribir `.ai/blueprint.md` (≤ 150 líneas; respaldo `.dart.respaldo` + `RESTAURAR.ps1`
+   con `$PSScriptRoot`). Reiniciar `.ai/audit.md` en PENDIENTE.
+   **PAUSA** si quedan decisiones de producto abiertas o es cambio de arquitectura: preguntar al dueño.
+3. **Capataz:** ANTES, Claude crea el respaldo con
+   `dart run tool/qa/qa.dart respaldo crear --tema <tema> --nuevos <nuevos...> -- <existentes...>`
+   y guarda el HEAD (`git log -1 --format=%h`). La sección de tests del blueprint DEBE ser una tabla
+   `| Test | Plantilla | Clase / método | Caso | Entrada | Esperado |`. Luego `fase=capataz`, lanzar
+   `4_capataz.md` (usa el skill de Gemini `.agents/skills/capataz-tests/`): escribe los tests y los corre con
+   los 2 comandos permitidos. Guardia.
+   Nota: `qa.dart` detecta "afectados" por fecha posterior a `.ai/blueprint.md`: escribir el blueprint
+   ANTES de que Gemini toque archivos y no editarlo después durante el ciclo.
+4. **Obrero:** `fase=obrero`, lanzar `5_obrero.md`. Guardia.
+5. **Audit (Claude):** `fase=audit`. Seguir el skill `auditoria` (`.claude/skills/auditoria/SKILL.md`):
+   scripts + resumen del diff (`qa.dart diff`, nunca `--completo` ni `.ai/diff.txt`) y lectura acotada de lo
+   que importa (zonas de riesgo siempre). El preauditor fue eliminado el 2026-11-16.
+   La prueba funcional la hace el dueño: entregarle la lista de prueba manual.
+6. **Corrección:** si hay órdenes e `iteracion < max_iteraciones`: `fase=correccion`, `iteracion+1`,
+   relanzar `@obrero` (o `@capataz` si es de tests) con "lee `.ai/audit.md` y corrige"; volver al 5
+   (en la re-auditoría leer solo lo corregido). Si se agota → DETENER y reportar.
+7. **Cierre:** `fase=aprobado`. Informar al dueño qué quedó, verificación y qué probar en la app.
+   **Nunca** commitear: commit solo con autorización explícita (regla 1).
+
+## Tareas de carga de datos a Firestore (Colab)
+Si el pedido es subir/sincronizar datos a Firestore desde Excel, PDF, CSV o API: el blueprint sigue la estructura y las
+10 reglas del skill de Gemini `.agents/skills/colab-carga-firestore/SKILL.md` (parser puro + script + notebook que pide
+credenciales + tests con fixtures REALES). Pedir al dueño una muestra real del archivo fuente ANTES del blueprint.
+Permiso de comando para Gemini: `command(python -m pytest tool/colab -q)`. Incluir la regla de Firestore de la colección.
+Zona de riesgo para la auditoría: la escritura a Firestore y los montos (leer esas líneas).

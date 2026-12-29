@@ -1,0 +1,49 @@
+// lib/features/maquinaria/domain/entities/definicion_item.dart
+//
+// Ítem del catálogo del checklist: id, nombre, sección y reglas (si es
+// obligatorio, si pide cantidad y si requiere una capacidad de la máquina).
+// Dominio puro.
+
+import 'package:equatable/equatable.dart';
+
+import 'capacidad_activo.dart';
+import 'seccion_checklist.dart';
+
+class DefinicionItem extends Equatable {
+  final String id;
+  final String nombre;
+  final SeccionChecklist seccion;
+  final bool obligatorio;
+  final bool conCantidad;
+  final CapacidadActivo? requiere;
+
+  const DefinicionItem({
+    required this.id,
+    required this.nombre,
+    required this.seccion,
+    this.obligatorio = false,
+    this.conCantidad = false,
+    this.requiere,
+  });
+
+  DefinicionItem copyWith({
+    String? id,
+    String? nombre,
+    SeccionChecklist? seccion,
+    bool? obligatorio,
+    bool? conCantidad,
+    CapacidadActivo? requiere,
+    bool quitarRequiere = false,
+  }) =>
+      DefinicionItem(
+        id: id ?? this.id,
+        nombre: nombre ?? this.nombre,
+        seccion: seccion ?? this.seccion,
+        obligatorio: obligatorio ?? this.obligatorio,
+        conCantidad: conCantidad ?? this.conCantidad,
+        requiere: quitarRequiere ? null : (requiere ?? this.requiere),
+      );
+
+  @override
+  List<Object?> get props => [id, nombre, seccion, obligatorio, conCantidad, requiere];
+}

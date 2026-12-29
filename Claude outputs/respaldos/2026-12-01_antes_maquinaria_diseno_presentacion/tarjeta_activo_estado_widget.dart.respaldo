@@ -1,0 +1,97 @@
+// lib/features/maquinaria/presentation/widgets/tarjeta_activo_estado_widget.dart
+//
+// Tarjeta de un activo en la pantalla de estado de activos (blueprint 4b, sección 5):
+// serie, tipo, ubicación, horómetro, días en la ubicación y último movimiento.
+// Toda la tarjeta es tocable (abre el historial del activo).
+
+import 'package:flutter/material.dart';
+
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/estado_activo.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/fila_estado_activo.dart';
+
+class TarjetaActivoEstadoWidget extends StatelessWidget {
+  const TarjetaActivoEstadoWidget(this.fila, this.dias, this.onTap, {super.key});
+
+  final FilaEstadoActivo fila;
+
+  /// Días desde la última actualización del estado; null si no aplica.
+  final int? dias;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final estado = fila.estado;
+    final colorUbicacion = estado == null
+        ? tema.colorScheme.outline
+        : (estado.ubicacion == UbicacionActivo.taller
+            ? Colors.blueGrey.shade700
+            : Colors.teal.shade700);
+    final horometro = estado?.ultimoHorometro;
+    final codigo = estado?.ultimoMovimientoCodigo;
+    final cantidadDias = dias;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(_iconoDe(estado), color: colorUbicacion),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(fila.serie, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    Text(_etiquetaTipo(fila.tipo), style: tema.textTheme.bodySmall),
+                    Text(
+                      _textoUbicacion(estado),
+                      style: TextStyle(color: colorUbicacion, fontWeight: FontWeight.w600),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (horometro != null) Text('Horómetro: ${_numero(horometro)}'),
+                    if (cantidadDias != null)
+                      Text('Desde hace $cantidadDias ${cantidadDias == 1 ? 'día' : 'días'}'),
+                    if (codigo != null && codigo.isNotEmpty)
+                      Text('Último movimiento: $codigo'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Icono según dónde está el activo; sin estado, un signo de interrogación.
+IconData _iconoDe(EstadoActivo? estado) {
+  if (estado == null) return Icons.help_outline;
+  return estado.ubicacion == UbicacionActivo.camaronera
+      ? Icons.location_on_outlined
+      : Icons.build_outlined;
+}
+
+/// Etiqueta del tipo de activo.
+String _etiquetaTipo(TipoActivoMaquinaria tipo) => switch (tipo) {
+      TipoActivoMaquinaria.maquina => 'Máquina',
+      TipoActivoMaquinaria.caracol => 'Caracol',
+      TipoActivoMaquinaria.contador => 'Contador',
+    };
+
+/// Texto de la ubicación: 'Sin registrar', 'En taller' o `En <camaronera>`.
+String _textoUbicacion(EstadoActivo? estado) {
+  if (estado == null) return 'Sin registrar';
+  if (estado.ubicacion == UbicacionActivo.taller) return 'En taller';
+  final lugar = (estado.camaronera ?? '').trim();
+  return lugar.isEmpty ? 'En camaronera' : 'En $lugar';
+}
+
+/// Sin decimales si es entero; si no, hasta dos decimales sin ceros sobrantes.
+String _numero(double valor) => valor.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');

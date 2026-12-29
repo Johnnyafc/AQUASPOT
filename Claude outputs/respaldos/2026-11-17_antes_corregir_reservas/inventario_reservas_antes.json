@@ -1,0 +1,58 @@
+[
+  {
+    "id": "HID00014",
+    "codigo": "HID00014",
+    "stockReservadoAntes": 16.0,
+    "stockDisponible": 19.0,
+    "esperado": 18.0,
+    "updateTime": "2026-11-17T21:12:50.903407Z"
+  },
+  {
+    "id": "HID00127",
+    "codigo": "HID00127",
+    "stockReservadoAntes": 17.0,
+    "stockDisponible": 12.0,
+    "esperado": 18.0,
+    "updateTime": "2026-11-17T21:12:50.903407Z"
+  },
+  {
+    "id": "INS000010",
+    "codigo": "INS000010",
+    "stockReservadoAntes": 151.0,
+    "stockDisponible": 414.0,
+    "esperado": 166.0,
+    "updateTime": "2026-11-17T21:12:50.903407Z"
+  },
+  {
+    "id": "INS000029",
+    "codigo": "INS000029",
+    "stockReservadoAntes": 1.0,
+    "stockDisponible": 2.0,
+    "esperado": 2.0,
+    "updateTime": "2026-11-17T21:12:50.903407Z"
+  },
+  {
+    "id": "INS000061",
+    "codigo": "INS000061",
+    "stockReservadoAntes": 61.0,
+    "stockDisponible": 86.0,
+    "esperado": 67.0,
+    "updateTime": "2026-11-17T21:12:50.903407Z"
+  },
+  {
+    "id": "INS000074",
+    "codigo": "INS000074",
+    "stockReservadoAntes": 1.0,
+    "stockDisponible": 3.0,
+    "esperado": 2.0,
+    "updateTime": "2026-11-17T21:12:50.903407Z"
+  },
+  {
+    "id": "INS000148",
+    "codigo": "INS000148",
+    "stockReservadoAntes": 2.0,
+    "stockDisponible": 4.0,
+    "esperado": 3.0,
+    "updateTime": "2026-11-17T21:12:50.903407Z"
+  }
+]

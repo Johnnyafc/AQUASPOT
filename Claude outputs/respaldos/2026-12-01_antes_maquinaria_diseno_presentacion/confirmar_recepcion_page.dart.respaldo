@@ -1,0 +1,347 @@
+// lib/features/maquinaria/presentation/pages/confirmar_recepcion_page.dart
+//
+// Pantalla "Confirmar recepción" (blueprint 1c, sección 3). Toma el usuario de AuthBloc,
+// crea el ConfirmarRecepcionCubit con los casos de uso de injection_container y muestra
+// las salidas que esperan su confirmación: código, tipo, activos, camaronera, fecha,
+// quién reporta y hallazgos. Si una confirmación falla, avisa con un SnackBar.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:aquaspot_postventa/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:aquaspot_postventa/features/auth/presentation/bloc/auth_state.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/movimiento_maquinaria.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/persona_movimiento.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/tipo_movimiento.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/usecases/confirmar_recepcion_usecase.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/usecases/listar_recepciones_pendientes_usecase.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/services/hallazgos_service.dart';
+import 'package:aquaspot_postventa/features/maquinaria/presentation/cubit/confirmar_recepcion_cubit.dart';
+import 'package:aquaspot_postventa/features/maquinaria/presentation/cubit/generar_requerimiento_cubit.dart';
+import 'package:aquaspot_postventa/features/maquinaria/presentation/pages/generar_requerimiento_page.dart';
+
+import '../../../../injection_container.dart' as di;
+
+class ConfirmarRecepcionPage extends StatelessWidget {
+  const ConfirmarRecepcionPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final sesion = context.read<AuthBloc>().state;
+    if (sesion is! Authenticated) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Confirmar recepción')),
+        body: Center(child: Text('Inicia sesión para confirmar recepciones.')),
+      );
+    }
+    final usuario = PersonaMovimiento(
+      uid: sesion.usuario.uid,
+      nombre: sesion.usuario.nombre,
+      rol: sesion.usuario.rol.name,
+    );
+    return BlocProvider(
+      create: (_) => ConfirmarRecepcionCubit(
+        listar: di.sl<ListarRecepcionesPendientesUseCase>(),
+        confirmar: di.sl<ConfirmarRecepcionUseCase>(),
+        usuario: usuario,
+      )..cargar(),
+      child: const _RecepcionesScaffold(),
+    );
+  }
+}
+
+/// Scaffold con el AppBar fijo y el botón de actualizar; el cuerpo sigue al estado.
+class _RecepcionesScaffold extends StatelessWidget {
+  const _RecepcionesScaffold();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Confirmar recepción'),
+        actions: [
+          IconButton(
+            tooltip: 'Actualizar',
+            icon: const Icon(Icons.refresh),
+            onPressed: () => context.read<ConfirmarRecepcionCubit>().cargar(),
+          ),
+        ],
+      ),
+      body: BlocListener<ConfirmarRecepcionCubit, ConfirmarRecepcionState>(
+        listenWhen: (antes, ahora) =>
+            antes.confirmandoId != null &&
+            ahora.confirmandoId == null &&
+            ahora.mensaje.isNotEmpty,
+        listener: (context, state) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(backgroundColor: Colors.red, content: Text(state.mensaje)),
+          );
+        },
+        child: BlocBuilder<ConfirmarRecepcionCubit, ConfirmarRecepcionState>(
+          builder: (context, state) => _CuerpoRecepciones(
+            state: state,
+            cubit: context.read<ConfirmarRecepcionCubit>(),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CuerpoRecepciones extends StatelessWidget {
+  const _CuerpoRecepciones({required this.state, required this.cubit});
+
+  final ConfirmarRecepcionState state;
+  final ConfirmarRecepcionCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    return switch (state.carga) {
+      CargaRecepcion.cargando => const Center(child: CircularProgressIndicator()),
+      CargaRecepcion.error => _ErrorRecepciones(
+          mensaje: state.mensaje,
+          onReintentar: () => cubit.cargar(),
+        ),
+      CargaRecepcion.lista => state.pendientes.isEmpty
+          ? _SinPendientes(onActualizar: () => cubit.cargar())
+          : _ListaPendientes(state: state, cubit: cubit),
+    };
+  }
+}
+
+class _ErrorRecepciones extends StatelessWidget {
+  const _ErrorRecepciones({required this.mensaje, required this.onReintentar});
+
+  final String mensaje;
+  final VoidCallback onReintentar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              mensaje.isEmpty ? 'No se pudieron cargar las recepciones.' : mensaje,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: onReintentar,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Reintentar'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Estado vacío: no hay recepciones que confirmar para este usuario.
+class _SinPendientes extends StatelessWidget {
+  const _SinPendientes({required this.onActualizar});
+
+  final VoidCallback onActualizar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.inbox_outlined, size: 48),
+            const SizedBox(height: 12),
+            const Text('No tienes recepciones pendientes', textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: onActualizar,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Actualizar'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ListaPendientes extends StatelessWidget {
+  const _ListaPendientes({required this.state, required this.cubit});
+
+  final ConfirmarRecepcionState state;
+  final ConfirmarRecepcionCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    final enCurso = state.confirmandoId != null;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 720),
+        child: ListView.separated(
+          padding: const EdgeInsets.all(16),
+          itemCount: state.pendientes.length,
+          separatorBuilder: (context, indice) => const SizedBox(height: 12),
+          itemBuilder: (context, indice) {
+            final movimiento = state.pendientes[indice];
+            return _TarjetaRecepcion(
+              movimiento: movimiento,
+              confirmando: state.confirmandoId == movimiento.id,
+              deshabilitada: enCurso,
+              onConfirmar: () => cubit.confirmar(movimiento.id),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Una salida pendiente de confirmar. Mientras se confirma otra, su botón está apagado.
+class _TarjetaRecepcion extends StatelessWidget {
+  const _TarjetaRecepcion({
+    required this.movimiento,
+    required this.confirmando,
+    required this.deshabilitada,
+    required this.onConfirmar,
+  });
+
+  final MovimientoMaquinaria movimiento;
+  final bool confirmando;
+  final bool deshabilitada;
+  final VoidCallback onConfirmar;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = movimiento;
+    final activos = [
+      if (m.activos.tieneMaquina) 'Máquina ${m.activos.serieMaquina}',
+      if (m.activos.tieneCaracol) 'Caracol ${m.activos.serieCaracol}',
+      if (m.activos.tieneContador) 'Contador ${m.activos.serieContador}',
+    ].join(' · ');
+    final hallazgos = m.resumen.hallazgos;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              m.codigo,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+            ),
+            const SizedBox(height: 8),
+            _Dato(etiqueta: 'Tipo', valor: m.tipo.etiqueta),
+            _Dato(etiqueta: 'Activos', valor: activos.isEmpty ? 'Sin activos' : activos),
+            _Dato(
+              etiqueta: 'Camaronera',
+              valor: m.camaronera.isEmpty ? 'Sin camaronera' : m.camaronera,
+            ),
+            _Dato(etiqueta: 'Fecha', valor: _formatoFechaHora(m.fecha)),
+            _Dato(etiqueta: 'Quién reporta', valor: m.reporta.nombre),
+            _Dato(
+              etiqueta: 'Hallazgos',
+              valor: hallazgos == 0
+                  ? 'Sin hallazgos'
+                  : '$hallazgos (malos ${m.resumen.malos}, no operativos ${m.resumen.noOperativos})',
+            ),
+            const SizedBox(height: 10),
+            if (HallazgosService.agruparPorActivo(m).isNotEmpty) ...[
+              Align(
+                alignment: Alignment.centerRight,
+                child: _AccionRequerimiento(movimiento: m),
+              ),
+              const SizedBox(height: 8),
+            ],
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.icon(
+                onPressed: deshabilitada ? null : onConfirmar,
+                icon: confirmando
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.task_alt),
+                label: const Text('Confirmar recepción'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Botón "Generar requerimiento" de una salida con hallazgos; si sus
+/// requerimientos ya cubren todo, muestra "Requerimiento generado". Al volver de
+/// la pantalla de generación recarga la lista.
+class _AccionRequerimiento extends StatelessWidget {
+  const _AccionRequerimiento({required this.movimiento});
+
+  final MovimientoMaquinaria movimiento;
+
+  @override
+  Widget build(BuildContext context) {
+    if (requerimientosCubrenHallazgos(movimiento)) {
+      return const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.check_circle_outline, size: 18),
+          SizedBox(width: 6),
+          Text('Requerimiento generado'),
+        ],
+      );
+    }
+    return OutlinedButton.icon(
+      key: Key('generar_req_${movimiento.id}'),
+      onPressed: () => _abrirGeneracion(context),
+      icon: const Icon(Icons.build_outlined),
+      label: const Text('Generar requerimiento'),
+    );
+  }
+
+  Future<void> _abrirGeneracion(BuildContext context) async {
+    await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+      builder: (_) => GenerarRequerimientoPage(movimiento: movimiento),
+    ));
+    if (!context.mounted) return;
+    context.read<ConfirmarRecepcionCubit>().cargar();
+  }
+}
+
+/// Una línea de la tarjeta: etiqueta a la izquierda y valor a la derecha.
+class _Dato extends StatelessWidget {
+  const _Dato({required this.etiqueta, required this.valor});
+
+  final String etiqueta;
+  final String valor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 110,
+            child: Text(etiqueta, style: TextStyle(color: Colors.grey.shade700)),
+          ),
+          Expanded(child: Text(valor)),
+        ],
+      ),
+    );
+  }
+}
+
+String _formatoFechaHora(DateTime fecha) =>
+    '${_dosDigitos(fecha.day)}/${_dosDigitos(fecha.month)}/${fecha.year} '
+    '${_dosDigitos(fecha.hour)}:${_dosDigitos(fecha.minute)}';
+
+String _dosDigitos(int numero) => numero.toString().padLeft(2, '0');

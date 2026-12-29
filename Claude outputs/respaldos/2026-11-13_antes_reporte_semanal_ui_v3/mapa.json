@@ -1,0 +1,12 @@
+{
+  "tema": "reporte_semanal_ui_v3",
+  "archivos": {
+    "lib/features/reportes/presentation/widgets/barra_filtros_reporte_widget.dart": "barra_filtros_reporte_widget.dart.respaldo",
+    "lib/features/reportes/presentation/widgets/pasteles_estado_reporte_widget.dart": "pasteles_estado_reporte_widget.dart.respaldo",
+    "lib/features/reportes/presentation/widgets/tabla_detalle_reporte_widget.dart": "tabla_detalle_reporte_widget.dart.respaldo",
+    "lib/features/reportes/presentation/widgets/tabla_pendientes_facturar_widget.dart": "tabla_pendientes_facturar_widget.dart.respaldo",
+    "lib/features/reportes/presentation/widgets/tabla_por_equipo_reporte_widget.dart": "tabla_por_equipo_reporte_widget.dart.respaldo",
+    "lib/features/reportes/presentation/widgets/tarjetas_resumen_reporte_widget.dart": "tarjetas_resumen_reporte_widget.dart.respaldo"
+  },
+  "nuevos": []
+}

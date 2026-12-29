@@ -1,0 +1,8 @@
+{
+  "tema": "accesorios_tests_extra",
+  "archivos": {
+    "test/features/maquinaria/resumen_tarjeta_test.dart": "resumen_tarjeta_test.dart.respaldo",
+    "test/features/maquinaria/validacion_movimiento_test.dart": "validacion_movimiento_test.dart.respaldo"
+  },
+  "nuevos": []
+}

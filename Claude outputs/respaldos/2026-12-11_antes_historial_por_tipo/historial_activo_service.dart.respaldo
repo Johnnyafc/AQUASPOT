@@ -1,0 +1,108 @@
+// lib/features/maquinaria/domain/services/historial_activo_service.dart
+//
+// Historial de un activo (máquina, caracol o contador) a partir de los
+// movimientos donde aparece su serie: horómetro, hallazgos, confirmación,
+// requerimientos y horas del viaje. Servicio puro, sin Flutter ni Firebase.
+
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/discrepancia_movimiento.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/fila_historial_activo.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/movimiento_maquinaria.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/tipo_movimiento.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/services/hallazgos_service.dart';
+
+class HistorialActivoService {
+  /// Filas del historial de [serie], de la más reciente a la más antigua.
+  static List<FilaHistorialActivo> filas(
+    String serie,
+    List<MovimientoMaquinaria> movimientos,
+  ) {
+    final buscada = _clave(serie);
+    final delActivo = [
+      for (final m in movimientos)
+        if (_esActivo(m, buscada)) m,
+    ]..sort((a, b) => _compararCuando(b, a));
+    return [
+      for (final m in delActivo)
+        FilaHistorialActivo(
+          movimientoId: m.id,
+          codigo: m.codigo,
+          tipo: m.tipo,
+          fecha: m.fecha,
+          camaronera: m.camaronera,
+          horometro: _coincide(m.activos.serieMaquina, buscada) ? m.horometro : null,
+          hallazgos: _hallazgosDelActivo(m, buscada),
+          confirmada: m.confirmacion.confirmada,
+          requerimientos:
+              m.requerimientosGenerados.where((r) => _coincide(r.serie, buscada)).length,
+          horasDelViaje: _horasDelViaje(m, buscada, movimientos),
+          discrepancia: _discrepanciaDelActivo(m, buscada),
+        ),
+    ];
+  }
+
+  /// Estado de la discrepancia si toca a ese activo (alguna OT suya o, sin OT, la general).
+  static EstadoDiscrepancia? _discrepanciaDelActivo(MovimientoMaquinaria m, String buscada) {
+    final d = m.discrepancia;
+    if (d == null) return null;
+    if (d.ots.isEmpty) return d.estado;
+    final suyas = [for (final o in d.ots) if (_coincide(o.serie, buscada)) o];
+    if (suyas.isEmpty) return null;
+    if (suyas.any((o) => o.estaPendiente)) return EstadoDiscrepancia.pendiente;
+    return suyas.any((o) => o.estado == EstadoDiscrepancia.validada)
+        ? EstadoDiscrepancia.validada
+        : EstadoDiscrepancia.rechazada;
+  }
+
+  /// La serie es la máquina, el caracol o el contador del movimiento.
+  static bool _esActivo(MovimientoMaquinaria m, String buscada) =>
+      _coincide(m.activos.serieMaquina, buscada) ||
+      _coincide(m.activos.serieCaracol, buscada) ||
+      _coincide(m.activos.serieContador, buscada);
+
+  /// Hallazgos de esa serie en el movimiento (sin accesorios); 0 si no hay.
+  static int _hallazgosDelActivo(MovimientoMaquinaria m, String buscada) =>
+      HallazgosService.agruparPorActivo(m)
+          .where((grupo) => _coincide(grupo.serie, buscada))
+          .fold(0, (total, grupo) => total + grupo.hallazgos.length);
+
+  /// Horas del viaje: solo en un retorno de la máquina con horómetro. Resta el
+  /// horómetro de la salida de esa máquina más reciente anterior al retorno.
+  static double? _horasDelViaje(
+    MovimientoMaquinaria retorno,
+    String buscada,
+    List<MovimientoMaquinaria> movimientos,
+  ) {
+    final horometroRetorno = retorno.horometro;
+    if (retorno.tipo != TipoMovimiento.retorno ||
+        horometroRetorno == null ||
+        !_coincide(retorno.activos.serieMaquina, buscada)) {
+      return null;
+    }
+    MovimientoMaquinaria? salida;
+    for (final candidata in movimientos) {
+      if (candidata.tipo != TipoMovimiento.salida || candidata.horometro == null) continue;
+      if (!_coincide(candidata.activos.serieMaquina, buscada)) continue;
+      if (_compararCuando(candidata, retorno) >= 0) continue;
+      if (salida == null || _compararCuando(candidata, salida) > 0) salida = candidata;
+    }
+    final horometroSalida = salida?.horometro;
+    if (horometroSalida == null) return null;
+    final horas = horometroRetorno - horometroSalida;
+    return horas < 0 ? null : horas;
+  }
+
+  /// Orden cronológico: primero por fecha y, a igual fecha, por creadoEn.
+  static int _compararCuando(MovimientoMaquinaria a, MovimientoMaquinaria b) {
+    final porFecha = a.fecha.compareTo(b.fecha);
+    return porFecha != 0 ? porFecha : a.creadoEn.compareTo(b.creadoEn);
+  }
+
+  /// Serie sin espacios y en minúsculas, para comparar sin distinguir mayúsculas.
+  static String _clave(String serie) => serie.trim().toLowerCase();
+
+  /// Compara una serie del movimiento con la buscada; una serie vacía nunca coincide.
+  static bool _coincide(String? serie, String buscada) {
+    final clave = _clave(serie ?? '');
+    return clave.isNotEmpty && clave == buscada;
+  }
+}

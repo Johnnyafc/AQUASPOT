@@ -1,0 +1,12 @@
+{
+  "tema": "maquinaria_salida_filtro",
+  "archivos": {
+    "lib/features/maquinaria/presentation/cubit/salida_maquinaria_cubit.dart": "salida_maquinaria_cubit.dart.respaldo",
+    "lib/features/maquinaria/presentation/cubit/salida_maquinaria_state.dart": "salida_maquinaria_state.dart.respaldo",
+    "lib/features/maquinaria/presentation/widgets/datos_logisticos_form.dart": "datos_logisticos_form.dart.respaldo",
+    "lib/features/maquinaria/presentation/pages/salida_maquinaria_page.dart": "salida_maquinaria_page.dart.respaldo",
+    "test/features/maquinaria/confirmar_recepcion_cubit_test.dart": "confirmar_recepcion_cubit_test.dart.respaldo",
+    "test/features/maquinaria/recepcion_usecases_test.dart": "recepcion_usecases_test.dart.respaldo"
+  },
+  "nuevos": []
+}

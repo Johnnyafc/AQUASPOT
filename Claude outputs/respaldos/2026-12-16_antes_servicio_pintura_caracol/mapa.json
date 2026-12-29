@@ -1,0 +1,11 @@
+{
+  "tema": "servicio_pintura_caracol",
+  "archivos": {
+    "lib/features/tickets/presentation/pages/evaluacion_tecnica_page.dart": "evaluacion_tecnica_page.dart.respaldo",
+    "lib/features/tickets/presentation/pages/GenerarCotizacionPage.dart": "GenerarCotizacionPage.dart.respaldo"
+  },
+  "nuevos": [
+    "lib/features/tickets/domain/services/servicio_pintura_service.dart",
+    "test/features/tickets/servicio_pintura_service_test.dart"
+  ]
+}

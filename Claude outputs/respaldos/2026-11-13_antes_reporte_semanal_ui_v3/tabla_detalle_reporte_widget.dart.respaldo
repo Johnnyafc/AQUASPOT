@@ -1,0 +1,195 @@
+// lib/features/reportes/presentation/widgets/tabla_detalle_reporte_widget.dart
+import 'package:flutter/material.dart';
+import '../../../../core/enum/ticket_enums.dart';
+import '../../domain/entities/reporte_semanal_entity.dart';
+import '../../domain/services/reporte_semanal_service.dart';
+import 'pasteles_estado_reporte_widget.dart';
+
+class TablaDetalleReporteWidget extends StatelessWidget {
+  final List<FilaReporteSemanal> detalle;
+  final (TipoEquipo? equipo, EstadoFacturacion estado)? filtroPastel;
+  final String Function(String id) resolverCliente;
+  final VoidCallback onQuitarFiltroPastel;
+
+  const TablaDetalleReporteWidget({
+    super.key,
+    required this.detalle,
+    required this.filtroPastel,
+    required this.resolverCliente,
+    required this.onQuitarFiltroPastel,
+  });
+
+  static String _fmtFecha(DateTime? d) {
+    if (d == null) return '—';
+    return '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+  }
+
+  static String _fmtMonto(double? m) => m == null ? '—' : '\$${m.toStringAsFixed(2)}';
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                'DETALLE DE TICKETS (${detalle.length})',
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+              ),
+              const Spacer(),
+              if (filtroPastel != null) ...[
+                Chip(
+                  backgroundColor: Colors.teal.shade50,
+                  side: BorderSide(color: Colors.teal.shade200),
+                  label: Text(
+                    'Filtro: ${filtroPastel!.$1?.nombreLegible ?? "General"} · ${filtroPastel!.$2.etiqueta}',
+                    style: TextStyle(fontSize: 12, color: Colors.teal.shade900, fontWeight: FontWeight.w500),
+                  ),
+                  deleteIcon: const Icon(Icons.close, size: 16),
+                  onDeleted: onQuitarFiltroPastel,
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (detalle.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(24),
+              alignment: Alignment.center,
+              child: const Text(
+                'No entraron requerimientos en este rango.',
+                style: TextStyle(color: Colors.grey, fontSize: 13),
+              ),
+            )
+          else
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: DataTable(
+                headingRowColor: WidgetStateProperty.all(Colors.teal.shade50),
+                headingTextStyle: TextStyle(fontWeight: FontWeight.bold, color: Colors.teal.shade900),
+                columns: [
+                  const DataColumn(label: SizedBox(width: 8)), // Marca de color
+                  const DataColumn(label: Text('Código')),
+                  DataColumn(
+                    label: Tooltip(
+                      message: ReporteSemanalService.textoAyuda['entrada'] ?? '',
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('Entrada'),
+                          SizedBox(width: 4),
+                          Icon(Icons.info_outline, size: 14, color: Colors.grey),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const DataColumn(label: Text('Tipo')),
+                  const DataColumn(label: Text('Equipo')),
+                  const DataColumn(label: Text('Cliente')),
+                  const DataColumn(label: Text('Estado')),
+                  const DataColumn(label: Text('Proforma')),
+                  const DataColumn(label: Text('\$ OV'), numeric: true),
+                  const DataColumn(label: Text('\$ Facturado'), numeric: true),
+                  DataColumn(
+                    label: Tooltip(
+                      message: ReporteSemanalService.textoAyuda['diferencia'] ?? '',
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('Dif.'),
+                          SizedBox(width: 4),
+                          Icon(Icons.info_outline, size: 14, color: Colors.grey),
+                        ],
+                      ),
+                    ),
+                    numeric: true,
+                  ),
+                  DataColumn(
+                    label: Tooltip(
+                      message: ReporteSemanalService.textoAyuda['diasOvAFactura'] ?? '',
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('Días OV → factura'),
+                          SizedBox(width: 4),
+                          Icon(Icons.info_outline, size: 14, color: Colors.grey),
+                        ],
+                      ),
+                    ),
+                    numeric: true,
+                  ),
+                ],
+                rows: [
+                  for (final f in detalle)
+                    DataRow(
+                      cells: [
+                        DataCell(
+                          Container(
+                            width: 6,
+                            height: 24,
+                            decoration: BoxDecoration(
+                              color: PastelesEstadoReporteWidget.colorPorEstado(f.estado),
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                        ),
+                        DataCell(Text(f.ticketId, style: const TextStyle(fontWeight: FontWeight.bold))),
+                        DataCell(Text(_fmtFecha(f.fechaEntrada))),
+                        DataCell(Text(f.tipo)),
+                        DataCell(Text(f.equipo.nombreLegible)),
+                        DataCell(Text(resolverCliente(f.clienteId))),
+                        DataCell(
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: PastelesEstadoReporteWidget.colorPorEstado(f.estado).withAlpha(40),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              f.estado.etiqueta,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: PastelesEstadoReporteWidget.colorPorEstado(f.estado),
+                              ),
+                            ),
+                          ),
+                        ),
+                        DataCell(
+                          Text(
+                            f.proformaExiste ? '✓' : '—',
+                            style: TextStyle(
+                              color: f.proformaExiste ? Colors.green.shade800 : Colors.grey,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        DataCell(Text(_fmtMonto(f.ovSubtotal))),
+                        DataCell(Text(_fmtMonto(f.facturaSubtotal))),
+                        DataCell(
+                          Text(
+                            _fmtMonto(f.diferencia),
+                            style: TextStyle(
+                              color: f.diferencia != null && f.diferencia! < 0
+                                  ? Colors.red.shade700
+                                  : (f.diferencia != null && f.diferencia! > 0
+                                      ? Colors.green.shade800
+                                      : Colors.black87),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        DataCell(Text(f.diasOvAFactura != null ? '${f.diasOvAFactura} d' : '—')),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

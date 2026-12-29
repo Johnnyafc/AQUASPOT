@@ -1,0 +1,9 @@
+{
+  "tema": "peajes_osm",
+  "archivos": {
+    "lib/core/mapa_rutas/domain/services/calculador_peajes_ruta_service.dart": "calculador_peajes_ruta_service.dart.respaldo"
+  },
+  "nuevos": [
+    "test/core/mapa_rutas/catalogo_peajes_osm_test.dart"
+  ]
+}

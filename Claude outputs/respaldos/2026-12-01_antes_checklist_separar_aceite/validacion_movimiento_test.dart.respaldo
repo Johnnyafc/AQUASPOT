@@ -1,0 +1,284 @@
+// test/features/maquinaria/validacion_movimiento_test.dart
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/activos_viaje.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/datos_movimiento.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/estado_item.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/persona_movimiento.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/respuesta_item.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/entities/tipo_movimiento.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/services/capacidades_maquinaria_service.dart';
+import 'package:aquaspot_postventa/features/maquinaria/domain/services/validacion_movimiento_service.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/entities/archivo_adjunto.dart';
+
+void main() {
+  group('ValidacionMovimientoService', () {
+    group('validar', () {
+      test('ValidacionMovimientoService.validar: salida completa y válida', () {
+        // Arrange
+        final d = _valido();
+        final caps = CapacidadesMaquinariaService.combinar(null);
+
+        // Act
+        final errores = ValidacionMovimientoService.validar(d, capacidades: caps);
+        final puede = ValidacionMovimientoService.puedeGuardar(d, capacidades: caps);
+
+        // Assert
+        expect(errores, isEmpty);
+        expect(puede, isTrue);
+      });
+
+      test('validar: sin activos', () {
+        // Arrange
+        final d = _valido().copyWith(activos: const ActivosViaje());
+        final caps = CapacidadesMaquinariaService.combinar(null);
+
+        // Act
+        final errores = ValidacionMovimientoService.validar(d, capacidades: caps);
+
+        // Assert
+        expect(errores.first, 'Elige al menos un activo: máquina, caracol o contador.');
+      });
+
+      test('validar: sin fecha ni camaronera', () {
+        // Arrange
+        final d = _valido(sinFecha: true).copyWith(camaronera: '  ');
+        final caps = CapacidadesMaquinariaService.combinar(null);
+
+        // Act
+        final errores = ValidacionMovimientoService.validar(d, capacidades: caps);
+
+        // Assert
+        expect(errores, contains('La fecha es obligatoria.'));
+        expect(errores, contains('La camaronera es obligatoria.'));
+      });
+
+      test('validar: sin reporta ni recibe', () {
+        // Arrange
+        final d = _valido(sinReporta: true, sinRecibe: true);
+        final caps = CapacidadesMaquinariaService.combinar(null);
+
+        // Act
+        final errores = ValidacionMovimientoService.validar(d, capacidades: caps);
+
+        // Assert
+        expect(errores, contains('Elige quién reporta.'));
+        expect(errores, contains('Elige quién recibe.'));
+      });
+
+      test('validar: mismo uid', () {
+        // Arrange
+        final d = _valido().copyWith(
+          reporta: const PersonaMovimiento(uid: 'u1', nombre: 'Ana', rol: 'Supervisor'),
+          recibe: const PersonaMovimiento(uid: 'u1', nombre: 'Ana', rol: 'Operador'),
+        );
+        final caps = CapacidadesMaquinariaService.combinar(null);
+
+        // Act
+        final errores = ValidacionMovimientoService.validar(d, capacidades: caps);
+
+        // Assert
+        expect(errores, contains('Quien reporta y quien recibe deben ser personas distintas.'));
+      });
+
+      test('validar: máquina sin horómetro ni foto', () {
+        // Arrange
+        final d = _valido().copyWith(quitarHorometro: true, quitarFotoHorometro: true);
+        final caps = CapacidadesMaquinariaService.combinar(null);
+
+        // Act
+        final errores = ValidacionMovimientoService.validar(d, capacidades: caps);
+
+        // Assert
+        expect(errores, contains('El horómetro es obligatorio.'));
+        expect(errores, contains('La foto del horómetro es obligatoria.'));
+      });
+
+      test('validar: horómetro menor al último', () {
+        // Arrange
+        final d = _valido().copyWith(horometro: 2600);
+        final caps = CapacidadesMaquinariaService.combinar(null);
+
+        // Act
+        final errores = ValidacionMovimientoService.validar(
+          d,
+          capacidades: caps,
+          ultimoHorometro: 2618,
+        );
+
+        // Assert
+        expect(
+          errores,
+          contains('El horómetro (2600) no puede ser menor al último registrado (2618).'),
+        );
+      });
+
+      test('validar: faltan obligatorios', () {
+        // Arrange
+        final d = _valido().copyWith(respuestas: const {});
+        final caps = CapacidadesMaquinariaService.combinar(null);
+
+        // Act
+        final errores = ValidacionMovimientoService.validar(d, capacidades: caps);
+
+        // Assert
+        expect(errores, [
+          'Falta responder: Nivel y estado del aceite hidráulico (Sistema hidráulico).',
+          'Falta responder: Luces (Sistema eléctrico).',
+          'Falta responder: Nivel de combustible (Motor diésel).',
+          'Falta responder: Patas mecánicas (Sistema mecánico).',
+        ]);
+      });
+
+      test('validar: los accesorios no son obligatorios ni piden cantidad', () {
+        // Arrange
+        final base = _valido();
+        final d = base.copyWith(respuestas: {
+          ...base.respuestas,
+          'acc_extensiones_hidraulicas': _ok('acc_extensiones_hidraulicas'),
+        });
+        final caps = CapacidadesMaquinariaService.combinar(null);
+
+        // Act
+        final errores = ValidacionMovimientoService.validar(d, capacidades: caps);
+
+        // Assert
+        expect(errores.where((e) => e.contains('Accesorios')), isEmpty);
+      });
+
+      test('validar: AQ8 exige el obligatorio de neumático', () {
+        // Arrange
+        final d = _valido().copyWith(activos: const ActivosViaje(serieMaquina: 'AQ8'));
+        final caps = CapacidadesMaquinariaService.combinar(null);
+
+        // Act
+        final errores = ValidacionMovimientoService.validar(d, capacidades: caps);
+
+        // Assert
+        expect(
+          errores,
+          contains('Falta responder: Carga del tanque de aire a 110-120 PSI (Sistema neumático).'),
+        );
+      });
+
+      test('validar: solo contador no pide horómetro', () {
+        // Arrange
+        final d = _valido().copyWith(
+          activos: const ActivosViaje(serieContador: 'Contador AQUASPOT'),
+          quitarHorometro: true,
+          quitarFotoHorometro: true,
+          respuestas: {
+            'con_prueba_encendido': _ok('con_prueba_encendido'),
+            'acc_extensiones_hidraulicas': _ok('acc_extensiones_hidraulicas', cantidad: 2),
+          },
+        );
+        final caps = CapacidadesMaquinariaService.combinar(null);
+
+        // Act
+        final errores = ValidacionMovimientoService.validar(d, capacidades: caps);
+
+        // Assert
+        expect(errores, isEmpty);
+      });
+
+      test('validar: caracol de préstamo solo', () {
+        // Arrange
+        final d = _valido().copyWith(
+          activos: const ActivosViaje(serieCaracol: 'CP3'),
+          quitarHorometro: true,
+          quitarFotoHorometro: true,
+          respuestas: {
+            'car_carcasa': _ok('car_carcasa'),
+            'acc_extensiones_hidraulicas': _ok('acc_extensiones_hidraulicas', cantidad: 2),
+          },
+        );
+        final caps = CapacidadesMaquinariaService.combinar(null);
+
+        // Act
+        final errores = ValidacionMovimientoService.validar(d, capacidades: caps);
+
+        // Assert
+        expect(errores, isEmpty);
+      });
+
+      test('validar: video de más de 60 s', () {
+        // Arrange
+        final d = _valido().copyWith(
+          videoFinal: _video(),
+          duracionVideoFinal: const Duration(seconds: 61),
+        );
+        final caps = CapacidadesMaquinariaService.combinar(null);
+
+        // Act
+        final errores = ValidacionMovimientoService.validar(d, capacidades: caps);
+
+        // Assert
+        expect(errores, contains('El video no puede durar más de 60 segundos.'));
+      });
+
+      test('validar: video de 60 s exactos', () {
+        // Arrange
+        final d = _valido().copyWith(
+          videoFinal: _video(),
+          duracionVideoFinal: const Duration(seconds: 60),
+        );
+        final caps = CapacidadesMaquinariaService.combinar(null);
+
+        // Act
+        final errores = ValidacionMovimientoService.validar(d, capacidades: caps);
+
+        // Assert
+        expect(errores, isNot(contains('El video no puede durar más de 60 segundos.')));
+      });
+    });
+  });
+}
+
+DateTime _fecha() => DateTime(2026, 1, 1);
+
+PersonaMovimiento _reporta() =>
+    const PersonaMovimiento(uid: 'u1', nombre: 'Ana Reporta', rol: 'Supervisor');
+
+PersonaMovimiento _recibe() =>
+    const PersonaMovimiento(uid: 'u2', nombre: 'Luis Recibe', rol: 'Operador');
+
+ArchivoAdjunto _foto() => ArchivoAdjunto(
+      bytes: Uint8List.fromList([1]),
+      nombre: 'horometro.jpg',
+      tipoContenido: 'image/jpeg',
+    );
+
+ArchivoAdjunto _video() => ArchivoAdjunto(
+      bytes: Uint8List.fromList([1]),
+      nombre: 'final.mp4',
+      tipoContenido: 'video/mp4',
+    );
+
+RespuestaItem _ok(String id, {int? cantidad}) =>
+    RespuestaItem(itemId: id, estado: EstadoItem.buenEstado, cantidad: cantidad);
+
+/// Respuestas válidas para una AQ6: sus cuatro obligatorios y las extensiones con cantidad.
+Map<String, RespuestaItem> _respuestasValidas() => {
+      'hid_nivel_aceite': _ok('hid_nivel_aceite'),
+      'ele_luces': _ok('ele_luces'),
+      'mot_nivel_combustible': _ok('mot_nivel_combustible'),
+      'mec_patas': _ok('mec_patas'),
+      'acc_extensiones_hidraulicas': _ok('acc_extensiones_hidraulicas', cantidad: 2),
+    };
+
+/// Salida válida de una AQ6. copyWith no pone null en fecha, reporta ni recibe,
+/// por eso los flags sinFecha / sinReporta / sinRecibe.
+DatosMovimiento _valido({bool sinFecha = false, bool sinReporta = false, bool sinRecibe = false}) =>
+    DatosMovimiento(
+      tipo: TipoMovimiento.salida,
+      fecha: sinFecha ? null : _fecha(),
+      activos: const ActivosViaje(serieMaquina: 'AQ6'),
+      horometro: 2631,
+      fotoHorometro: _foto(),
+      camaronera: 'Camaronera Norte',
+      reporta: sinReporta ? null : _reporta(),
+      recibe: sinRecibe ? null : _recibe(),
+      respuestas: _respuestasValidas(),
+    );

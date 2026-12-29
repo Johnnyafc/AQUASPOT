@@ -1,0 +1,44 @@
+---
+name: auditar-reservas
+description: Audita (solo lectura) y, con aprobación del dueño, corrige el stockReservado de inventario_bodega en el Firestore REAL de Aquaspot Postventa comparándolo con lo que justifican los tickets activos. Úsalo cuando el dueño sospeche que la reserva de stock está mal, pida revisar/limpiar reservas, o tras cambios que toquen la reserva (evaluación técnica, anulación, picking, finalización).
+---
+
+# Auditar y corregir reservas de stock
+
+`inventario_bodega.stockReservado` es **un contador por código**: la suma de lo que apartaron los tickets con flujo
+automático (`FlujoReportesAutomaticosService.usa`) al guardar su Evaluación Técnica. Lo libera el picking, la
+anulación (`anularTicketConLiberacionReserva`) y el ajuste por diferencias en Comercial. Con el tiempo puede
+derivar (tickets finalizados o anulados que no liberaron, pruebas, reservas dobles).
+
+**Esperado por código** = suma, sobre tickets activos (no anulados ni finalizados, no ventas de repuesto, con flujo
+automático), de `repuestosTaller.cantidad − itemsDespachoBodega.cantidadDespachada` (nunca negativo).
+
+## Requisitos
+- Sesión de gcloud iniciada (`gcloud auth list`); el script usa `gcloud auth print-access-token` contra la API REST
+  de Firestore del proyecto `aquaspot-postventa` (base REAL).
+- Python 3 (`python -I`).
+
+## Pasos
+1. **Auditar (solo lectura, siempre primero):**
+   `python -I .claude/skills/auditar-reservas/corregir_reservas.py auditar`
+   Muestra cuántos códigos no cuadran, el total de reservado de más / de menos y los peores códigos.
+   Resume al dueño en tabla: reservado real vs esperado, qué parte se explica por tickets anulados o finalizados
+   sin liberar y qué parte no la justifica ningún ticket. No imprimas datos de clientes (el script no los lee).
+2. **Pedir aprobación explícita** antes de escribir: es la base real. Di cuántos códigos se tocarán y que solo se
+   modifica el campo `stockReservado`. Recomienda hacerlo cuando no haya picking en curso.
+3. **Aplicar (solo con el sí del dueño):**
+   `python -I .claude/skills/auditar-reservas/corregir_reservas.py aplicar`
+   Guarda el respaldo en `Claude outputs/respaldos/<fecha>_antes_corregir_reservas/inventario_reservas_antes.json`,
+   corrige con precondición de `updateTime` (si alguien cambió el documento en ese instante lo omite y lo reporta).
+4. **Verificar:** vuelve a correr `auditar`; debe dar 0 diferencias.
+5. **Si algo sale mal:** `python -I .claude/skills/auditar-reservas/corregir_reservas.py restaurar [carpeta]`
+   devuelve `stockReservado` a los valores del respaldo (por defecto el más reciente).
+
+## Qué NO hace
+- No toca `stockDisponible` ni ningún otro campo, ni los tickets.
+- No arregla la causa: si aparece deriva, revisa el código (finalizar sin liberar reserva, anulaciones antiguas,
+  reserva sin verificar que alcance el stock, repuestos que no existen en inventario).
+
+## Historial
+- 2026-11-17: primera corrida. 50 de 1271 códigos con diferencia (1949 reservados vs 1521 esperados); corregidos y
+  verificados en 0. Respaldo en `Claude outputs/respaldos/2026-11-17_antes_corregir_reservas/`.

@@ -1,0 +1,35 @@
+{
+ "metadata/contadores": {
+  "name": "projects/aquaspot-postventa/databases/(default)/documents/metadata/contadores",
+  "fields": {
+   "ot_count": {
+    "integerValue": "38"
+   },
+   "vent_count": {
+    "integerValue": "27"
+   },
+   "ticket_count": {
+    "integerValue": "200"
+   },
+   "mov_count": {
+    "integerValue": "18"
+   }
+  },
+  "createTime": "2026-08-01T14:51:24.599199Z",
+  "updateTime": "2026-12-17T15:05:02.733663Z"
+ },
+ "inventario INS000145": {
+  "name": "projects/aquaspot-postventa/databases/(default)/documents/inventario_bodega/INS000145",
+  "stockReservado": "7"
+ },
+ "ticket": "REQ-00201",
+ "archivos_storage": [
+  "tickets/REQ-00201/evaluaciones/generales/1797538677729_Informe_Tecnico_REQ_00199.pdf",
+  "tickets/REQ-00201/evaluaciones/proformas/1797538677730_Solicitud_Materiales_REQ_00199.xlsx",
+  "tickets/REQ-00201/evidencia/1797538677739_Imagen 1 correcion de cosechadora.jpeg",
+  "tickets/REQ-00201/evidencia/1797538677741_imagen 3 correccion cosechadora.jpeg",
+  "tickets/REQ-00201/evidencia/1797538677742_imagen 4 correccion cosechadora.jpeg",
+  "tickets/REQ-00201/evidencia/1797538677743_imagen 5 correccion cosechadora.jpeg",
+  "tickets/REQ-00201/evidencia/1797538677744_imagen 6 correccion cosechadora.jpeg"
+ ]
+}
