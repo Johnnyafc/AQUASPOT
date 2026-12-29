@@ -14,17 +14,21 @@ import '../../../../core/enum/rol_usuario.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../domain/services/evaluacion_mantenimiento_service.dart';
+import '../../domain/services/informe_tecnico_service.dart';
 import '../../domain/entities/mantenimiento_interno_entity.dart';
 import '../../domain/entities/repuesto_registrado_entity.dart';
 import '../bloc/evaluacion_mantenimiento_cubit.dart';
+import '../services/generador_pdf_mantenimiento.dart';
 import '../widgets/copy_icon_button_widget.dart';
+import '../widgets/vista_previa_informe_widget.dart';
 
 typedef _S = EvaluacionMantenimientoService;
 
 const _azul = Color(0xFF005A9C);
 
 class RevisionEvaluacionMantenimientoPage extends StatelessWidget {
-  final Uint8List pdfBytes;
+  /// null = la Orden de trabajo la genera el servidor al confirmar.
+  final Uint8List? pdfBytes;
   final Uint8List excelBytes;
 
   const RevisionEvaluacionMantenimientoPage({super.key, required this.pdfBytes, required this.excelBytes});
@@ -85,14 +89,17 @@ class RevisionEvaluacionMantenimientoPage extends StatelessWidget {
                 ),
               ),
               body: TabBarView(children: [
-                PdfPreview(
-                  build: (_) => pdfBytes,
-                  canChangePageFormat: false,
-                  canChangeOrientation: false,
-                  allowPrinting: true,
-                  allowSharing: true,
-                  pdfFileName: 'Orden_Trabajo_$id.pdf',
-                ),
+                if (pdfBytes case final pdf?)
+                  PdfPreview(
+                    build: (_) => pdf,
+                    canChangePageFormat: false,
+                    canChangeOrientation: false,
+                    allowPrinting: true,
+                    allowSharing: true,
+                    pdfFileName: 'Orden_Trabajo_$id.pdf',
+                  )
+                else
+                  _vistaPrevia(context, s, id),
                 _solicitud(context, s, id),
               ]),
               bottomNavigationBar: SafeArea(
@@ -130,6 +137,24 @@ class RevisionEvaluacionMantenimientoPage extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Widget _vistaPrevia(BuildContext context, EvaluacionMantenimientoState s, String id) {
+    final ticket = s.ticket;
+    if (ticket == null) return const SizedBox.shrink();
+    final auth = context.read<AuthBloc>().state;
+    final nombre = auth is Authenticated ? auth.usuario.nombre : 'SISTEMA';
+    return VistaPreviaInformeWidget(
+      informe: InformeTecnicoService.deMantenimiento(
+        ticket,
+        // Aún no están subidas: solo se muestra cuántas son.
+        [for (final a in s.actividades) a.copyWith(fotosUrls: [for (final f in a.fotos) f.nombre])],
+        nombreTecnico: nombre,
+      ),
+      generarPdf: () =>
+          GeneradorPdfMantenimiento.generar(ticket: ticket, actividades: s.actividades, nombreTecnico: nombre),
+      nombreArchivo: 'Orden_Trabajo_$id.pdf',
     );
   }
 

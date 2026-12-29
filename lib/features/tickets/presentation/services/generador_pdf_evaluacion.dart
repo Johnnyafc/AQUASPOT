@@ -3,84 +3,38 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import '../../../../core/enum/ticket_enums.dart';
 import '../../domain/services/flujo_reportes_automaticos_service.dart';
+import '../../domain/services/informe_tecnico_service.dart';
+import '../../domain/entities/actividad_registrada_entity.dart';
+import '../../domain/entities/solicitud_informe_entity.dart';
 import '../../domain/entities/ticket_entity.dart';
 import '../../domain/entities/actividad_evaluacion_seleccionada.dart';
 
 class GeneradorPdfEvaluacion {
-  static const List<String> _meses = [
-    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
-  ];
-
-  static String _fechaEspanol(DateTime dt) {
-    final dia = dt.day;
-    final mes = _meses[dt.month - 1];
-    final anio = dt.year;
-    return '$dia de $mes de $anio';
-  }
-
-  // NUEVO: el informe de evaluacion tecnica siempre cierra con "Ing." antes
-  // del nombre de quien firma. Si el nombre ya viene con ese prefijo (ej.
-  // alguien lo guardo asi manualmente como "ING." o "Ing"), no se duplica y
-  // se escribe como "Ing.".
-  static String _conPrefijoIng(String nombre) {
-    final sinPrefijo = nombre.trim().replaceFirst(RegExp(r'^ing(\.\s*|\s+)', caseSensitive: false), '');
-    return 'Ing. $sinPrefijo';
-  }
-
-  /// Horómetro del informe de Cosechadora: "1250 HRS" o "S/R" si no se registró.
-  static String textoHorometro(double? horometro) {
-    if (horometro == null) return 'S/R';
-    final v = horometro % 1 == 0 ? horometro.toInt().toString() : horometro.toString();
-    return '$v HRS';
-  }
-
-  /// Título de la sección de actividades:
-  /// Si la atención fue en campo -> 'ACTIVIDADES REALIZADAS'.
-  /// En cualquier otro caso -> 'ACTIVIDADES A REALIZAR'.
-  static String tituloSeccionActividades(TicketEntity ticket) {
-    if (ticket.lugarAtencion == LugarAtencion.campo) {
-      return 'ACTIVIDADES REALIZADAS';
-    }
-    return 'ACTIVIDADES A REALIZAR';
-  }
-
-  /// Texto del campo ACTIVIDAD en la cabecera del informe:
-  /// Para Contador, Cosechadora y Bomba de transferencia:
-  /// - Si es mantenimiento interno -> 'MANTENIMIENTO'.
-  /// - De lo contrario (reparación o reclamo de garantía) -> 'REPARACIÓN'.
-  /// Para Caracol u otros equipos -> 'MANTENIMIENTO'.
-  static String textoActividadCabecera(TicketEntity ticket) {
-    if (ticket.esMantenimientoInterno ||
-        ticket.tipoRequerimiento == TipoRequerimiento.mantenimientoInterno) {
-      return 'MANTENIMIENTO';
-    }
-    if (ticket.equipo.esTipoCosechadora || ticket.equipo == TipoEquipo.Contador) {
-      return 'REPARACIÓN';
-    }
-    return 'MANTENIMIENTO';
-  }
-
-  /// Texto del campo GARANTÍA en la cabecera:
-  /// Aplica a Contador, Cosechadora y Bomba de transferencia cuando es garantía.
-  /// Si no es garantía (o es otro equipo) retorna null y no se muestra en el PDF.
-  static String? textoGarantiaCabecera(TicketEntity ticket) {
-    final aplica = ticket.equipo.esTipoCosechadora || ticket.equipo == TipoEquipo.Contador;
-    if (!aplica) return null;
-
-    if (ticket.tipoRequerimiento == TipoRequerimiento.reclamoGarantia ||
-        ticket.esGarantia == true) {
-      return 'GARANTÍA';
-    }
-    return null;
-  }
-
-  static const String _notaDaniosOcultos =
-      'NOTA: Al desarmar los componentes (motor, carcasa, etc.) podrían aparecer daños ocultos no '
-      'detectables en la inspección visual inicial; el cliente acepta esta posibilidad, la cual podría '
-      'afectar el alcance y el monto del presupuesto.';
+  /// Textos del informe (los mismos que recibe el servidor); en `fotosUrls`
+  /// van los nombres de las fotos, que aquí aún no están subidas.
+  static SolicitudInformeEntity informe({
+    required TicketEntity ticket,
+    required List<ActividadEvaluacionSeleccionada> actividadesSeleccionadas,
+    required String nombreTecnico,
+  }) =>
+      InformeTecnicoService.deReparacion(
+        ticket,
+        [
+          for (final a in actividadesSeleccionadas)
+            ActividadRegistradaEntity(
+              codigo: a.actividad.codigo,
+              nombre: a.actividad.nombre,
+              horasHombre: a.horasHombre,
+              observacion: a.observacion,
+              fotosUrls: [for (final f in a.fotos) f.name],
+              // Cosechadora / Contador: sin propuesta comercial → repuestos Taller / Bodega.
+              incluye: a.textoIncluye(
+                  sinPropuestaComercial: FlujoReportesAutomaticosService.sinPropuestaComercial(ticket)),
+            ),
+        ],
+        nombreTecnico: nombreTecnico,
+      );
 
   static Future<Uint8List> generarPdf({
     required TicketEntity ticket,
@@ -92,7 +46,7 @@ class GeneradorPdfEvaluacion {
     // Cargar Logo institucional
     pw.MemoryImage? logoImage;
     try {
-      final logoBytes = await rootBundle.load('assets/images/logo.png');
+      final logoBytes = await rootBundle.load('assets/images/logo_informe.png');
       logoImage = pw.MemoryImage(logoBytes.buffer.asUint8List());
     } catch (_) {}
 
@@ -110,8 +64,11 @@ class GeneradorPdfEvaluacion {
       mapaFotos[i] = fotosCargadas;
     }
 
-    final fechaStr = _fechaEspanol(DateTime.now());
-    final esTipoCosechadora = ticket.equipo.esTipoCosechadora;
+    final contenido = informe(
+      ticket: ticket,
+      actividadesSeleccionadas: actividadesSeleccionadas,
+      nombreTecnico: nombreTecnico,
+    );
 
     // =========================================================================
     // 📄 PÁGINA 1: CABECERA Y PRIMEROS HALLAZGOS
@@ -132,7 +89,7 @@ class GeneradorPdfEvaluacion {
                 else
                   pw.Text('AQUASPOT', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 18, color: PdfColors.blue800)),
                 pw.Text(
-                  'REVISIÓN TÉCNICA #${ticket.id}',
+                  contenido.titulo,
                   style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 16, color: PdfColors.blue800),
                 ),
               ],
@@ -158,16 +115,7 @@ class GeneradorPdfEvaluacion {
             ),
             child: pw.Column(
               children: [
-                _buildFilaDato('FECHA:', fechaStr),
-                _buildFilaDato('INGRESO:', ticket.id),
-                _buildFilaDato('CLIENTE:', ticket.clienteId.isNotEmpty ? ticket.clienteId : 'NO REGISTRADO'),
-                _buildFilaDato('ACTIVIDAD:', textoActividadCabecera(ticket)),
-                if (textoGarantiaCabecera(ticket) != null)
-                  _buildFilaDato('GARANTÍA:', textoGarantiaCabecera(ticket)!),
-                _buildFilaDato('EQUIPO:', ticket.equipo.nombreMayusculas),
-                _buildFilaDato('MARCA:', ticket.marca.isNotEmpty ? ticket.marca : 'IOSA'),
-                _buildFilaDato('N° SERIE:', ticket.numeroSerie ?? 'S/N'),
-                if (esTipoCosechadora) _buildFilaDato('HORÓMETRO:', textoHorometro(ticket.horometro)),
+                for (final d in contenido.datos) _buildFilaDato(d.etiqueta, d.valor),
               ],
             ),
           ),
@@ -181,9 +129,8 @@ class GeneradorPdfEvaluacion {
           pw.SizedBox(height: 10),
 
           // Lista de Hallazgos con fotos
-          ...actividadesSeleccionadas.asMap().entries.map((entry) {
+          ...contenido.hallazgos.asMap().entries.map((entry) {
             final idx = entry.key;
-            final actSel = entry.value;
             final fotos = mapaFotos[idx] ?? [];
 
             return pw.Padding(
@@ -192,7 +139,7 @@ class GeneradorPdfEvaluacion {
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
                   pw.Text(
-                    '${idx + 1}. ${actSel.observacion.isNotEmpty ? actSel.observacion : actSel.actividad.nombre}',
+                    '${idx + 1}. ${entry.value.texto}',
                     style: const pw.TextStyle(fontSize: 11, lineSpacing: 2),
                   ),
                   if (fotos.isNotEmpty) ...[
@@ -235,24 +182,21 @@ class GeneradorPdfEvaluacion {
 
           // Sección ACTIVIDADES A REALIZAR / ACTIVIDADES REALIZADAS
           pw.Text(
-            tituloSeccionActividades(ticket),
+            contenido.tituloActividades,
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14, color: PdfColors.blue900),
           ),
           pw.SizedBox(height: 10),
 
-          ...actividadesSeleccionadas.asMap().entries.map((entry) {
+          ...contenido.actividades.asMap().entries.map((entry) {
             final idx = entry.key;
-            final actSel = entry.value;
-            // Cosechadora / Contador: sin propuesta comercial → repuestos Taller / Bodega.
-            final textoIncluye = actSel.textoIncluye(
-                sinPropuestaComercial: FlujoReportesAutomaticosService.sinPropuestaComercial(ticket));
+            final textoIncluye = entry.value.incluye;
             return pw.Padding(
               padding: const pw.EdgeInsets.only(bottom: 10),
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
                   pw.Text(
-                    '${idx + 1}  ${actSel.actividad.nombre.toUpperCase()}',
+                    '${idx + 1}  ${entry.value.nombre}',
                     style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11),
                   ),
                   if (textoIncluye.isNotEmpty)
@@ -271,8 +215,8 @@ class GeneradorPdfEvaluacion {
           pw.SizedBox(height: 20),
 
           // Nota de daños ocultos (Cosechadora y Bomba de transferencia no la llevan)
-          if (!esTipoCosechadora) ...[
-            pw.Text(_notaDaniosOcultos, style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11)),
+          if (contenido.nota != null) ...[
+            pw.Text(contenido.nota!, style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11)),
             pw.SizedBox(height: 20),
           ],
 
@@ -283,7 +227,7 @@ class GeneradorPdfEvaluacion {
               pw.Text('Cordialmente,', style: const pw.TextStyle(fontSize: 11)),
               pw.SizedBox(height: 4),
               pw.Text(
-                _conPrefijoIng(nombreTecnico.isNotEmpty ? nombreTecnico : 'Técnico de Servicio'),
+                contenido.firma,
                 style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11),
               ),
               pw.Text('AQUASPOT', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11, color: PdfColors.blue800)),

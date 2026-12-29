@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/services/interruptores_app.dart';
 import '../../../../core/utils/limites_foto.dart';
 import '../../../../injection_container.dart' as di;
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -165,11 +166,13 @@ class _VistaEvaluacionMantenimientoState extends State<_VistaEvaluacionMantenimi
     final s = cubit.state;
     setState(() => _generando = true);
     try {
-      final pdf = await GeneradorPdfMantenimiento.generar(
-        ticket: s.ticket!,
-        actividades: s.actividades,
-        nombreTecnico: _nombreUsuario(),
-      );
+      final pdf = InterruptoresApp.informeEnServidor
+          ? null // lo arma el servidor al confirmar
+          : await GeneradorPdfMantenimiento.generar(
+              ticket: s.ticket!,
+              actividades: s.actividades,
+              nombreTecnico: _nombreUsuario(),
+            );
       final excel = GeneradorExcelMantenimiento.generar(ticket: s.ticket!, actividades: s.actividades);
       if (!mounted) return;
       setState(() => _generando = false);

@@ -60,6 +60,7 @@ import 'features/tickets/data/repositories/ticket_repository_impl.dart';
 import 'features/tickets/domain/repositories/ticket_repository.dart';
 import 'features/tickets/domain/usecases/ActualizarTicketUseCase.dart';
 import 'features/tickets/domain/usecases/solicitar_acta_servidor_usecase.dart';
+import 'features/tickets/domain/usecases/solicitar_informe_servidor_usecase.dart';
 import 'features/tickets/domain/usecases/crear_ticket_usecase.dart';
 import 'features/tickets/domain/usecases/subir_evidencia_usecase.dart';
 import 'features/tickets/domain/usecases/subir_acta_pdf_usecase.dart'; 
@@ -303,6 +304,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => ObtenerTicketsUseCase(sl()));
   sl.registerLazySingleton(() => EscucharTicketsUseCase(sl()));
   sl.registerLazySingleton(() => SolicitarActaServidorUseCase(sl()));
+  sl.registerLazySingleton(() => SolicitarInformeServidorUseCase(sl()));
   sl.registerLazySingleton(() => ObtenerTicketPorIdUseCase(sl())); 
   sl.registerLazySingleton(() => SubirEvidenciaUseCase(sl()));
   sl.registerLazySingleton(() => SubirActaPdfUseCase(sl())); 

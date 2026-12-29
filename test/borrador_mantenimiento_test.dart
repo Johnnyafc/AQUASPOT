@@ -9,6 +9,7 @@ import 'package:aquaspot_postventa/features/inventario/domain/entities/item_inve
 import 'package:aquaspot_postventa/features/inventario/domain/usecases/obtener_stock_inventario_usecase.dart';
 import 'package:aquaspot_postventa/features/plan_preventivo/domain/entities/actividad_preventiva_entity.dart';
 import 'package:aquaspot_postventa/features/plan_preventivo/domain/usecases/plan_preventivo_usecases.dart';
+import 'package:aquaspot_postventa/features/tickets/data/models/solicitud_informe_model.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/entities/actividad_mantenimiento.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/entities/archivo_adjunto.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/entities/ficha_creacion_repuesto_entity.dart';
@@ -99,9 +100,38 @@ class _Preventivo extends _F implements ObtenerPlanPreventivoUseCase {
   Future<Either<Failure, List<ActividadPreventivaEntity>>> call(TipoActivoMantenimiento tipo) async => const Right([]);
 }
 
-class _SubirArchivo extends _F implements SubirArchivoAdjuntoUseCase {}
+/// Storage de mentira: anota lo subido y cuántos archivos van a la vez.
+class _SubirArchivo extends _F implements SubirArchivoAdjuntoUseCase {
+  final subidos = <String>[];
+  String? falla;
+  int _ahora = 0, maximo = 0;
 
-class _GuardarEvaluacion extends _F implements GuardarEvaluacionMantenimientoUseCase {}
+  @override
+  Future<Either<Failure, String>> call(ArchivoAdjunto a, String ticketId, {String carpeta = 'evidencia'}) async {
+    if (++_ahora > maximo) maximo = _ahora;
+    // Las primeras tardan más: terminan en otro orden.
+    await Future<void>.delayed(Duration(milliseconds: 12 - a.bytes.length));
+    _ahora--;
+    if (a.nombre == falla) return const Left(NetworkFailure('sin red'));
+    subidos.add(a.nombre);
+    return Right('https://f/$carpeta/${a.nombre}');
+  }
+}
+
+class _RepoGuardar extends _F implements ITicketRepository {
+  TicketEntity? guardado;
+
+  @override
+  Future<Either<Failure, TicketEntity>> guardarEvaluacionConReservaYDestino({
+    required TicketEntity ticket,
+    required List<Map<String, dynamic>> itemsAReservar,
+    required TicketEntity Function(Map<String, double> stockNeto) ajustarConStock,
+  }) async =>
+      Right(guardado = ajustarConStock(const {}));
+
+  @override
+  Future<Either<Failure, TicketEntity>> aplicarReservaAprobada({required String ticketId}) async => Right(guardado!);
+}
 
 MantenimientoInternoCubit cubitCreacion(Borradores repo) => MantenimientoInternoCubit(
       crearMantenimiento: CrearMantenimientoInternoUseCase(_RepoTickets()),
@@ -113,11 +143,13 @@ MantenimientoInternoCubit cubitCreacion(Borradores repo) => MantenimientoInterno
       eliminarBorrador: EliminarBorradorUseCase(repo),
     );
 
-EvaluacionMantenimientoCubit cubitEvaluacion(Borradores repo) => EvaluacionMantenimientoCubit(
+EvaluacionMantenimientoCubit _cubitEvaluacion(Borradores repo, {_SubirArchivo? subir, _RepoGuardar? tickets}) =>
+    EvaluacionMantenimientoCubit(
       obtenerActividades: _Actividades(),
       obtenerInventario: _Inventario(),
-      subirArchivo: _SubirArchivo(),
-      guardarEvaluacion: _GuardarEvaluacion(),
+      subirArchivo: subir ?? _SubirArchivo(),
+      guardarEvaluacion: GuardarEvaluacionMantenimientoUseCase(tickets ?? _RepoGuardar()),
+      esperasSubida: const [Duration(milliseconds: 1)],
       obtenerPlanPreventivo: _Preventivo(),
       guardarBorrador: GuardarBorradorUseCase(repo),
       obtenerBorrador: ObtenerBorradorUseCase(repo),
@@ -325,6 +357,94 @@ void main() {
       expect(r.actividades.single.fotosUrls, ['https://f/x.jpg'], reason: 'z.jpg no estaba subida: se subirá');
     });
 
+    test('Fotos: suben de 3 en 3, cada una en su lugar; si una falla el reintento solo sube las que faltan', () async {
+      final repo = Borradores();
+      final subir = _SubirArchivo()..falla = 'a2.jpg';
+      final tickets = _RepoGuardar();
+      ActividadMantenimiento act(String l, int n) => ActividadMantenimiento(
+            codigo: l, nombre: 'Actividad $l', horasHombre: 1, observacion: 'obs $l',
+            fotos: [for (var i = 1; i <= n; i++) archivo('$l$i.jpg', i)],
+          );
+      List<String> urls(String l, int n) => [for (var i = 1; i <= n; i++) 'https://f/evaluaciones/actividades/$l$i.jpg'];
+      repo.guardados[B.claveEvaluacion(ot().id)] = B.evaluacionABorrador(
+          actividades: [act('a', 5), act('b', 4)], fichas: const {}, necesitaCompras: true, motivoNoCompras: '');
+      Future<void> confirmar(EvaluacionMantenimientoCubit c, {Uint8List? pdf}) => c.confirmar(
+          informePdf: pdf, solicitudExcel: Uint8List(1), usuarioNombre: 'Ana', rol: RolUsuario.tecnico);
+
+      var c = _cubitEvaluacion(repo, subir: subir, tickets: tickets);
+      await c.cargar(ot());
+      await confirmar(c, pdf: Uint8List(1));
+      expect(c.state.envio, EnvioEvaluacionMantenimiento.error);
+      expect(c.state.mensaje, contains('"a2.jpg"'));
+      expect(subir.maximo, 3);
+      expect(tickets.guardado, isNull);
+      expect(c.state.actividades.first.fotosUrls.take(3), ['https://f/evaluaciones/actividades/a1.jpg', '', 'https://f/evaluaciones/actividades/a3.jpg']);
+      final antes = [...subir.subidos];
+      await c.guardarBorradorAhora();
+      await c.close();
+
+      // Se cierra la app y se recupera el borrador con el hueco.
+      subir.falla = null;
+      c = _cubitEvaluacion(repo, subir: subir, tickets: tickets);
+      await c.cargar(ot());
+      final mensajes = <String>[];
+      final sub = c.stream.listen((s) => mensajes.add(s.mensaje));
+      await confirmar(c, pdf: Uint8List(1));
+      await sub.cancel();
+      expect(c.state.envio, EnvioEvaluacionMantenimiento.guardada);
+      final t = tickets.guardado!;
+      expect(t.evaluacionTecnica!.actividades.map((a) => a.fotosUrls), [urls('a', 5), urls('b', 4)]);
+      final fotos = subir.subidos.where((n) => n.endsWith('.jpg'));
+      expect(fotos.length, 9, reason: 'ninguna se sube dos veces');
+      expect(fotos.toSet().length, 9);
+      expect(mensajes, contains('Subiendo fotos: ${antes.length} de 9...'));
+      expect(mensajes, contains('Subiendo fotos: 9 de 9...'));
+      // Con PDF propio: como siempre, sin pedido al servidor.
+      expect(t.evaluacionTecnica!.urlsAdjuntosPdf, ['https://f/evaluaciones/generales/Informe_Tecnico_OT-00007.pdf']);
+      expect(t.solicitudInforme, isNull);
+    });
+
+    test('Quitar una foto con huecos y borrador antiguo: las URL siguen con su foto', () async {
+      final repo = Borradores();
+      final conHueco = actividad.copyWith(
+        fotos: [archivo('x.jpg', 7), archivo('y.jpg', 8), archivo('z.jpg', 9)],
+        fotosUrls: const ['https://f/x.jpg', '', 'https://f/z.jpg'],
+      );
+      final b = B.evaluacionABorrador(actividades: [conHueco], fichas: const {}, necesitaCompras: true, motivoNoCompras: '');
+      expect(B.evaluacionDesdeBorrador(b)!.actividades.single, conHueco);
+      repo.guardados[B.claveEvaluacion(ot().id)] = b;
+      final c = _cubitEvaluacion(repo);
+      await c.cargar(ot());
+      c.quitarFoto(0, 0);
+      expect(c.state.actividades.single.fotoSubida(0), isFalse);
+      expect(c.state.actividades.single.fotosUrls, ['', 'https://f/z.jpg']);
+      await c.close();
+    });
+
+    test('Sin PDF: la OT pide el informe al servidor, con sus fotos y sin datos de cliente', () async {
+      final tickets = _RepoGuardar();
+      final subir = _SubirArchivo();
+      final c = _cubitEvaluacion(Borradores(), subir: subir, tickets: tickets);
+      final t = ot().copyWith(clienteId: 'CLIENTE X', nombreContacto: 'CONTACTO X', codigoProyecto: 'PROY-X');
+      await c.cargar(t);
+      c.agregarActividadNueva('Cambio de banda', 2);
+      c.cambiarObservacion(0, 'Rota');
+      c.agregarFotos(0, [archivo('x.jpg', 1)]);
+      await c.confirmar(informePdf: null, solicitudExcel: Uint8List(1), usuarioNombre: 'Ana', rol: RolUsuario.tecnico);
+      final g = tickets.guardado!;
+      expect(g.informeEnProceso, isTrue);
+      expect(subir.subidos, ['x.jpg', 'Solicitud_Materiales_OT-00007.xlsx']);
+      final s = g.solicitudInforme!;
+      expect(s.titulo, 'ORDEN DE TRABAJO #OT-00007');
+      expect(s.actividades.single.fotosUrls, ['https://f/evaluaciones/actividades/x.jpg']);
+      expect([s.hallazgos, s.nota], [isEmpty, isNull]);
+      final json = SolicitudInformeModel.toJson(s).toString();
+      for (final prohibido in ['CLIENTE', 'CONTACTO', 'PROY-X']) {
+        expect(json, isNot(contains(prohibido)));
+      }
+      await c.close();
+    });
+
     test('Dos fotos distintas con el mismo nombre y tamaño tienen ids distintos', () {
       final a = ArchivoAdjunto(bytes: Uint8List.fromList([1, 2, 3]), nombre: 'foto.jpg');
       final b = ArchivoAdjunto(bytes: Uint8List.fromList([4, 5, 6]), nombre: 'foto.jpg');
@@ -340,7 +460,7 @@ void main() {
         necesitaCompras: false,
         motivoNoCompras: 'Hay stock',
       );
-      final c = cubitEvaluacion(repo);
+      final c = _cubitEvaluacion(repo);
       await c.cargar(t);
       expect(c.state.borradorRecuperado, isTrue);
       expect(c.state.actividades.single.codigo, 'PREV-01');
@@ -355,7 +475,7 @@ void main() {
 
     test('Cubit: sin borrador abre vacío; lo que se agrega se guarda por OT', () async {
       final repo = Borradores();
-      final c = cubitEvaluacion(repo);
+      final c = _cubitEvaluacion(repo);
       await c.cargar(ot());
       expect(c.state.borradorRecuperado, isFalse);
       c.agregarActividadNueva('Revisión de sellos', 1.5);

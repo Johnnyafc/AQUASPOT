@@ -55,6 +55,7 @@ import '../../../../core/enum/marca_equipo.dart';
 import '../../../../core/services/interruptores_app.dart';
 import '../../../../core/services/subida_multiple_service.dart';
 import '../../domain/entities/solicitud_acta_entity.dart';
+import '../../domain/services/informe_tecnico_service.dart';
 import '../../domain/entities/cambio_material_entity.dart';
 import '../../domain/services/estado_despacho_service.dart';
 import '../../domain/services/retiro_picking_service.dart';
@@ -70,6 +71,14 @@ import '../../domain/entities/linea_repuesto_venta_entity.dart';
 import '../../data/models/orden_recepcion_repuestos_model.dart';
 import '../../../../core/services/acceso_temporal_bodega_service.dart';
 import 'ticket_state.dart'; // Asegúrate de estar importando el nuevo TicketState unificado
+
+/// Un archivo de cualquier tipo con su propia forma de subirse, para subir
+/// juntos los que van a carpetas distintas.
+typedef _ArchivoPorSubir = ({
+  String nombre,
+  String? tipoContenido,
+  Future<Either<Failure, String>> Function() subir,
+});
 
 class TicketBloc extends Bloc<TicketEvent, TicketState> {
   final ObtenerClientesUseCase obtenerClientes;
@@ -894,91 +903,42 @@ Future<void> _onProcesarEvaluacionDocumental(
     message: 'Transmitiendo documentos técnicos a la nube...'
   ));
 
-  String? urlExcelSubido;
-  List<String> urlsPdfsSubidos = [];
-  List<String> urlsPdfsGarantiaSubidos = []; // 🔌 Tubería para los respaldos de OV
-  bool huboFalla = false;
-  String mensajeError = '';
-
   // ==========================================
-  // 1A. SUBIDA DEL CANAL EXCLUSIVO (PROFORMA EXCEL)
+  // 1. SUBIDA DE TODOS LOS ARCHIVOS A LA VEZ (de 3 en 3)
   // ==========================================
-  if (event.proformaExcel != null) {
-    final result = await subirDocumentoEvaluacionUseCase(event.proformaExcel!, event.ticket.id, 'evaluaciones/proformas');
-    
-    result.fold(
-      (failure) {
-        huboFalla = true;
-        mensajeError = _mapFailureToMessage(failure);
-      },
-      (url) => urlExcelSubido = url,
-    );
-
-    if (huboFalla) {
-      emit(state.copyWith(status: TicketStatus.error, message: 'Falla al subir Proforma: $mensajeError'));
-      return; // 🛑 Aborto de emergencia
-    }
-  }
-
-  // ==========================================
-  // 1B. SUBIDA DEL CANAL GENERAL (EVIDENCIA PDF)
-  // ==========================================
-  if (event.documentosPdf.isNotEmpty) {
-    final urls = await _subirVarios(emit, event.documentosPdf,
-        que: 'documentos',
-        nombre: (f) => f.name,
-        subir: (f) => subirDocumentoEvaluacionUseCase(f, event.ticket.id, 'evaluaciones/generales'));
-    if (urls == null) return; // 🛑 Aborto de emergencia
-    urlsPdfsSubidos.addAll(urls);
-  }
-
-  // ==========================================
-  // 1C. SUBIDA DE RESPALDOS DE GARANTÍA (OV)
-  // ==========================================
-  if (event.documentosPdfGarantia != null && event.documentosPdfGarantia!.isNotEmpty) {
-    emit(state.copyWith(
-      status: TicketStatus.loading,
-      message: 'Subiendo respaldo documental de Orden de Venta...'
-    ));
-
-    // Mandamos esto a una ruta específica para trazabilidad de auditoría
-    final urls = await _subirVarios(emit, event.documentosPdfGarantia!,
-        que: 'respaldos de garantía',
-        nombre: (f) => f.name,
-        subir: (f) => subirDocumentoEvaluacionUseCase(f, event.ticket.id, 'evaluaciones/garantias'));
-    if (urls == null) return; // 🛑 Aborto de emergencia
-    urlsPdfsGarantiaSubidos.addAll(urls);
-  }
-
-  // ==========================================
-  // 1D. SUBIDA DEL PDF DE REVISIÓN TÉCNICA ANTIGUA (GARANTÍA SERVICIO)
-  // ==========================================
-  String? urlRevisionAntiguaSubida;
-  if (event.documentoRevisionAntigua != null) {
-    emit(state.copyWith(
-      status: TicketStatus.loading,
-      message: 'Subiendo PDF de revisión técnica antigua...'
-    ));
-
-    final result = await subirDocumentoEvaluacionUseCase(
-      event.documentoRevisionAntigua!, 
-      event.ticket.id, 
-      'evaluaciones/revision_antigua'
-    );
-    
-    result.fold(
-      (failure) {
-        huboFalla = true;
-        mensajeError = _mapFailureToMessage(failure);
-      },
-      (url) => urlRevisionAntiguaSubida = url,
-    );
-
-    if (huboFalla) {
-      emit(state.copyWith(status: TicketStatus.error, message: 'Falla al subir PDF de Revisión Técnica Antigua: $mensajeError'));
-      return; // 🛑 Aborto de emergencia
-    }
-  }
+  // O suben todos o no se guarda nada. Cada tipo va a su carpeta y, al
+  // terminar, cada campo toma sus URL en este mismo orden.
+  final documentosGarantia = event.documentosPdfGarantia ?? const [];
+  final actividadesEvaluadas = event.actividadesSeleccionadas ?? const [];
+  _ArchivoPorSubir documento(PlatformFile f, String carpeta) => (
+        nombre: f.name,
+        tipoContenido: null,
+        subir: () => subirDocumentoEvaluacionUseCase(f, event.ticket.id, carpeta),
+      );
+  final urls = await _subirVarios(
+    emit,
+    <_ArchivoPorSubir>[
+      if (event.proformaExcel != null) documento(event.proformaExcel!, 'evaluaciones/proformas'),
+      for (final f in event.documentosPdf) documento(f, 'evaluaciones/generales'),
+      for (final f in documentosGarantia) documento(f, 'evaluaciones/garantias'),
+      if (event.documentoRevisionAntigua != null)
+        documento(event.documentoRevisionAntigua!, 'evaluaciones/revision_antigua'),
+      for (final a in actividadesEvaluadas)
+        for (final f in a.fotos)
+          (nombre: f.name, tipoContenido: f.mimeType, subir: () => subirEvidenciaUseCase(f, event.ticket.id)),
+    ],
+    que: 'archivos',
+    nombre: (a) => a.nombre,
+    tipoContenido: (a) => a.tipoContenido,
+    subir: (a) => a.subir(),
+  );
+  if (urls == null) return; // 🛑 Aborto de emergencia
+  var urlsTomadas = 0;
+  List<String> tomar(int cuantas) => urls.sublist(urlsTomadas, urlsTomadas += cuantas);
+  final urlExcelSubido = event.proformaExcel == null ? null : tomar(1).single;
+  final urlsPdfsSubidos = tomar(event.documentosPdf.length);
+  final urlsPdfsGarantiaSubidos = tomar(documentosGarantia.length); // 🔌 Respaldos de OV
+  final urlRevisionAntiguaSubida = event.documentoRevisionAntigua == null ? null : tomar(1).single;
 
   emit(state.copyWith(
     status: TicketStatus.loading,
@@ -994,23 +954,9 @@ Future<void> _onProcesarEvaluacionDocumental(
   double? totalHorasHombre;
 
   if (event.actividadesSeleccionadas != null && event.actividadesSeleccionadas!.isNotEmpty) {
-    emit(state.copyWith(
-      status: TicketStatus.loading,
-      message: 'Subiendo evidencias fotográficas de actividades...',
-    ));
-
     double sumaHH = 0.0;
     final Map<String, RepuestoRegistradoEntity> mapaTaller = {};
     final Map<String, RepuestoRegistradoEntity> mapaComercial = {};
-
-    // Todas las fotos juntas (de 3 en 3) y luego cada actividad toma las suyas.
-    final urlsFotos = await _subirVarios(emit, [for (final a in event.actividadesSeleccionadas!) ...a.fotos],
-        que: 'fotos de actividades',
-        nombre: (f) => f.name,
-        tipoContenido: (f) => f.mimeType,
-        subir: (f) => subirEvidenciaUseCase(f, event.ticket.id));
-    if (urlsFotos == null) return;
-    var fotosTomadas = 0;
 
     for (final actSel in event.actividadesSeleccionadas!) {
       // La mano de obra de cada actividad se guarda ya multiplicada por el número
@@ -1020,7 +966,7 @@ Future<void> _onProcesarEvaluacionDocumental(
       sumaHH += horasConTecnicos;
 
       // 1. Fotos de la actividad, ya en Storage
-      final fotosUrls = urlsFotos.sublist(fotosTomadas, fotosTomadas += actSel.fotos.length);
+      final fotosUrls = tomar(actSel.fotos.length);
 
       // 2. Registrar la actividad estructurada
       actividadesRegistradas.add(
@@ -1175,6 +1121,10 @@ Future<void> _onProcesarEvaluacionDocumental(
 
   final ticketActualizado = event.ticket.copyWith(
     evaluacionTecnica: evaluacion,
+    // Con las fotos ya en Storage, el servidor arma el PDF y agrega su enlace.
+    solicitudInforme: event.pedirInformeAlServidor
+        ? InformeTecnicoService.deReparacion(event.ticket, actividadesRegistradas, nombreTecnico: event.nombreUsuario)
+        : null,
     itemsDespachoBodega: itemsBodegaIniciales.isNotEmpty ? itemsBodegaIniciales : event.ticket.itemsDespachoBodega,
     estadoActual: siguienteEstado, 
     historialEventos: [...event.ticket.historialEventos, eventoAuditoria],
@@ -1766,42 +1716,25 @@ Future<void> _onProcesarCotizacion(
     emit(state.copyWith(status: TicketStatus.loading, message: 'Procesando cotización y subiendo lotes de documentos...'));
 
     try {
-      List<String> urlsPdf = [];
-      List<String> urlsExcel = [];
-
-      // 1. MOTORES DE SUBIDA EN PARALELO (PDFs)
-      if (event.archivosPdf.isNotEmpty) {
-        // Creamos un array de tareas pendientes
-        final tareasPdf = event.archivosPdf.map(
-          (archivo) => subirDocumentoComercialUseCase(event.ticket.id, archivo, 'proforma_pdf')
-        ).toList();
-
-        // 🚀 Ejecutamos TODAS las subidas al mismo tiempo
-        final resultadosPdf = await Future.wait(tareasPdf);
-        
-        for (var result in resultadosPdf) {
-          result.fold(
-            (failure) => throw ServerException(failure.message), 
-            (url) => urlsPdf.add(url),
+      // 1. PDF y Excel juntos (de 3 en 3): o suben todos o no se guarda nada.
+      _ArchivoPorSubir documento(PlatformFile f, String tipo) => (
+            nombre: f.name,
+            tipoContenido: null,
+            subir: () => subirDocumentoComercialUseCase(event.ticket.id, f, tipo),
           );
-        }
-      }
-
-      // 2. MOTORES DE SUBIDA EN PARALELO (Excels)
-      if (event.archivosExcel.isNotEmpty) {
-        final tareasExcel = event.archivosExcel.map(
-          (archivo) => subirDocumentoComercialUseCase(event.ticket.id, archivo, 'proforma_excel')
-        ).toList();
-
-        final resultadosExcel = await Future.wait(tareasExcel);
-        
-        for (var result in resultadosExcel) {
-          result.fold(
-            (failure) => throw ServerException(failure.message),
-            (url) => urlsExcel.add(url),
-          );
-        }
-      }
+      final urls = await _subirVarios(
+        emit,
+        <_ArchivoPorSubir>[
+          for (final f in event.archivosPdf) documento(f, 'proforma_pdf'),
+          for (final f in event.archivosExcel) documento(f, 'proforma_excel'),
+        ],
+        que: 'documentos',
+        nombre: (a) => a.nombre,
+        subir: (a) => a.subir(),
+      );
+      if (urls == null) return;
+      final urlsPdf = urls.sublist(0, event.archivosPdf.length);
+      final urlsExcel = urls.sublist(event.archivosPdf.length);
 
       // 3. ENSAMBLAJE DE LA ENTIDAD COMERCIAL MULTIPLE
       final nuevaProforma = ProformaEntity(

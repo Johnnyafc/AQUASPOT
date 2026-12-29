@@ -4,7 +4,8 @@ import * as nodemailer from "nodemailer";
 import * as logger from "firebase-functions/logger";
 import { onDocumentWritten } from "firebase-functions/v2/firestore"
 import { defineSecret } from "firebase-functions/params";
-import { atenderCambioTicket, rutaDeFoto } from "./acta_recepcion";
+import { atenderCambioTicket, rutaDeFoto, ServiciosActa } from "./acta_recepcion";
+import { atenderCambioInforme } from "./informe_evaluacion";
 
 admin.initializeApp();
 
@@ -814,6 +815,37 @@ export {
 // ============================================================================
 const PESO_MAXIMO_FOTO = 30 * 1024 * 1024;
 
+/** Lo que comparten el acta y el informe técnico. */
+const serviciosTicket: Pick<ServiciosActa, "transaccion" | "descargarFoto" | "avisar"> = {
+  transaccion: (ticketId, decidir) => admin.firestore().runTransaction(async (tx) => {
+    const refTicket = admin.firestore().collection("tickets").doc(ticketId);
+    const actual = (await tx.get(refTicket)).data();
+    const cambios = actual ? decidir(actual) : null;
+    if (cambios) tx.update(refTicket, cambios);
+    return cambios;
+  }),
+  descargarFoto: async (ticketId, url) => {
+    const bucket = admin.storage().bucket();
+    const archivo = bucket.file(rutaDeFoto(url, bucket.name, ticketId));
+    const [datos] = await archivo.getMetadata();
+    if (Number(datos.size) > PESO_MAXIMO_FOTO) throw new Error("foto demasiado pesada");
+    return (await archivo.download())[0];
+  },
+  avisar: (mensaje, error) => logger.warn(mensaje, error),
+};
+
+/** Guarda el PDF en Storage y devuelve su enlace de descarga. */
+async function subirPdf(ruta: string, pdf: Buffer, token: string): Promise<string> {
+  const bucket = admin.storage().bucket();
+  await bucket.file(ruta).save(pdf, {
+    resumable: false,
+    metadata: { contentType: "application/pdf", metadata: { firebaseStorageDownloadTokens: token } },
+  });
+  const emulador = process.env.FIREBASE_STORAGE_EMULATOR_HOST;
+  const base = emulador ? `http://${emulador}` : "https://firebasestorage.googleapis.com";
+  return `${base}/v0/b/${bucket.name}/o/${encodeURIComponent(ruta)}?alt=media&token=${token}`;
+}
+
 export const generarActaRecepcion = onDocumentWritten(
   {
     document: "tickets/{ticketId}",
@@ -823,32 +855,9 @@ export const generarActaRecepcion = onDocumentWritten(
     concurrency: 5,
   },
   async (event) => {
-    const refTicket = admin.firestore().collection("tickets").doc(event.params.ticketId);
     await atenderCambioTicket(event.params.ticketId, event.data?.before.data(), event.data?.after.data(), {
-      transaccion: (_, decidir) => admin.firestore().runTransaction(async (tx) => {
-        const actual = (await tx.get(refTicket)).data();
-        const cambios = actual ? decidir(actual) : null;
-        if (cambios) tx.update(refTicket, cambios);
-        return cambios;
-      }),
-      descargarFoto: async (ticketId, url) => {
-        const bucket = admin.storage().bucket();
-        const archivo = bucket.file(rutaDeFoto(url, bucket.name, ticketId));
-        const [datos] = await archivo.getMetadata();
-        if (Number(datos.size) > PESO_MAXIMO_FOTO) throw new Error("foto demasiado pesada");
-        return (await archivo.download())[0];
-      },
-      subirActa: async (ticketId, pdf, token) => {
-        const bucket = admin.storage().bucket();
-        const ruta = `actas_recepcion/acta_${ticketId}.pdf`;
-        await bucket.file(ruta).save(pdf, {
-          resumable: false,
-          metadata: { contentType: "application/pdf", metadata: { firebaseStorageDownloadTokens: token } },
-        });
-        const emulador = process.env.FIREBASE_STORAGE_EMULATOR_HOST;
-        const base = emulador ? `http://${emulador}` : "https://firebasestorage.googleapis.com";
-        return `${base}/v0/b/${bucket.name}/o/${encodeURIComponent(ruta)}?alt=media&token=${token}`;
-      },
+      ...serviciosTicket,
+      subirActa: (ticketId, pdf, token) => subirPdf(`actas_recepcion/acta_${ticketId}.pdf`, pdf, token),
       enviarCorreo: async (ticketId, urlPdf, ticket) => {
         await crearTransporte().sendMail({
           from: '"Soporte Técnico" <ingenieria2@aquaspot.ec>',
@@ -857,7 +866,21 @@ export const generarActaRecepcion = onDocumentWritten(
           html: _generarPlantillaRecepcion(ticket.nombreContacto || "Cliente", urlPdf, ticket),
         });
       },
-      avisar: (mensaje, error) => logger.warn(mensaje, error),
+    });
+  }
+);
+
+// ============================================================================
+// 📄 Informe técnico y Orden de trabajo en el servidor (informe_evaluacion.ts).
+// Solo actúa si la app lo pidió (`solicitudInforme`). No envía nada.
+// ============================================================================
+export const generarInformeEvaluacion = onDocumentWritten(
+  { document: "tickets/{ticketId}", memory: "1GiB", timeoutSeconds: 180, concurrency: 5 },
+  async (event) => {
+    await atenderCambioInforme(event.params.ticketId, event.data?.before.data(), event.data?.after.data(), {
+      ...serviciosTicket,
+      subirInforme: (ticketId, pdf, solicitud, token) => subirPdf(
+        `tickets/${ticketId}/evaluaciones/generales/Informe_Tecnico_${ticketId}_${solicitud}.pdf`, pdf, token),
     });
   }
 );

@@ -5,7 +5,8 @@
 // están en EvaluacionMantenimientoService; aquí solo se guarda lo que el
 // técnico arma (incluidas las fichas de creación de código de los repuestos
 // sin código) y se orquesta el envío (desde la revisión del informe):
-// subir fotos → subir informe PDF y Solicitud de materiales → guardar.
+// subir fotos → subir informe PDF (o pedirlo al servidor) y Solicitud de
+// materiales → guardar.
 
 import 'dart:async';
 import 'dart:typed_data';
@@ -14,6 +15,8 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/enum/rol_usuario.dart';
 import '../../../../core/enum/ticket_enums.dart';
+import '../../../../core/errors/failures.dart';
+import '../../../../core/services/subida_multiple_service.dart';
 import '../../../catalogo/domain/entities/actividad_catalogo_entity.dart';
 import '../../../catalogo/domain/usecases/catalogo_usecases.dart';
 import '../../../inventario/domain/entities/item_inventario_entity.dart';
@@ -28,6 +31,7 @@ import '../../domain/entities/ticket_entity.dart';
 import '../../domain/services/borrador_mantenimiento_service.dart';
 import '../../domain/services/creacion_codigos_mantenimiento_service.dart';
 import '../../domain/services/evaluacion_mantenimiento_service.dart';
+import '../../domain/services/informe_tecnico_service.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/anular_requerimiento_inspeccion_usecase.dart';
 import '../../domain/usecases/borrador_usecases.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/dar_de_baja_componente_usecase.dart';
@@ -139,6 +143,8 @@ class EvaluacionMantenimientoCubit extends Cubit<EvaluacionMantenimientoState> {
   final DarDeBajaComponenteUseCase? darDeBajaComponente;
   final AnularRequerimientoInspeccionUseCase? anularRequerimientoUseCase;
 
+  final List<Duration> esperasSubida;
+
   /// Pausa antes de guardar el borrador (se guarda una vez, no en cada tecla).
   static const Duration pausaBorrador = Duration(seconds: 2);
 
@@ -161,6 +167,7 @@ class EvaluacionMantenimientoCubit extends Cubit<EvaluacionMantenimientoState> {
     required this.eliminarBorrador,
     this.darDeBajaComponente,
     AnularRequerimientoInspeccionUseCase? anularRequerimiento,
+    this.esperasSubida = SubidaMultipleService.esperasReintento,
   }) : anularRequerimientoUseCase = anularRequerimiento,
        super(const EvaluacionMantenimientoState());
 
@@ -324,12 +331,13 @@ class EvaluacionMantenimientoCubit extends Cubit<EvaluacionMantenimientoState> {
   }
 
   /// Desde la revisión del informe: sube las fotos que faltan, el informe
-  /// PDF y la Solicitud de materiales, y guarda la evaluación.
+  /// PDF y la Solicitud de materiales, y guarda la evaluación. Sin
+  /// `informePdf`, el informe se pide al servidor.
   bool _confirmando = false;
 
   /// Un solo envío a la vez: un doble toque no guarda la evaluación dos veces.
   Future<void> confirmar({
-    required Uint8List informePdf,
+    required Uint8List? informePdf,
     required Uint8List solicitudExcel,
     required String usuarioNombre,
     required RolUsuario rol,
@@ -344,7 +352,7 @@ class EvaluacionMantenimientoCubit extends Cubit<EvaluacionMantenimientoState> {
   }
 
   Future<void> _confirmar({
-    required Uint8List informePdf,
+    required Uint8List? informePdf,
     required Uint8List solicitudExcel,
     required String usuarioNombre,
     required RolUsuario rol,
@@ -355,29 +363,18 @@ class EvaluacionMantenimientoCubit extends Cubit<EvaluacionMantenimientoState> {
     await guardarBorradorAhora();
     emit(state.copyWith(envio: EnvioEvaluacionMantenimiento.enviando, mensaje: 'Guardando evaluación...'));
 
-    // Cada foto subida queda en "fotosUrls" (mismo orden que "fotos"): si
-    // algo falla, un reintento solo sube lo que falta.
-    final total = state.actividades.fold<int>(0, (s, a) => s + a.fotos.length);
-    var subidas = state.actividades.fold<int>(0, (s, a) => s + a.fotosUrls.length);
-    for (var i = 0; i < state.actividades.length; i++) {
-      while (state.actividades[i].fotosUrls.length < state.actividades[i].fotos.length) {
-        final act = state.actividades[i];
-        final foto = act.fotos[act.fotosUrls.length];
-        emit(state.copyWith(mensaje: 'Subiendo fotos (${subidas + 1}/$total)...'));
-        final url = await _subir(foto, ticket.id, 'evaluaciones/actividades');
-        if (url == null) return;
-        emit(state.copyWith(actividades: [...state.actividades]..[i] = act.copyWith(fotosUrls: [...act.fotosUrls, url])));
-        subidas++;
-      }
-    }
+    if (!await _subirFotos(ticket.id)) return;
 
-    emit(state.copyWith(mensaje: 'Subiendo informe técnico...'));
-    final urlPdf = await _subir(
-      ArchivoAdjunto(bytes: informePdf, nombre: 'Informe_Tecnico_${ticket.id}.pdf', tipoContenido: 'application/pdf'),
-      ticket.id,
-      'evaluaciones/generales',
-    );
-    if (urlPdf == null) return;
+    String? urlPdf;
+    if (informePdf != null) {
+      emit(state.copyWith(mensaje: 'Subiendo informe técnico...'));
+      urlPdf = await _subir(
+        ArchivoAdjunto(bytes: informePdf, nombre: 'Informe_Tecnico_${ticket.id}.pdf', tipoContenido: 'application/pdf'),
+        ticket.id,
+        'evaluaciones/generales',
+      );
+      if (urlPdf == null) return;
+    }
     emit(state.copyWith(mensaje: 'Subiendo solicitud de materiales...'));
     final urlExcel = await _subir(
       ArchivoAdjunto(
@@ -400,6 +397,9 @@ class EvaluacionMantenimientoCubit extends Cubit<EvaluacionMantenimientoState> {
       usuarioNombre: usuarioNombre,
       rol: rol,
       urlInformePdf: urlPdf,
+      solicitudInforme: informePdf == null
+          ? InformeTecnicoService.deMantenimiento(ticket, state.actividades, nombreTecnico: usuarioNombre)
+          : null,
       urlSolicitudExcel: urlExcel,
     );
     final guardado = r.fold((_) => null, (t) => t);
@@ -505,14 +505,47 @@ class EvaluacionMantenimientoCubit extends Cubit<EvaluacionMantenimientoState> {
   }
 
   /// Sube un archivo; si falla deja el error a la vista y devuelve null.
+  /// Sube las fotos que faltan, de 3 en 3. Cada una queda anotada en su lugar
+  /// apenas sube: si otra falla, el reintento solo sube las que faltan.
+  Future<bool> _subirFotos(String ticketId) async {
+    final pendientes = [
+      for (final (i, a) in state.actividades.indexed)
+        for (final (j, foto) in a.fotos.indexed)
+          if (!a.fotoSubida(j)) (i: i, j: j, foto: foto),
+    ];
+    final total = state.actividades.fold<int>(0, (s, a) => s + a.fotos.length);
+    final yaSubidas = total - pendientes.length;
+    final r = await SubidaMultipleService.subir(
+      pendientes,
+      nombre: (p) => p.foto.nombre,
+      tipoContenido: (p) => p.foto.tipoContenido,
+      esperas: esperasSubida,
+      avisar: (subidas, _) => emit(state.copyWith(mensaje: 'Subiendo fotos: ${yaSubidas + subidas} de $total...')),
+      subir: (p) async {
+        final url = await subirArchivo(p.foto, ticketId, carpeta: 'evaluaciones/actividades');
+        url.fold((_) {}, (u) => emit(state.copyWith(
+            actividades: [...state.actividades]..[p.i] = state.actividades[p.i].conFotoSubida(p.j, u))));
+        return url;
+      },
+    );
+    return r.fold((f) {
+      _falloSubida(f.nombre, f.causa);
+      return false;
+    }, (_) => true);
+  }
+
+  void _falloSubida(String nombre, Failure causa) {
+    emit(state.copyWith(
+      envio: EnvioEvaluacionMantenimiento.error,
+      mensaje: 'No se pudo subir "$nombre": ${causa.message}',
+    ));
+    guardarBorradorAhora(); // conserva las fotos ya subidas (no se vuelven a subir)
+  }
+
   Future<String?> _subir(ArchivoAdjunto archivo, String ticketId, String carpeta) async {
     final r = await subirArchivo(archivo, ticketId, carpeta: carpeta);
     return r.fold((f) {
-      emit(state.copyWith(
-        envio: EnvioEvaluacionMantenimiento.error,
-        mensaje: 'No se pudo subir "${archivo.nombre}": ${f.message}',
-      ));
-      guardarBorradorAhora(); // conserva las fotos ya subidas (no se vuelven a subir)
+      _falloSubida(archivo.nombre, f);
       return null;
     }, (u) => u);
   }

@@ -423,6 +423,8 @@ class ProcesarEvaluacionDocumentalEvent extends TicketEvent {
   final String? motivoNoRequiereCompras;
   final List<ActividadEvaluacionSeleccionada>? actividadesSeleccionadas; // 🚀 Actividades del Plan Maestro y Repuestos
   final AsistenciaSitioEvaluacion? asistenciaSitio;
+  /// true = el informe lo genera el servidor (documentosPdf va vacío).
+  final bool pedirInformeAlServidor;
 
   const ProcesarEvaluacionDocumentalEvent({
     required this.ticket,
@@ -438,6 +440,7 @@ class ProcesarEvaluacionDocumentalEvent extends TicketEvent {
     this.motivoNoRequiereCompras,
     this.actividadesSeleccionadas,
     this.asistenciaSitio,
+    this.pedirInformeAlServidor = false,
   });
 
 @override
@@ -455,6 +458,7 @@ class ProcesarEvaluacionDocumentalEvent extends TicketEvent {
         motivoNoRequiereCompras,
         actividadesSeleccionadas,
         asistenciaSitio,
+        pedirInformeAlServidor,
       ];
 }
 

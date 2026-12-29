@@ -1,7 +1,7 @@
 // lib/features/tickets/domain/usecases/guardar_evaluacion_mantenimiento_usecase.dart
 //
 // Guarda la EVALUACIÓN TÉCNICA de un mantenimiento interno (actividades con
-// sus fotos ya subidas, informe PDF y Solicitud de materiales ya subidos) y
+// sus fotos ya subidas, informe PDF —subido o pedido al servidor— y Solicitud) y
 // lo envía a su destino (EvaluacionMantenimientoService.conDestino: Proceso
 // de Trabajo, Despacho Bodega o Compras, según el stock ACTUAL; los
 // repuestos sin código, con su ficha, esperan en Costos). Valida antes de
@@ -12,6 +12,7 @@ import '../../../../core/enum/rol_usuario.dart';
 import '../../../../core/errors/failures.dart';
 import '../entities/actividad_mantenimiento.dart';
 import '../entities/ficha_creacion_repuesto_entity.dart';
+import '../entities/solicitud_informe_entity.dart';
 import '../entities/ticket_entity.dart';
 import '../repositories/ticket_repository.dart';
 import '../services/evaluacion_mantenimiento_service.dart';
@@ -31,6 +32,7 @@ class GuardarEvaluacionMantenimientoUseCase {
     required RolUsuario rol,
     DateTime? ahora,
     String? urlInformePdf,
+    SolicitudInformeEntity? solicitudInforme,
     String? urlSolicitudExcel,
   }) async {
     final errores = EvaluacionMantenimientoService.validar(actividades, fichas: fichas);
@@ -46,6 +48,7 @@ class GuardarEvaluacionMantenimientoUseCase {
       rol: rol,
       ahora: ahora ?? DateTime.now(),
       urlInformePdf: urlInformePdf,
+      solicitudInforme: solicitudInforme,
       urlSolicitudExcel: urlSolicitudExcel,
     );
 

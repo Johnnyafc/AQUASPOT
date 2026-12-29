@@ -8,6 +8,7 @@ import 'package:aquaspot_postventa/features/tickets/presentation/bloc/ticket_sta
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../widgets/informe_servidor_tile.dart';
 import '../widgets/tarjeta_no_requiere_compras_widget.dart';
 
 class RevisionGarantiaPage extends StatelessWidget {
@@ -126,6 +127,8 @@ class RevisionGarantiaPage extends StatelessWidget {
                   trailing: const Icon(Icons.open_in_new, size: 16),
                   onTap: () => _launchURL(evaluacion.urlProformaExcel!),
                 ),
+
+              if (ticket.informeEnProceso) InformeServidorTile(ticket),
 
               // Lista de PDFs adjuntos (Diagnóstico regular)
               if (evaluacion?.urlsAdjuntosPdf != null && evaluacion!.urlsAdjuntosPdf.isNotEmpty)

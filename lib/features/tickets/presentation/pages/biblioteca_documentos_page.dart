@@ -36,6 +36,7 @@ import '../bloc/ticket_bloc.dart';
 import '../bloc/ticket_event.dart';
 import '../bloc/ticket_state.dart';
 import '../widgets/copy_icon_button_widget.dart';
+import '../widgets/informe_servidor_tile.dart';
 
 // =============================================================================
 // 🗂️ MODELOS LOCALES DE PRESENTACIÓN (no tocan el dominio ni Firestore)
@@ -479,6 +480,7 @@ class _CarpetaTicketPage extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right, color: kTicketIcono),
               onTap: () => showDialog<void>(context: context, builder: (_) => ActaServidorDialog(ticket)),
             ),
+          if (ticket.informeEnProceso) InformeServidorTile(ticket),
           Expanded(
             child: ListView.separated(
               padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),

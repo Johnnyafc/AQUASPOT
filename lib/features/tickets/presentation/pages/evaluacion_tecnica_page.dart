@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:aquaspot_postventa/core/services/archivos_borrador_store.dart';
 import 'package:aquaspot_postventa/core/services/borrador_storage_service.dart';
+import 'package:aquaspot_postventa/core/services/interruptores_app.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -795,12 +796,14 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
         asistenciaSitio: _aplicaAsistenciaSitio ? _asistenciaSitio : null,
       );
 
-      // 2. Generar PDF institucional en memoria
-      final Uint8List pdfBytes = await GeneradorPdfEvaluacion.generarPdf(
-        ticket: widget.ticket,
-        actividadesSeleccionadas: _actividadesCaracol,
-        nombreTecnico: nombreOperador,
-      );
+      // 2. Generar PDF institucional en memoria (salvo que lo arme el servidor)
+      final Uint8List? pdfBytes = InterruptoresApp.informeEnServidor
+          ? null
+          : await GeneradorPdfEvaluacion.generarPdf(
+              ticket: widget.ticket,
+              actividadesSeleccionadas: _actividadesCaracol,
+              nombreTecnico: nombreOperador,
+            );
 
       setState(() => _generandoDocumentos = false);
 

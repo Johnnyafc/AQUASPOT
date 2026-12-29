@@ -20,7 +20,7 @@ class PdfService {
     pw.MemoryImage? logoMemoria;
     try {
       // ⚠️ Ajuste esta ruta exactamente a como la tiene en su pubspec.yaml
-      final ByteData dataLogo = await rootBundle.load('assets/images/logo.png');
+      final ByteData dataLogo = await rootBundle.load('assets/images/logo_informe.png');
       logoMemoria = pw.MemoryImage(dataLogo.buffer.asUint8List());
     } catch (e) {
       print('Cortocircuito al cargar el logo físico: $e');

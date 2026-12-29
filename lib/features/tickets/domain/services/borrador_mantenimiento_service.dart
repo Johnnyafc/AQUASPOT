@@ -175,10 +175,10 @@ class BorradorMantenimientoService {
                 for (final r in a.repuestos)
                   {'codigo': r.codigo, 'descripcion': r.descripcion, 'unidad': r.unidad, 'cantidad': r.cantidad},
               ],
-              // Cada foto con su URL si ya se subió (las subidas van primero).
+              // Cada foto con su URL si ya se subió.
               'fotos': [
                 for (var i = 0; i < a.fotos.length; i++)
-                  {'id': _agregarUno(archivos, 'act', a.fotos[i]), 'url': i < a.fotosUrls.length ? a.fotosUrls[i] : null},
+                  {'id': _agregarUno(archivos, 'act', a.fotos[i]), 'url': a.fotoSubida(i) ? a.fotosUrls[i] : null},
               ],
             },
         ],
@@ -205,7 +205,10 @@ class BorradorMantenimientoService {
               final foto = b.archivos[(par as Map)['id'].toString()];
               if (foto == null) continue;
               fotos.add(foto);
-              if (par['url'] is String) urls.add(par['url'] as String);
+              urls.add(par['url'] is String ? par['url'] as String : ''); // '' = por subir
+            }
+            while (urls.isNotEmpty && urls.last.isEmpty) {
+              urls.removeLast();
             }
             return ActividadMantenimiento(
               codigo: a['codigo'] as String,

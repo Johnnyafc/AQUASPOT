@@ -30,7 +30,7 @@ export interface ServiciosActa {
 const MAX_FOTOS = 60;
 const SIN_RECIBIR = ["creado", "enCamino", "anulado"];
 
-const esVideo = (url: string) => /\.(mp4|m4v|mov|webm|3gp|avi|mkv)$/i.test(decodeURIComponent(url.split("?")[0]));
+export const esVideo = (url: string) => /\.(mp4|m4v|mov|webm|3gp|avi|mkv)$/i.test(decodeURIComponent(url.split("?")[0]));
 
 /** El cliente recibe acuse de recepción con acta (igual que el orquestador). */
 const llevaAcuse = (t: Datos) =>
@@ -136,7 +136,7 @@ async function acuse(ticketId: string, url: string, ticket: Datos, s: ServiciosA
   await s.transaccion(ticketId, (t) => ({ actaServidor: { ...t.actaServidor, correo } }));
 }
 
-async function conReintento<T>(accion: () => Promise<T>): Promise<T> {
+export async function conReintento<T>(accion: () => Promise<T>): Promise<T> {
   try {
     return await accion();
   } catch {

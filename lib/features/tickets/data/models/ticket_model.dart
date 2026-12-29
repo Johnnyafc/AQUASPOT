@@ -1,4 +1,5 @@
 import '../../domain/entities/solicitud_acta_entity.dart';
+import 'solicitud_informe_model.dart';
 import '../../domain/entities/cambio_material_entity.dart';
 import 'tiempos_operativos_model.dart';
 import 'item_despacho_bodega_model.dart';
@@ -78,6 +79,8 @@ class TicketModel extends TicketEntity {
     super.urlCheckLiberacion,
     super.solicitudActa,
     super.estadoActaServidor,
+    super.solicitudInforme,
+    super.estadoInformeServidor,
     super.ordenesRecepcion = const [],
     super.materialesValidadosEnTaller = false,
     super.supervisorValidoMateriales,
@@ -217,6 +220,8 @@ class TicketModel extends TicketEntity {
       urlCheckLiberacion: json['urlCheckLiberacion'] as String?,
       solicitudActa: _solicitudActa(json['solicitudActa']),
       estadoActaServidor: _estadoActa(json),
+      solicitudInforme: SolicitudInformeModel.fromJson(json['solicitudInforme']),
+      estadoInformeServidor: SolicitudInformeModel.estado(json),
       ordenesRecepcion: json['ordenesRecepcion'] != null
           ? (json['ordenesRecepcion'] as List)
               .map((e) => OrdenRecepcionRepuestosModel.fromJson(Map<String, dynamic>.from(e as Map)))
@@ -333,6 +338,8 @@ class TicketModel extends TicketEntity {
       urlCheckLiberacion: entity.urlCheckLiberacion,
       solicitudActa: entity.solicitudActa,
       estadoActaServidor: entity.estadoActaServidor,
+      solicitudInforme: entity.solicitudInforme,
+      estadoInformeServidor: entity.estadoInformeServidor,
       ordenesRecepcion: entity.ordenesRecepcion,
       materialesValidadosEnTaller: entity.materialesValidadosEnTaller,
       supervisorValidoMateriales: entity.supervisorValidoMateriales,
@@ -465,6 +472,8 @@ class TicketModel extends TicketEntity {
           'fecha': solicitudActa!.fecha,
           'fotosUrls': solicitudActa!.fotosUrls,
         },
+      // Igual: 'informeServidor' es solo del servidor.
+      if (solicitudInforme != null) 'solicitudInforme': SolicitudInformeModel.toJson(solicitudInforme!),
       'ordenesRecepcion': ordenesRecepcion.map((e) {
         if (e is OrdenRecepcionRepuestosModel) return e.toJson();
         return OrdenRecepcionRepuestosModel.fromEntity(e).toJson();

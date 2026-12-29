@@ -82,6 +82,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/logo.png
+    - assets/images/logo_informe.png
     - assets/images/plano_caracol.webp
 
   # Roboto incluida en la app (copiada del SDK de Flutter, licencia Apache 2.0

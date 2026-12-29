@@ -15,7 +15,9 @@ import '../bloc/ticket_state.dart';
 import '../../../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../../../features/auth/presentation/bloc/auth_state.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import '../services/generador_pdf_evaluacion.dart';
 import '../widgets/copy_icon_button_widget.dart';
+import '../widgets/vista_previa_informe_widget.dart';
 import '../../../catalogo/domain/entities/item_catalogo_entity.dart';
 import '../../../asistencia_sitio/domain/entities/asistencia_sitio_evaluacion_entity.dart';
 import '../../../asistencia_sitio/domain/services/calculo_asistencia_sitio_service.dart';
@@ -26,7 +28,8 @@ class RevisionEvaluacionTecnicaPage extends StatefulWidget {
   final TicketEntity ticket;
   final List<ActividadEvaluacionSeleccionada> actividadesSeleccionadas;
   final Uint8List excelBytes;
-  final Uint8List pdfBytes;
+  /// null = el informe lo genera el servidor al confirmar.
+  final Uint8List? pdfBytes;
   final bool noRequiereCompras;
   final String? motivoNoRequiereCompras;
   final fp.PlatformFile? documentoOVGarantia;
@@ -86,18 +89,22 @@ class _RevisionEvaluacionTecnicaPageState extends State<RevisionEvaluacionTecnic
       bytes: widget.excelBytes,
     );
 
-    final pdfFile = fp.PlatformFile(
-      name: 'Informe_Tecnico_${widget.ticket.id}.pdf',
-      size: widget.pdfBytes.length,
-      bytes: widget.pdfBytes,
-    );
+    final pdfBytes = widget.pdfBytes;
 
     // Disparar evento oficial al BLoC
     context.read<TicketBloc>().add(
       ProcesarEvaluacionDocumentalEvent(
         ticket: widget.ticket,
         proformaExcel: excelFile,
-        documentosPdf: [pdfFile],
+        documentosPdf: [
+          if (pdfBytes != null)
+            fp.PlatformFile(
+              name: 'Informe_Tecnico_${widget.ticket.id}.pdf',
+              size: pdfBytes.length,
+              bytes: pdfBytes,
+            ),
+        ],
+        pedirInformeAlServidor: pdfBytes == null,
         observacion: 'Evaluación técnica generada automáticamente a partir del Plan Maestro de ${widget.ticket.equipo.name.toUpperCase()}.',
         nombreUsuario: nombreOperador,
         rolUsuario: rolOperador,
@@ -120,8 +127,10 @@ class _RevisionEvaluacionTecnicaPageState extends State<RevisionEvaluacionTecnic
       listener: (context, state) {
         if (state.status == TicketStatus.operationSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('✅ Reporte Técnico e informe subidos exitosamente.'),
+            SnackBar(
+              content: Text(widget.pdfBytes == null
+                  ? '✅ Evaluación guardada. El informe se está generando.'
+                  : '✅ Reporte Técnico e informe subidos exitosamente.'),
               backgroundColor: Colors.green,
             ),
           );
@@ -162,14 +171,17 @@ class _RevisionEvaluacionTecnicaPageState extends State<RevisionEvaluacionTecnic
             controller: _tabController,
             children: [
               // 📑 PESTAÑA 1: VISOR PDF
-              PdfPreview(
-                build: (format) => widget.pdfBytes,
-                canChangePageFormat: false,
-                canChangeOrientation: false,
-                allowPrinting: true,
-                allowSharing: true,
-                pdfFileName: 'Informe_Tecnico_${widget.ticket.id}.pdf',
-              ),
+              if (widget.pdfBytes case final pdfBytes?)
+                PdfPreview(
+                  build: (format) => pdfBytes,
+                  canChangePageFormat: false,
+                  canChangeOrientation: false,
+                  allowPrinting: true,
+                  allowSharing: true,
+                  pdfFileName: 'Informe_Tecnico_${widget.ticket.id}.pdf',
+                )
+              else
+                _buildVistaPreviaInforme(),
 
               // 📊 PESTAÑA 2: RESUMEN EXCEL CONSOLIDADO
               _buildDetalleExcelTab(),
@@ -226,6 +238,24 @@ class _RevisionEvaluacionTecnicaPageState extends State<RevisionEvaluacionTecnic
           ),
         );
       },
+    );
+  }
+
+  Widget _buildVistaPreviaInforme() {
+    final authState = context.read<AuthBloc>().state;
+    final nombreTecnico = authState is Authenticated ? authState.usuario.nombre : 'TECNICO_SERVICIO';
+    return VistaPreviaInformeWidget(
+      informe: GeneradorPdfEvaluacion.informe(
+        ticket: widget.ticket,
+        actividadesSeleccionadas: widget.actividadesSeleccionadas,
+        nombreTecnico: nombreTecnico,
+      ),
+      generarPdf: () => GeneradorPdfEvaluacion.generarPdf(
+        ticket: widget.ticket,
+        actividadesSeleccionadas: widget.actividadesSeleccionadas,
+        nombreTecnico: nombreTecnico,
+      ),
+      nombreArchivo: 'Informe_Tecnico_${widget.ticket.id}.pdf',
     );
   }
 

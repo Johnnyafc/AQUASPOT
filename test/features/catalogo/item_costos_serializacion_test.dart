@@ -9,7 +9,7 @@ import 'package:aquaspot_postventa/features/tickets/data/models/repuesto_registr
 import 'package:aquaspot_postventa/features/tickets/domain/entities/ticket_entity.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/services/flujo_reportes_automaticos_service.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/services/visibilidad_segmento_service.dart';
-import 'package:aquaspot_postventa/features/tickets/presentation/services/generador_pdf_evaluacion.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/services/informe_tecnico_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 TicketEntity _crearTicketPrueba({
@@ -132,13 +132,13 @@ void main() {
       expect(modeloSinPrecios.factorPvp, 0.5);
     });
 
-    test('GeneradorPdfEvaluacion.textoHorometro formatea valores correctamente', () {
-      expect(GeneradorPdfEvaluacion.textoHorometro(null), 'S/R');
-      expect(GeneradorPdfEvaluacion.textoHorometro(1250.5), '1250.5 HRS');
-      expect(GeneradorPdfEvaluacion.textoHorometro(1200.0), '1200 HRS');
+    test('InformeTecnicoService.textoHorometro formatea valores correctamente', () {
+      expect(InformeTecnicoService.textoHorometro(null), 'S/R');
+      expect(InformeTecnicoService.textoHorometro(1250.5), '1250.5 HRS');
+      expect(InformeTecnicoService.textoHorometro(1200.0), '1200 HRS');
     });
 
-    test('GeneradorPdfEvaluacion.tituloSeccionActividades diferencia campo de taller', () {
+    test('InformeTecnicoService.tituloSeccionActividades diferencia campo de taller', () {
       final ticketCampo = _crearTicketPrueba(
         equipo: TipoEquipo.Cosechadora,
         lugarAtencion: LugarAtencion.campo,
@@ -148,11 +148,11 @@ void main() {
         lugarAtencion: LugarAtencion.taller,
       );
 
-      expect(GeneradorPdfEvaluacion.tituloSeccionActividades(ticketCampo), 'ACTIVIDADES REALIZADAS');
-      expect(GeneradorPdfEvaluacion.tituloSeccionActividades(ticketTaller), 'ACTIVIDADES A REALIZAR');
+      expect(InformeTecnicoService.tituloSeccionActividades(ticketCampo), 'ACTIVIDADES REALIZADAS');
+      expect(InformeTecnicoService.tituloSeccionActividades(ticketTaller), 'ACTIVIDADES A REALIZAR');
     });
 
-    test('GeneradorPdfEvaluacion.textoActividadCabecera clasifica según equipo y tipo de requerimiento', () {
+    test('InformeTecnicoService.textoActividadCabecera clasifica según equipo y tipo de requerimiento', () {
       final mantInterno = _crearTicketPrueba(
         equipo: TipoEquipo.Cosechadora,
         tipoRequerimiento: TipoRequerimiento.mantenimientoInterno,
@@ -174,14 +174,14 @@ void main() {
         tipoRequerimiento: TipoRequerimiento.reparacion,
       );
 
-      expect(GeneradorPdfEvaluacion.textoActividadCabecera(mantInterno), 'MANTENIMIENTO');
-      expect(GeneradorPdfEvaluacion.textoActividadCabecera(repCosechadora), 'REPARACIÓN');
-      expect(GeneradorPdfEvaluacion.textoActividadCabecera(repBomba), 'REPARACIÓN');
-      expect(GeneradorPdfEvaluacion.textoActividadCabecera(repContador), 'REPARACIÓN');
-      expect(GeneradorPdfEvaluacion.textoActividadCabecera(repCaracol), 'MANTENIMIENTO');
+      expect(InformeTecnicoService.textoActividadCabecera(mantInterno), 'MANTENIMIENTO');
+      expect(InformeTecnicoService.textoActividadCabecera(repCosechadora), 'REPARACIÓN');
+      expect(InformeTecnicoService.textoActividadCabecera(repBomba), 'REPARACIÓN');
+      expect(InformeTecnicoService.textoActividadCabecera(repContador), 'REPARACIÓN');
+      expect(InformeTecnicoService.textoActividadCabecera(repCaracol), 'MANTENIMIENTO');
     });
 
-    test('GeneradorPdfEvaluacion.textoGarantiaCabecera retorna GARANTÍA solo cuando aplica', () {
+    test('InformeTecnicoService.textoGarantiaCabecera retorna GARANTÍA solo cuando aplica', () {
       final garCosechadora = _crearTicketPrueba(
         equipo: TipoEquipo.Cosechadora,
         tipoRequerimiento: TipoRequerimiento.reclamoGarantia,
@@ -203,11 +203,11 @@ void main() {
         tipoRequerimiento: TipoRequerimiento.reclamoGarantia,
       );
 
-      expect(GeneradorPdfEvaluacion.textoGarantiaCabecera(garCosechadora), 'GARANTÍA');
-      expect(GeneradorPdfEvaluacion.textoGarantiaCabecera(garBomba), 'GARANTÍA');
-      expect(GeneradorPdfEvaluacion.textoGarantiaCabecera(garContador), 'GARANTÍA');
-      expect(GeneradorPdfEvaluacion.textoGarantiaCabecera(repCosechadora), isNull);
-      expect(GeneradorPdfEvaluacion.textoGarantiaCabecera(garCaracol), isNull);
+      expect(InformeTecnicoService.textoGarantiaCabecera(garCosechadora), 'GARANTÍA');
+      expect(InformeTecnicoService.textoGarantiaCabecera(garBomba), 'GARANTÍA');
+      expect(InformeTecnicoService.textoGarantiaCabecera(garContador), 'GARANTÍA');
+      expect(InformeTecnicoService.textoGarantiaCabecera(repCosechadora), isNull);
+      expect(InformeTecnicoService.textoGarantiaCabecera(garCaracol), isNull);
     });
 
     test('TipoEquipo.BombaTransferencia se comporta idéntico a Cosechadora en servicios', () {

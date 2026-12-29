@@ -1,4 +1,5 @@
 import 'solicitud_acta_entity.dart';
+import 'solicitud_informe_entity.dart';
 import 'tiempos_operativos_entity.dart';
 // lib/features/tickets/domain/entities/ticket_entity.dart
 
@@ -114,6 +115,8 @@ final String marca; // 🚨 El que te habías olvidado
   final String? urlCheckLiberacion;
   final SolicitudActaEntity? solicitudActa; // pedido del acta al servidor
   final String? estadoActaServidor; // 'listo' o 'error'; lo escribe solo el servidor
+  final SolicitudInformeEntity? solicitudInforme; // pedido del informe técnico al servidor
+  final String? estadoInformeServidor; // 'listo' o 'error'; lo escribe solo el servidor
 
   // 🚚 RECEPCIÓN DE REPUESTOS EN BODEGA Y VALIDACIÓN DE TALLER
   final List<OrdenRecepcionRepuestosEntity> ordenesRecepcion;
@@ -216,6 +219,8 @@ const TicketEntity({
     this.urlCheckLiberacion,
     this.solicitudActa,
     this.estadoActaServidor,
+    this.solicitudInforme,
+    this.estadoInformeServidor,
     this.ordenesRecepcion = const [],
     this.materialesValidadosEnTaller = false,
     this.supervisorValidoMateriales,
@@ -238,6 +243,9 @@ const TicketEntity({
 
   /// El acta se pidió al servidor y todavía no llega.
   bool get actaEnProceso => solicitudActa != null && (pdfActaUrl ?? '').isEmpty;
+
+  /// El informe técnico se pidió al servidor y todavía no llega.
+  bool get informeEnProceso => solicitudInforme != null && (evaluacionTecnica?.urlsAdjuntosPdf.isEmpty ?? false);
 
   // ⚙️ CLONADOR INDUSTRIAL CORREGIDO (Mutación Segura)
   TicketEntity copyWith({
@@ -299,6 +307,7 @@ const TicketEntity({
     String? urlInformeTecnico,
     String? urlCheckLiberacion,
     SolicitudActaEntity? solicitudActa,
+    SolicitudInformeEntity? solicitudInforme,
     List<OrdenRecepcionRepuestosEntity>? ordenesRecepcion,
     bool? materialesValidadosEnTaller,
     String? supervisorValidoMateriales,
@@ -378,6 +387,9 @@ const TicketEntity({
       urlCheckLiberacion: urlCheckLiberacion ?? this.urlCheckLiberacion,
       solicitudActa: solicitudActa ?? this.solicitudActa,
       estadoActaServidor: estadoActaServidor,
+      solicitudInforme: solicitudInforme ?? this.solicitudInforme,
+      // Un pedido nuevo todavía no tiene respuesta.
+      estadoInformeServidor: solicitudInforme == null ? estadoInformeServidor : null,
       ordenesRecepcion: ordenesRecepcion ?? this.ordenesRecepcion,
       materialesValidadosEnTaller: materialesValidadosEnTaller ?? this.materialesValidadosEnTaller,
       supervisorValidoMateriales: supervisorValidoMateriales ?? this.supervisorValidoMateriales,
@@ -460,6 +472,8 @@ const TicketEntity({
         urlCheckLiberacion,
         solicitudActa,
         estadoActaServidor,
+        solicitudInforme,
+        estadoInformeServidor,
         ordenesRecepcion,
         materialesValidadosEnTaller,
         supervisorValidoMateriales,

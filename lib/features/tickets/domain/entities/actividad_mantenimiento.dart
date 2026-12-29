@@ -17,7 +17,9 @@ class ActividadMantenimiento extends Equatable {
   final String observacion;
   final List<RepuestoRegistradoEntity> repuestos;
   final List<ArchivoAdjunto> fotos; // todas (los bytes van al informe)
-  final List<String> fotosUrls; // las ya subidas, en el mismo orden que fotos
+  /// URL de cada foto, en la misma posición que [fotos]. Vacía o ausente = aún
+  /// no se sube (se suben varias a la vez: pueden quedar huecos si una falla).
+  final List<String> fotosUrls;
 
   const ActividadMantenimiento({
     required this.codigo,
@@ -28,6 +30,12 @@ class ActividadMantenimiento extends Equatable {
     this.fotos = const [],
     this.fotosUrls = const [],
   });
+
+  bool fotoSubida(int j) => j < fotosUrls.length && fotosUrls[j].isNotEmpty;
+
+  ActividadMantenimiento conFotoSubida(int j, String url) => copyWith(
+        fotosUrls: [...fotosUrls, for (var n = fotosUrls.length; n <= j; n++) '']..[j] = url,
+      );
 
   ActividadMantenimiento copyWith({
     String? nombre,

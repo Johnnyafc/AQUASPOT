@@ -27,7 +27,7 @@ class GeneradorPdfMantenimiento {
 
     pw.MemoryImage? logo;
     try {
-      final bytes = await rootBundle.load('assets/images/logo.png');
+      final bytes = await rootBundle.load('assets/images/logo_informe.png');
       logo = pw.MemoryImage(bytes.buffer.asUint8List());
     } catch (_) {}
 

@@ -441,13 +441,17 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
         final r = calcular(TicketModel.fromJson(data));
 
         // Todas las lecturas antes de escribir (regla de las transacciones).
+        final inventario = await _leerInventario(tx, [
+          for (final inv in r.inventarioNuevos) (inv['codigo'] as String?) ?? '',
+          for (final e in r.reservas.entries)
+            if (e.value > 0) e.key,
+        ]);
         final nuevos = <DocumentReference<Map<String, dynamic>>, Map<String, dynamic>>{};
         for (final inv in r.inventarioNuevos) {
           final docId = _idInventarioDesdeCodigo((inv['codigo'] as String?) ?? '');
           if (docId.isEmpty) continue;
           final ref = firestore.collection('inventario_bodega').doc(docId);
-          final invSnap = await tx.get(ref);
-          if (!invSnap.exists) nuevos[ref] = inv; // nunca se pisa uno existente
+          if (!inventario[docId]!.exists) nuevos[ref] = inv; // nunca se pisa uno existente
         }
         // Reservas (Caracol): se suman al stockReservado del código (y al
         // oficial si la reserva del ticket ya está aprobada).
@@ -465,8 +469,7 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
             };
             continue;
           }
-          final invSnap = await tx.get(ref);
-          if (invSnap.exists) reservasExistentes[ref] = e.value;
+          if (inventario[docId]!.exists) reservasExistentes[ref] = e.value;
         }
 
         if (r.campos.isNotEmpty) tx.update(docRef, r.campos); // nada que cambiar: no escribe
@@ -537,6 +540,19 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
         .replaceAll(' ', '_');
   }
 
+  /// Inventario de todos los [codigos], leído a la vez (no uno por uno) dentro
+  /// de la transacción. Clave: id del documento. Llamar antes de escribir.
+  Future<Map<String, DocumentSnapshot<Map<String, dynamic>>>> _leerInventario(
+    Transaction tx,
+    Iterable<String> codigos,
+  ) async {
+    final ids = {for (final c in codigos) _idInventarioDesdeCodigo(c)}..remove('');
+    final snaps = await Future.wait([
+      for (final id in ids) tx.get(firestore.collection('inventario_bodega').doc(id)),
+    ]);
+    return {for (final s in snaps) s.id: s};
+  }
+
   // NUEVO: guarda evidencias de un despacho de bodega y descuenta stock de
   // inventario_bodega para ese despacho puntual, dentro de UNA sola
   // transaccion (o se guarda todo, o no se guarda nada).
@@ -578,16 +594,9 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
 
         // 1. TODAS las lecturas de inventario van ANTES de cualquier
         // escritura: es un requisito de las transacciones de Firestore.
-        final Map<String, DocumentSnapshot<Map<String, dynamic>>> inventarioSnaps = {};
-        if (!yaDescontado) {
-          for (final item in itemsADescontar) {
-            final codigo = (item['codigo'] as String?)?.trim() ?? '';
-            final docId = _idInventarioDesdeCodigo(codigo);
-            if (docId.isEmpty || inventarioSnaps.containsKey(docId)) continue;
-            final ref = firestore.collection('inventario_bodega').doc(docId);
-            inventarioSnaps[docId] = await tx.get(ref);
-          }
-        }
+        final inventarioSnaps = yaDescontado
+            ? const <String, DocumentSnapshot<Map<String, dynamic>>>{}
+            : await _leerInventario(tx, itemsADescontar.map((i) => (i['codigo'] as String?) ?? ''));
 
         // 2. Escrituras de descuento de stock (solo la primera vez).
         // Si liberarReserva es true (ticket Caracol), en el mismo paso se
@@ -673,16 +682,9 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
         final yaTeniaEvaluacion = ticketSnap.data()?['evaluacionTecnica'] != null;
 
         // 1. Lecturas de inventario ANTES de cualquier escritura.
-        final Map<String, DocumentSnapshot<Map<String, dynamic>>> inventarioSnaps = {};
-        if (!yaTeniaEvaluacion) {
-          for (final item in itemsAReservar) {
-            final codigo = (item['codigo'] as String?)?.trim() ?? '';
-            final docId = _idInventarioDesdeCodigo(codigo);
-            if (docId.isEmpty || inventarioSnaps.containsKey(docId)) continue;
-            final ref = firestore.collection('inventario_bodega').doc(docId);
-            inventarioSnaps[docId] = await tx.get(ref);
-          }
-        }
+        final inventarioSnaps = yaTeniaEvaluacion
+            ? const <String, DocumentSnapshot<Map<String, dynamic>>>{}
+            : await _leerInventario(tx, itemsAReservar.map((i) => (i['codigo'] as String?) ?? ''));
 
         // 1b. Stock neto ACTUAL (antes de apartar) para decidir el destino.
         // Si ya tenía evaluación (reintento tras un error de red, o dos
@@ -749,13 +751,13 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
 
       // 4. Escritura de costoUnitario FUERA de la transaccion (seguridad y desacople)
       if (pendientesCosto.isNotEmpty) {
-        for (final entry in pendientesCosto.entries) {
+        await Future.wait(pendientesCosto.entries.map((entry) async {
           try {
             await entry.key.update({'costoUnitario': entry.value});
           } catch (e) {
             debugPrint('⚠️ costoUnitario no actualizado ${entry.key.id}: $e');
           }
-        }
+        }));
       }
     } catch (e) {
       print("🚨 ERROR CRUDO DE FIREBASE (RESERVA EVALUACION TECNICA): $e");
@@ -827,13 +829,7 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
         }
 
         // 4. TODAS las lecturas de inventario antes de cualquier escritura.
-        final Map<String, DocumentSnapshot<Map<String, dynamic>>> inventarioSnaps = {};
-        for (final cod in deltasPorCodigo.keys) {
-          final docId = _idInventarioDesdeCodigo(cod);
-          if (docId.isEmpty) continue;
-          final ref = firestore.collection('inventario_bodega').doc(docId);
-          inventarioSnaps[docId] = await tx.get(ref);
-        }
+        final inventarioSnaps = await _leerInventario(tx, deltasPorCodigo.keys);
 
         // 5. Aplica los ajustes de stockReservado (y del oficial si la
         // reserva del ticket ya está aprobada). Tope en cero como red de
@@ -950,12 +946,7 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
         final pendientePorCodigo = _pendientePorCodigo(data);
 
         // Todas las lecturas de inventario antes de cualquier escritura.
-        final Map<String, DocumentSnapshot<Map<String, dynamic>>> inventarioSnaps = {};
-        for (final cod in pendientePorCodigo.keys) {
-          final docId = _idInventarioDesdeCodigo(cod);
-          if (docId.isEmpty || inventarioSnaps.containsKey(docId)) continue;
-          inventarioSnaps[docId] = await tx.get(firestore.collection('inventario_bodega').doc(docId));
-        }
+        final inventarioSnaps = await _leerInventario(tx, pendientePorCodigo.keys);
 
         final bool liberaAprobado = data?['reservaAprobadaAplicada'] == true;
         pendientePorCodigo.forEach((cod, pendiente) {
@@ -993,12 +984,7 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
         final pendientePorCodigo = _pendientePorCodigo(data);
 
         // Todas las lecturas de inventario antes de cualquier escritura.
-        final Map<String, DocumentSnapshot<Map<String, dynamic>>> inventarioSnaps = {};
-        for (final cod in pendientePorCodigo.keys) {
-          final docId = _idInventarioDesdeCodigo(cod);
-          if (docId.isEmpty || inventarioSnaps.containsKey(docId)) continue;
-          inventarioSnaps[docId] = await tx.get(firestore.collection('inventario_bodega').doc(docId));
-        }
+        final inventarioSnaps = await _leerInventario(tx, pendientePorCodigo.keys);
 
         pendientePorCodigo.forEach((cod, pendiente) {
           final snap = inventarioSnaps[_idInventarioDesdeCodigo(cod)];
@@ -1085,13 +1071,7 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
         });
 
         // 4. TODAS las lecturas de inventario antes de cualquier escritura.
-        final Map<String, DocumentSnapshot<Map<String, dynamic>>> inventarioSnaps = {};
-        for (final cod in pendientePorCodigo.keys) {
-          final docId = _idInventarioDesdeCodigo(cod);
-          if (docId.isEmpty) continue;
-          final ref = firestore.collection('inventario_bodega').doc(docId);
-          inventarioSnaps[docId] = await tx.get(ref);
-        }
+        final inventarioSnaps = await _leerInventario(tx, pendientePorCodigo.keys);
 
         // 5. Libera stockReservado (y el oficial si estaba aprobada). Si
         // ya se habia liberado (fin de Proceso de Trabajo), no se repite.

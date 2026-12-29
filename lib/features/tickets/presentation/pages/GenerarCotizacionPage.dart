@@ -38,6 +38,7 @@ import '../../domain/entities/actividad_registrada_entity.dart';
 import '../../domain/services/proforma_editable_service.dart';
 import '../../domain/services/cambios_proforma_service.dart';
 import '../../domain/services/proforma_costos_evaluacion_service.dart';
+import '../widgets/informe_servidor_tile.dart';
 import '../widgets/proforma_editable_widget.dart';
 import '../widgets/dialogo_linea_proforma.dart';
 import '../widgets/dialogo_agregar_actividad_proforma.dart';
@@ -1204,7 +1205,7 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
                             final bool tieneExcel = evaluacion.urlProformaExcel != null && evaluacion.urlProformaExcel!.isNotEmpty;
                             final bool tienePdfs = evaluacion.urlsAdjuntosPdf.isNotEmpty;
 
-                            if (!tieneExcel && !tienePdfs) {
+                            if (!tieneExcel && !tienePdfs && !widget.ticket.informeEnProceso) {
                               return const Padding(
                                 padding: EdgeInsets.only(top: 8.0),
                                 child: Text('El técnico no subió documentos estructurales.', style: TextStyle(color: Colors.grey, fontStyle: FontStyle.italic)),
@@ -1222,6 +1223,9 @@ class _GenerarCotizacionPageState extends State<GenerarCotizacionPage> {
                                     trailing: const Icon(Icons.download, size: 20),
                                     onTap: () => _abrirEnlaceTecnico(evaluacion.urlProformaExcel!),
                                   ),
+
+                                if (widget.ticket.informeEnProceso)
+                                  InformeServidorTile(widget.ticket, contentPadding: EdgeInsets.zero),
 
                                 if (tienePdfs)
                                   ...evaluacion.urlsAdjuntosPdf.map((url) {

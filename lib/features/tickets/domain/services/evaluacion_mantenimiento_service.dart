@@ -34,6 +34,7 @@ import '../entities/ficha_creacion_repuesto_entity.dart';
 import '../entities/item_despacho_bodega_entity.dart';
 import '../entities/mantenimiento_interno_entity.dart';
 import '../entities/repuesto_registrado_entity.dart';
+import '../entities/solicitud_informe_entity.dart';
 import '../entities/ticket_entity.dart';
 import 'creacion_codigos_mantenimiento_service.dart';
 import 'flujo_reportes_automaticos_service.dart';
@@ -357,6 +358,7 @@ class EvaluacionMantenimientoService {
     required RolUsuario rol,
     required DateTime ahora,
     String? urlInformePdf,
+    SolicitudInformeEntity? solicitudInforme,
     String? urlSolicitudExcel,
   }) {
     final repuestos = consolidar(actividades);
@@ -387,12 +389,13 @@ class EvaluacionMantenimientoService {
               nombre: a.nombre,
               horasHombre: a.horasHombre,
               observacion: a.observacion.trim(),
-              fotosUrls: a.fotosUrls,
+              fotosUrls: [for (final u in a.fotosUrls) if (u.isNotEmpty) u],
               incluye: textoIncluye(a),
             ),
         ],
         repuestosTaller: repuestos,
       ),
+      solicitudInforme: solicitudInforme,
       mantenimientoInterno: m?.copyWith(repuestosPorCodificar: porCodificar),
       usaFlujoReportesAutomaticos: true,
       itemsDespachoBodega: [

@@ -69,20 +69,33 @@ function decodificar(b: Buffer): { px: Pixeles; orientacion: number } {
 /** Recorta el cuadrado central, lo reduce y lo deja en JPG sobre fondo blanco. */
 export function prepararFoto(original: Buffer): Buffer {
   const { px, orientacion } = decodificar(original);
-  const { width: w, height: h, data } = px;
-  const lado = Math.min(w, h);
-  if (!lado) throw new Error("foto vacía");
-  const x0 = Math.floor((w - lado) / 2);
-  const y0 = Math.floor((h - lado) / 2);
+  const lado = Math.min(px.width, px.height);
   const n = Math.min(LADO_FOTO, lado);
-  const salida = Buffer.alloc(n * n * 4, 255);
-  for (let y = 0; y < n; y++) {
-    for (let x = 0; x < n; x++) {
+  return reducir(px, orientacion, [Math.floor((px.width - lado) / 2), Math.floor((px.height - lado) / 2), lado, lado], n, n);
+}
+
+/** La foto completa, sin recortar, reducida para que entre en `ancho` x `alto` px. */
+export function prepararFotoCompleta(original: Buffer, ancho: number, alto: number): Buffer {
+  const { px, orientacion } = decodificar(original);
+  const { width: w, height: h } = px;
+  const girada = orientacion >= 5;
+  const escala = Math.min(1, ancho / (girada ? h : w), alto / (girada ? w : h));
+  return reducir(px, orientacion, [0, 0, w, h], Math.max(1, Math.round(w * escala)), Math.max(1, Math.round(h * escala)));
+}
+
+/** Lleva la región [x, y, ancho, alto] a `nx` x `ny` px, ya girada como la cámara dice. */
+function reducir(px: Pixeles, orientacion: number, [x0, y0, rw, rh]: number[], nx: number, ny: number): Buffer {
+  const { width: w, data } = px;
+  if (!rw || !rh) throw new Error("foto vacía");
+  const anchoSalida = orientacion >= 5 ? ny : nx;
+  const salida = Buffer.alloc(nx * ny * 4, 255);
+  for (let y = 0; y < ny; y++) {
+    for (let x = 0; x < nx; x++) {
       // Promedio de los píxeles que caen en cada punto (sin dientes de sierra).
-      const xa = x0 + Math.floor((x * lado) / n);
-      const xb = Math.max(xa + 1, x0 + Math.floor(((x + 1) * lado) / n));
-      const ya = y0 + Math.floor((y * lado) / n);
-      const yb = Math.max(ya + 1, y0 + Math.floor(((y + 1) * lado) / n));
+      const xa = x0 + Math.floor((x * rw) / nx);
+      const xb = Math.max(xa + 1, x0 + Math.floor(((x + 1) * rw) / nx));
+      const ya = y0 + Math.floor((y * rh) / ny);
+      const yb = Math.max(ya + 1, y0 + Math.floor(((y + 1) * rh) / ny));
       let r = 0, g = 0, a = 0, cuenta = 0;
       for (let yy = ya; yy < yb; yy++) {
         for (let xx = xa; xx < xb; xx++) {
@@ -94,19 +107,18 @@ export function prepararFoto(original: Buffer): Buffer {
           cuenta++;
         }
       }
-      // El cuadrado se gira según la orientación de la cámara.
-      const u = n - 1;
+      const u = nx - 1, v = ny - 1;
       const [dx, dy] = ({
-        2: [u - x, y], 3: [u - x, u - y], 4: [x, u - y], 5: [y, x],
-        6: [u - y, x], 7: [u - y, u - x], 8: [y, u - x],
+        2: [u - x, y], 3: [u - x, v - y], 4: [x, v - y], 5: [y, x],
+        6: [v - y, x], 7: [v - y, u - x], 8: [y, u - x],
       } as Record<number, number[]>)[orientacion] ?? [x, y];
-      const q = (dy * n + dx) * 4;
+      const q = (dy * anchoSalida + dx) * 4;
       salida[q] = r / cuenta;
       salida[q + 1] = g / cuenta;
       salida[q + 2] = a / cuenta;
     }
   }
-  return jpeg.encode({ data: salida, width: n, height: n }, 80).data;
+  return jpeg.encode({ data: salida, width: anchoSalida, height: (nx * ny) / anchoSalida }, 80).data;
 }
 
 // ---------------------------------------------------------------- PDF
@@ -125,12 +137,41 @@ const GRIS = { linea: "#616161", borde: "#BDBDBD", cabecera: "#E0E0E0", clave: "
 const EXTRAS_WINANSI = "€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ";
 
 /** Deja solo lo que las fuentes estándar del PDF pueden dibujar. */
-function limpiar(valor: unknown): string {
+export function limpiar(valor: unknown): string {
   return Array.from(String(valor ?? "").normalize("NFC").replace(/\r\n?/g, "\n").replace(/\t/g, " "))
     .map((c) => (c === "\n" || (c >= " " && c <= "~") || (c >= "\u00a0" && c <= "\u00ff") || EXTRAS_WINANSI.includes(c)
       ? c
       : c === "\ufe0f" || c === "\u200d" ? "" : "?"))
     .join("");
+}
+
+/**
+ * Parte el texto en renglones; una palabra más larga que el ancho también se
+ * corta. `sangria` es el espacio ya ocupado al inicio del primer renglón.
+ */
+export function partirRenglones(s: string, ancho: number, medir: (linea: string) => number, sangria = 0): string[] {
+  const salida: string[] = [];
+  const cabe = (l: string) => medir(l) <= ancho - (salida.length ? 0 : sangria);
+  for (const parrafo of s.split("\n")) {
+    let linea = "";
+    for (let palabra of parrafo.split(" ")) {
+      const junto = linea ? `${linea} ${palabra}` : palabra;
+      if (cabe(junto)) {
+        linea = junto;
+        continue;
+      }
+      if (linea) salida.push(linea);
+      while (!cabe(palabra)) {
+        let n = palabra.length - 1;
+        while (n > 1 && !cabe(palabra.slice(0, n))) n--;
+        salida.push(palabra.slice(0, n));
+        palabra = palabra.slice(n);
+      }
+      linea = palabra;
+    }
+    salida.push(linea);
+  }
+  return salida;
 }
 
 export function construirActaPdf(datos: DatosActa): Promise<Buffer> {
@@ -182,31 +223,9 @@ export function construirActaPdf(datos: DatosActa): Promise<Buffer> {
     y += 23;
   };
 
-  /** Parte el texto en renglones; una palabra más larga que el ancho también se corta. */
   const renglones = (s: string, ancho: number, negrita: boolean): string[] => {
     doc.font(negrita ? "Helvetica-Bold" : "Helvetica").fontSize(9);
-    const cabe = (l: string) => doc.widthOfString(l) <= ancho;
-    const salida: string[] = [];
-    for (const parrafo of s.split("\n")) {
-      let linea = "";
-      for (let palabra of parrafo.split(" ")) {
-        const junto = linea ? `${linea} ${palabra}` : palabra;
-        if (cabe(junto)) {
-          linea = junto;
-          continue;
-        }
-        if (linea) salida.push(linea);
-        while (!cabe(palabra)) {
-          let n = palabra.length - 1;
-          while (n > 1 && !cabe(palabra.slice(0, n))) n--;
-          salida.push(palabra.slice(0, n));
-          palabra = palabra.slice(n);
-        }
-        linea = palabra;
-      }
-      salida.push(linea);
-    }
-    return salida;
+    return partirRenglones(s, ancho, (l) => doc.widthOfString(l));
   };
 
   const seccion = (titulo: string, filas: [string, unknown][]) => {

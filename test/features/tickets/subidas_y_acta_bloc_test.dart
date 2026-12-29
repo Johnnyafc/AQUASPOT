@@ -5,7 +5,10 @@
 import 'dart:typed_data';
 import 'package:aquaspot_postventa/core/enum/ticket_enums.dart';
 import 'package:aquaspot_postventa/core/errors/failures.dart';
+import 'package:aquaspot_postventa/features/catalogo/domain/entities/actividad_catalogo_entity.dart';
 import 'package:aquaspot_postventa/features/tickets/data/models/ticket_model.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/entities/actividad_evaluacion_seleccionada.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/services/informe_tecnico_service.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/entities/ticket_entity.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/repositories/ticket_repository.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/ActualizarTicketUseCase.dart';
@@ -24,6 +27,7 @@ import 'package:aquaspot_postventa/features/tickets/domain/usecases/registrar_co
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/registrar_cotizacion_compras_venta_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/sincronizar_reserva_stock_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/solicitar_acta_servidor_usecase.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/usecases/solicitar_informe_servidor_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/subir_acta_pdf_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/subir_check_liberacion_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/subir_documento_comercial_usecase.dart';
@@ -33,14 +37,16 @@ import 'package:aquaspot_postventa/features/tickets/domain/usecases/subir_orden_
 import 'package:aquaspot_postventa/features/tickets/presentation/bloc/ticket_bloc.dart';
 import 'package:aquaspot_postventa/features/tickets/presentation/bloc/ticket_event.dart';
 import 'package:aquaspot_postventa/features/tickets/presentation/bloc/ticket_state.dart';
+import 'package:aquaspot_postventa/features/tickets/presentation/services/generador_pdf_evaluacion.dart';
+import 'package:aquaspot_postventa/features/tickets/presentation/widgets/vista_previa_informe_widget.dart';
 import 'package:dartz/dartz.dart' hide State;
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 
 class _ObtenerClientesUseCase extends Fake implements ObtenerClientesUseCase {}
 class _NotificarYGenerarActaUseCase extends Fake implements NotificarYGenerarActaUseCase {}
-class _SubirDocumentoEvaluacionUseCase extends Fake implements SubirDocumentoEvaluacionUseCase {}
-class _SubirDocumentoComercialUseCase extends Fake implements SubirDocumentoComercialUseCase {}
 class _SubirOrdenVentaUseCase extends Fake implements SubirOrdenVentaUseCase {}
 class _SubirOrdenCompraUseCase extends Fake implements SubirOrdenCompraUseCase {}
 class _FinalizarEvaluacionVentaRepuestoUseCase extends Fake implements FinalizarEvaluacionVentaRepuestoUseCase {}
@@ -61,6 +67,43 @@ class _Repo extends Fake implements ITicketRepository {
   String? fotoQueFalla;
   bool fallaGuardar = false;
   Map<String, dynamic>? campos;
+
+  @override
+  Future<Either<Failure, String>> subirArchivoDocumental(PlatformFile f, String ticketId, String sub) =>
+      _documento(f, sub);
+
+  @override
+  Future<Either<Failure, String>> subirDocumentoComercial(String ticketId, PlatformFile f, String tipo) =>
+      _documento(f, tipo);
+
+  int _aLaVez = 0, maximoALaVez = 0;
+
+  /// Los primeros tardan más: terminan en otro orden.
+  Future<Either<Failure, String>> _documento(PlatformFile f, String carpeta) async {
+    if (++_aLaVez > maximoALaVez) maximoALaVez = _aLaVez;
+    await Future<void>.delayed(Duration(milliseconds: 12 - f.size));
+    _aLaVez--;
+    return f.name == fotoQueFalla ? const Left(NetworkFailure('sin red')) : Right('https://$carpeta/${f.name}');
+  }
+
+  @override
+  Future<Either<Failure, void>> guardarEvaluacionTecnicaConReservaStock({
+    required TicketEntity ticket,
+    required List<Map<String, dynamic>> itemsAReservar,
+  }) async {
+    base[ticket.id] = ticket;
+    return const Right(null);
+  }
+
+  @override
+  Future<Either<Failure, void>> actualizarCamposConGuardaEstado({
+    required String ticketId,
+    required Map<String, dynamic> campos,
+    required List<String> estadosPermitidos,
+  }) async {
+    this.campos = campos;
+    return const Right(null);
+  }
 
   @override
   Future<Either<Failure, TicketEntity>> crearTicket(TicketEntity t) async {
@@ -121,8 +164,8 @@ TicketBloc _bloc(_Repo repo, {bool actaEnServidor = false}) => TicketBloc(
       subirActaPdfUseCase: SubirActaPdfUseCase(repo),
       generarActaPdfUseCase: GenerarActaPdfUseCase(repo),
       notificarYGenerarActaUseCase: _NotificarYGenerarActaUseCase(),
-      subirDocumentoEvaluacionUseCase: _SubirDocumentoEvaluacionUseCase(),
-      subirDocumentoComercialUseCase: _SubirDocumentoComercialUseCase(),
+      subirDocumentoEvaluacionUseCase: SubirDocumentoEvaluacionUseCase(repo),
+      subirDocumentoComercialUseCase: SubirDocumentoComercialUseCase(repo),
       subirOrdenVentaUseCase: _SubirOrdenVentaUseCase(),
       subirOrdenCompraUseCase: _SubirOrdenCompraUseCase(),
       finalizarEvaluacionVentaRepuesto: _FinalizarEvaluacionVentaRepuestoUseCase(),
@@ -309,5 +352,175 @@ void main() {
     expect(repo.campos!.keys, ['solicitudActa']);
     expect((repo.campos!['solicitudActa'] as Map)['fotosUrls'], leido.solicitudActa!.fotosUrls);
     expect((repo.campos!['solicitudActa'] as Map)['id'], isNot(id));
+  });
+
+  group('Archivos juntos', () {
+    PlatformFile archivo(String nombre, int n) => PlatformFile(name: nombre, size: n, bytes: Uint8List(1));
+
+    ProcesarEvaluacionDocumentalEvent evaluacion(TicketEntity t) => ProcesarEvaluacionDocumentalEvent(
+          ticket: t,
+          proformaExcel: archivo('p.xlsx', 1),
+          documentosPdf: [archivo('d1.pdf', 2), archivo('d2.pdf', 3)],
+          documentosPdfGarantia: [archivo('ov.pdf', 4)],
+          documentoRevisionAntigua: archivo('antigua.pdf', 5),
+          observacion: 'x',
+          nombreUsuario: 'Ana',
+          rolUsuario: 'TECNICO',
+          numeroOVGarantia: null,
+          actividadesSeleccionadas: [
+            for (final (codigo, fotos) in [('a', 2), ('b', 0), ('c', 1)])
+              ActividadEvaluacionSeleccionada(
+                actividad: ActividadCatalogoEntity(id: codigo, codigo: codigo, nombre: codigo, equipo: 'x', esVariable: false),
+                horasHombre: 1,
+                observacion: 'o',
+                fotos: [for (var i = 1; i <= fotos; i++) _foto('$codigo$i.jpg')],
+              ),
+          ],
+        );
+
+    test('Evaluación: suben a la vez y cada URL queda en su campo y carpeta', () async {
+      final repo = _Repo();
+      final bloc = _bloc(repo);
+      await _enviar(bloc, _crear());
+      final mensajes = <String>[];
+      final s = await _enviar(bloc, evaluacion(repo.base['REQ-1']!), mensajes: mensajes);
+      expect(s.status, TicketStatus.operationSuccess);
+      final e = repo.base['REQ-1']!.evaluacionTecnica!;
+      expect(e.urlProformaExcel, 'https://evaluaciones/proformas/p.xlsx');
+      expect(e.urlsAdjuntosPdf, ['https://evaluaciones/generales/d1.pdf', 'https://evaluaciones/generales/d2.pdf']);
+      expect(e.urlsAdjuntosPdfGarantia, ['https://evaluaciones/garantias/ov.pdf']);
+      expect(e.urlPdfRevisionTecnicaAntigua, 'https://evaluaciones/revision_antigua/antigua.pdf');
+      expect(e.actividades.map((a) => a.fotosUrls), [[_url('REQ-1', 'a1.jpg'), _url('REQ-1', 'a2.jpg')], isEmpty, [_url('REQ-1', 'c1.jpg')]]);
+      expect(repo.maximoALaVez, 3);
+      expect(mensajes, contains('Subiendo archivos: 3 de 8...'));
+    });
+
+    test('Evaluación: si uno falla no se guarda nada y dice cuál', () async {
+      for (final falla in ['p.xlsx', 'antigua.pdf', 'c1.jpg']) {
+        final repo = _Repo();
+        final bloc = _bloc(repo);
+        await _enviar(bloc, _crear());
+        repo.fotoQueFalla = falla;
+        final s = await _enviar(bloc, evaluacion(repo.base['REQ-1']!));
+        expect(s.status, TicketStatus.error);
+        expect(s.message, allOf(contains('"$falla"'), contains('No se guardó nada')));
+        expect(repo.base['REQ-1']!.evaluacionTecnica, isNull);
+      }
+    });
+
+    test('Cotización: PDF y Excel juntos, cada uno en su lista; si uno falla no se guarda', () async {
+      final repo = _Repo();
+      final bloc = _bloc(repo);
+      await _enviar(bloc, _crear());
+      final cotizar = ProcesarCotizacionEvent(
+        ticket: repo.base['REQ-1']!,
+        archivosPdf: [archivo('1.pdf', 1), archivo('2.pdf', 2)],
+        archivosExcel: [archivo('1.xlsx', 3)],
+        observacion: '',
+        nombreUsuario: 'Ana',
+        rolUsuario: 'COMERCIAL',
+      );
+      repo.fotoQueFalla = '1.xlsx';
+      final mal = await _enviar(bloc, cotizar);
+      expect([mal.status, mal.message.contains('"1.xlsx"')], [TicketStatus.error, true]);
+      expect(repo.campos, isNull);
+      repo.fotoQueFalla = null;
+      expect((await _enviar(bloc, cotizar)).status, TicketStatus.operationSuccess);
+      final p = repo.campos!['proforma'] as Map;
+      expect(p['pdfUrls'], ['https://proforma_pdf/1.pdf', 'https://proforma_pdf/2.pdf']);
+      expect(p['excelUrls'], ['https://proforma_excel/1.xlsx']);
+    });
+  });
+
+  group('Informe de Evaluación Técnica', () {
+    ActividadEvaluacionSeleccionada act(String codigo, int fotos, {String obs = ''}) => ActividadEvaluacionSeleccionada(
+          actividad: ActividadCatalogoEntity(
+              id: codigo, codigo: codigo, nombre: 'Cambio de $codigo', equipo: 'Caracol', esVariable: false, incluye: 'Incluye: 1 EJE.'),
+          horasHombre: 2,
+          observacion: obs,
+          fotos: [for (var i = 1; i <= fotos; i++) _foto('$codigo$i.jpg')],
+        );
+
+    Future<(_Repo, TicketEntity, List<String>)> evaluar({required bool servidor}) async {
+      final repo = _Repo();
+      final bloc = _bloc(repo);
+      await _enviar(bloc, _crear());
+      final mensajes = <String>[];
+      final s = await _enviar(
+          bloc,
+          ProcesarEvaluacionDocumentalEvent(
+            ticket: repo.base['REQ-1']!,
+            proformaExcel: PlatformFile(name: 's.xlsx', size: 1, bytes: Uint8List(1)),
+            documentosPdf: [if (!servidor) PlatformFile(name: 'informe.pdf', size: 1, bytes: Uint8List(1))],
+            observacion: 'x',
+            nombreUsuario: 'Ana',
+            rolUsuario: 'TECNICO',
+            documentosPdfGarantia: null,
+            numeroOVGarantia: null,
+            actividadesSeleccionadas: [act('a', 4, obs: 'Eje roto'), act('b', 1)],
+            pedirInformeAlServidor: servidor,
+          ),
+          mensajes: mensajes);
+      expect(s.status, TicketStatus.operationSuccess);
+      return (repo, repo.base['REQ-1']!, mensajes);
+    }
+
+    test('Apagado: el PDF del teléfono, como siempre', () async {
+      final (_, t, _) = await evaluar(servidor: false);
+      expect(t.evaluacionTecnica!.urlsAdjuntosPdf, ['https://evaluaciones/generales/informe.pdf']);
+      expect([t.solicitudInforme, t.informeEnProceso], [null, false]);
+      expect(TicketModel.fromEntity(t).toJson().containsKey('solicitudInforme'), isFalse);
+    });
+
+    test('Encendido: sin PDF, deja el pedido con las fotos en orden; ida y vuelta; volver a pedirlo', () async {
+      final (repo, t, mensajes) = await evaluar(servidor: true);
+      expect(mensajes, contains('Subiendo archivos: 3 de 6...'));
+      expect(t.evaluacionTecnica!.urlsAdjuntosPdf, isEmpty);
+      expect(t.informeEnProceso, isTrue);
+      final s = t.solicitudInforme!;
+      expect([for (final h in s.hallazgos) (h.texto, h.fotosUrls.length)], [('Eje roto', 4), ('Cambio de b', 1)]);
+      expect(s.hallazgos.first.fotosUrls, [for (var i = 1; i <= 4; i++) _url('REQ-1', 'a$i.jpg')]);
+      expect(s.actividades.map((a) => (a.nombre, a.incluye)), [('CAMBIO DE A', 'Incluye: 1 EJE.'), ('CAMBIO DE B', 'Incluye: 1 EJE.')]);
+      expect([s.firma, s.nota], ['Ing. Ana', InformeTecnicoService.notaDaniosOcultos]);
+
+      final json = TicketModel.fromEntity(t).toJson()..['informeServidor'] = {'solicitud': s.id, 'estado': 'error'};
+      final leido = TicketModel.fromJson(json);
+      expect(leido.solicitudInforme, s);
+      expect([leido.estadoInformeServidor, leido.informeEnProceso], ['error', true]);
+      expect(leido.toJson().containsKey('informeServidor'), isFalse, reason: 'es solo del servidor');
+      json['informeServidor'] = {'solicitud': 'otra', 'estado': 'listo'};
+      expect(TicketModel.fromJson(json).estadoInformeServidor, isNull);
+
+      await SolicitarInformeServidorUseCase(repo)(leido, ahora: DateTime(2027));
+      expect(repo.campos, {'solicitudInforme.id': '${DateTime(2027).millisecondsSinceEpoch}'});
+    });
+
+    testWidgets('La revisión muestra los datos y solo arma el PDF si tocan "Ver informe"', (tester) async {
+      var armados = 0;
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: VistaPreviaInformeWidget(
+            informe: GeneradorPdfEvaluacion.informe(
+              ticket: TicketModel.fromJson(const {'id': 'REQ-9', 'clienteId': 'Camaronera Sol', 'equipo': 'Caracol'}),
+              actividadesSeleccionadas: [act('a', 2, obs: 'Eje roto')],
+              nombreTecnico: 'Ana',
+            ),
+            generarPdf: () async {
+              armados++;
+              throw 'prueba';
+            },
+            nombreArchivo: 'x.pdf',
+          ),
+        ),
+      ));
+      expect(find.text('Camaronera Sol'), findsOneWidget);
+      expect(find.text('1. Eje roto'), findsOneWidget);
+      expect(find.text('2 fotos'), findsOneWidget);
+      expect(armados, 0);
+      await tester.tap(find.text('Ver informe'));
+      await tester.pumpAndSettle();
+      expect(armados, 1);
+      expect(find.textContaining('No se pudo armar'), findsOneWidget);
+    });
   });
 }
