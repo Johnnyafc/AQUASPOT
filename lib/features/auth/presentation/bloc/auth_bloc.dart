@@ -82,10 +82,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   Future<void> _onCerrarSesion(CerrarSesionEvent event, Emitter<AuthState> emit) async {
     // 1. PROTOCOLO DE DESENCLAVAMIENTO: Recuperamos el UID antes de destruir el estado
-    if (state is Authenticated) {
-      final operarioEnTurno = (state as Authenticated).usuario;
+    final actual = state;
+    if (actual is Authenticated) {
+      final operarioEnTurno = actual.usuario;
+      if (!event.descartarCambios && await cerrarSesion.hayCambiosSinEnviar()) {
+        emit(CambiosSinEnviar(operarioEnTurno, actual is CambiosSinEnviar ? actual.intento + 1 : 1));
+        return;
+      }
       // Purga de token en Firestore y en la memoria del dispositivo
-      await NotificationService.eliminarToken(operarioEnTurno.uid); 
+      await NotificationService.eliminarToken(operarioEnTurno.uid)
+          .timeout(const Duration(seconds: 5), onTimeout: () {}); // sin red no debe impedir salir
     }
 
     // 2. Iniciamos secuencia de apagado

@@ -5,8 +5,9 @@ import 'package:aquaspot_postventa/features/tickets/domain/constant/catalogo_equ
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:printing/printing.dart';
 
+import '../widgets/acta_servidor_dialog.dart';
+import '../widgets/barra_progreso_tickets_widget.dart';
 import '../../domain/entities/ticket_entity.dart';
 import '../../../../core/enum/ticket_enums.dart';
 
@@ -179,29 +180,21 @@ class _FormularioRecepcionPageState extends State<FormularioRecepcionPage> {
         backgroundColor: const Color(0xFF005A9C),
         foregroundColor: Colors.white,
       ),
+      bottomNavigationBar: const BarraProgresoTicketsWidget(),
       body: BlocConsumer<TicketBloc, TicketState>(
         listenWhen: (previous, current) => previous.status != current.status,
-        listener: (context, state) async { // ⚙️ CRÍTICO: El listener ahora es async
+        listener: (context, state) {
           if (state.status == TicketStatus.error) {
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message), backgroundColor: Colors.red));
           } else if (state.status == TicketStatus.operationSuccess) { 
             BorradorStorageService.eliminarBorrador(
               BorradorStorageService.claveDraftRecepcion(widget.ticket.id),
             );
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Acta registrada exitosamente.'), backgroundColor: Colors.teal));
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Recepción registrada exitosamente.'), backgroundColor: Colors.teal));
             
-            // 🖨️ INTERLOCK DE IMPRESIÓN SINCRONIZADO (Importado de Creación)
-            if (state.pdfBytes != null && state.pdfBytes!.isNotEmpty) {
-                // 🛑 El 'await' detiene el código aquí hasta que el técnico cierre la vista de impresión
-                await Printing.layoutPdf(
-                  onLayout: (format) async => state.pdfBytes!,
-                  name: 'Acta_Recepcion_${widget.ticket.id}.pdf',
-                );
-            }
-            
-            // 🚪 Solo después de imprimir (o cancelar), procedemos con la evacuación de la pantalla
-            if (!context.mounted) return;
-            Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+            // 🖨️ La impresión se abre sin retener a la persona en el formulario.
+            salirConActa(context, state.currentTicket,
+                pdf: state.pdfBytes, nombre: 'Acta_Recepcion_${widget.ticket.id}.pdf');
           }
         },
         builder: (context, state) {

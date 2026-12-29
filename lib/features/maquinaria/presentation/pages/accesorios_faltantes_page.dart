@@ -18,6 +18,8 @@ import 'package:aquaspot_postventa/features/maquinaria/presentation/cubit/acceso
 import 'package:aquaspot_postventa/features/maquinaria/presentation/widgets/estilo_maquinaria.dart';
 
 import '../../../../injection_container.dart' as di;
+import '../../../../core/widgets/buscador_bandeja.dart';
+import '../../domain/services/busqueda_movimientos_service.dart';
 
 class AccesoriosFaltantesPage extends StatelessWidget {
   const AccesoriosFaltantesPage({super.key});
@@ -124,13 +126,17 @@ class _Lista extends StatelessWidget {
       );
     }
     final cubit = context.read<AccesoriosFaltantesCubit>();
-    return LayoutBuilder(
+    return BuscadorBandeja<MovimientoMaquinaria>(
+      items: movimientos,
+      textoDe: BusquedaMovimientosService.texto,
+      ayuda: BusquedaMovimientosService.ayuda,
+      builder: (_, visibles) => LayoutBuilder(
       builder: (context, constraints) => ContenidoCentradoMaquinaria(
         maxWidth: 800,
         child: ListView(
           padding: rellenoPaginaMaquinaria(constraints.maxWidth),
           children: [
-            for (final m in movimientos)
+            for (final m in visibles)
               _Tarjeta(
                 movimiento: m,
                 onTap: () => mostrarDetalleAccesorios(context, cubit, m),
@@ -138,6 +144,7 @@ class _Lista extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 }

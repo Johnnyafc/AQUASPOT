@@ -10,6 +10,7 @@ import 'package:aquaspot_postventa/features/tickets/presentation/widgets/tiempo_
 import 'package:aquaspot_postventa/core/theme/ticket_visual_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../widgets/buscador_tickets.dart';
 // Asegúrese de importar sus modelos, enums y blocs
 
 class BandejaRecepcionGuaboPage extends StatelessWidget {
@@ -63,7 +64,9 @@ class BandejaRecepcionGuaboPage extends StatelessWidget {
                 // =========================================================
                 // 📐 HMI RESPONSIVO (Tablet vs Desktop)
                 // =========================================================
-                return LayoutBuilder(
+                return BuscadorTickets(
+                  tickets: ticketsEnTransito,
+                  builder: (_, ticketsEnTransito) => LayoutBuilder(
                   builder: (context, constraints) {
                     if (constraints.maxWidth > 800) {
                       return _buildGridView(ticketsEnTransito, context);
@@ -71,6 +74,7 @@ class BandejaRecepcionGuaboPage extends StatelessWidget {
                       return _buildListView(ticketsEnTransito, context);
                     }
                   },
+                ),
                 );
               },
             ),

@@ -14,6 +14,8 @@ import '../widgets/tiempo_en_curso_widget.dart';
 import '../../../../core/theme/ticket_visual_theme.dart';
 
 import 'formulario_recepcion_page.dart';
+import '../widgets/buscador_tickets.dart';
+import '../../../../core/widgets/buscador_bandeja.dart';
 
 class BandejaRecepcionPage extends StatefulWidget {
   const BandejaRecepcionPage({super.key});
@@ -132,11 +134,26 @@ class _BandejaRecepcionPageState extends State<BandejaRecepcionPage> {
                     .toList();
 
                 // 🚀 ENRUTAMIENTO HACIA LAS PESTAÑAS (HMI)
-                return TabBarView(
-                  children: [
-                    _buildBandaTickets(incompletos, context), // Carril 1: Pendientes de acción
-                    _buildBandaTickets(completos, context),   // Carril 2: Ya procesados
-                  ],
+                // Un solo buscador para los dos carriles.
+                return BuscadorTickets(
+                  tickets: [...incompletos, ...completos],
+                  avisarSinResultados: false,
+                  builder: (_, visibles) {
+                    final ids = {for (final t in visibles) t.id};
+                    Widget carril(List<TicketEntity> todos) {
+                      final encontrados = todos.where((t) => ids.contains(t.id)).toList();
+                      return todos.isNotEmpty && encontrados.isEmpty
+                          ? const SinResultados(enPestana: true)
+                          : _buildBandaTickets(encontrados, context);
+                    }
+
+                    return TabBarView(
+                      children: [
+                        carril(incompletos), // Carril 1: Pendientes de acción
+                        carril(completos), // Carril 2: Ya procesados
+                      ],
+                    );
+                  },
                 );
               }
 
@@ -207,8 +224,8 @@ class _BandejaRecepcionPageState extends State<BandejaRecepcionPage> {
                       // datos distintos — se muestran ambos.
                       Text(
                         'Equipo: ${ticket.equipo.name.toUpperCase()} • Marca: ${ticket.marca.toUpperCase()}'
-                        '${ticket.clienteId.trim().isNotEmpty ? '\nCliente: ${ticket.clienteId}' : ''}'
-                        '\nContacto: ${ticket.nombreContacto}',
+                        '${!ticket.esMantenimientoInterno && ticket.clienteId.trim().isNotEmpty ? '\nCliente: ${ticket.clienteId}' : ''}'
+                        '${ticket.esMantenimientoInterno ? '' : '\nContacto: ${ticket.nombreContacto}'}',
                       ),
                       const SizedBox(height: 4),
                       TiempoEnCursoWidget(

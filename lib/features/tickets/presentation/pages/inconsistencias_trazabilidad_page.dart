@@ -15,6 +15,8 @@ import '../bloc/ticket_bloc.dart';
 import '../bloc/ticket_event.dart';
 import '../bloc/ticket_state.dart';
 import 'detalle_ticket_page.dart';
+import '../../domain/services/busqueda_tickets_service.dart';
+import '../../../../core/widgets/buscador_bandeja.dart';
 
 class InconsistenciasTrazabilidadPage extends StatefulWidget {
   const InconsistenciasTrazabilidadPage({super.key});
@@ -83,7 +85,11 @@ class _InconsistenciasTrazabilidadPageState extends State<InconsistenciasTrazabi
             return const Center(child: CircularProgressIndicator());
           }
 
-          return ListView(
+          return BuscadorBandeja<InconsistenciaTicket>(
+            items: visibles,
+            textoDe: (i) => '${i.regla} ${i.detalle} ${BusquedaTicketsService.texto(porId[i.ticketId]!)}',
+            ayuda: BusquedaTicketsService.ayuda(const []),
+            builder: (_, encontradas) => ListView(
             padding: const EdgeInsets.all(16),
             children: [
               Text(
@@ -108,9 +114,10 @@ class _InconsistenciasTrazabilidadPageState extends State<InconsistenciasTrazabi
                   ],
                 ),
                 const SizedBox(height: 10),
-                for (final i in visibles) _fila(i, porId[i.ticketId]!),
+                for (final i in encontradas) _fila(i, porId[i.ticketId]!),
               ],
             ],
+          ),
           );
         },
       ),

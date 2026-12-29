@@ -1,3 +1,4 @@
+import '../../domain/entities/solicitud_acta_entity.dart';
 import '../../domain/entities/cambio_material_entity.dart';
 import 'tiempos_operativos_model.dart';
 import 'item_despacho_bodega_model.dart';
@@ -75,6 +76,8 @@ class TicketModel extends TicketEntity {
     super.rondaDiagnosticoFallas = 0,
     super.urlInformeTecnico,
     super.urlCheckLiberacion,
+    super.solicitudActa,
+    super.estadoActaServidor,
     super.ordenesRecepcion = const [],
     super.materialesValidadosEnTaller = false,
     super.supervisorValidoMateriales,
@@ -212,6 +215,8 @@ class TicketModel extends TicketEntity {
           : const [],
       urlInformeTecnico: json['urlInformeTecnico'] as String?,
       urlCheckLiberacion: json['urlCheckLiberacion'] as String?,
+      solicitudActa: _solicitudActa(json['solicitudActa']),
+      estadoActaServidor: _estadoActa(json),
       ordenesRecepcion: json['ordenesRecepcion'] != null
           ? (json['ordenesRecepcion'] as List)
               .map((e) => OrdenRecepcionRepuestosModel.fromJson(Map<String, dynamic>.from(e as Map)))
@@ -326,6 +331,8 @@ class TicketModel extends TicketEntity {
       rondaDiagnosticoFallas: entity.rondaDiagnosticoFallas,
       urlInformeTecnico: entity.urlInformeTecnico,
       urlCheckLiberacion: entity.urlCheckLiberacion,
+      solicitudActa: entity.solicitudActa,
+      estadoActaServidor: entity.estadoActaServidor,
       ordenesRecepcion: entity.ordenesRecepcion,
       materialesValidadosEnTaller: entity.materialesValidadosEnTaller,
       supervisorValidoMateriales: entity.supervisorValidoMateriales,
@@ -347,6 +354,21 @@ class TicketModel extends TicketEntity {
     );
 
   }
+
+  /// Resultado del servidor para el último pedido (null si aún no responde).
+  static String? _estadoActa(Map<String, dynamic> json) {
+    final servidor = json['actaServidor'], pedido = json['solicitudActa'];
+    if (servidor is! Map || pedido is! Map || servidor['solicitud'] != pedido['id']) return null;
+    return servidor['estado'] as String?;
+  }
+
+  static SolicitudActaEntity? _solicitudActa(Object? dato) => dato is Map && dato['id'] is String
+      ? SolicitudActaEntity(
+          id: dato['id'] as String,
+          fecha: '${dato['fecha'] ?? ''}',
+          fotosUrls: [for (final u in (dato['fotosUrls'] as List? ?? const [])) '$u'],
+        )
+      : null;
 
   Map<String, dynamic> toJson() {
     return {
@@ -436,6 +458,13 @@ class TicketModel extends TicketEntity {
       if (rondaDiagnosticoFallas > 0) 'rondaDiagnosticoFallas': rondaDiagnosticoFallas,
       'urlInformeTecnico': urlInformeTecnico,
       'urlCheckLiberacion': urlCheckLiberacion,
+      // 'actaServidor' no se escribe nunca desde la app: es del servidor.
+      if (solicitudActa != null)
+        'solicitudActa': {
+          'id': solicitudActa!.id,
+          'fecha': solicitudActa!.fecha,
+          'fotosUrls': solicitudActa!.fotosUrls,
+        },
       'ordenesRecepcion': ordenesRecepcion.map((e) {
         if (e is OrdenRecepcionRepuestosModel) return e.toJson();
         return OrdenRecepcionRepuestosModel.fromEntity(e).toJson();

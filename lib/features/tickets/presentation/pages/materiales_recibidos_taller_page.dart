@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:aquaspot_postventa/core/services/lectura_servidor.dart';
 import '../../../../core/enum/segmento_operativo.dart';
 import '../../data/models/ticket_model.dart';
 import '../../domain/entities/ticket_entity.dart';
@@ -187,7 +188,7 @@ class MaterialesRecibidosTallerPage extends StatelessWidget {
           stream: FirebaseFirestore.instance
               .collection('tickets')
               .doc(ticket.id)
-              .snapshots(),
+              .snapshotsDeServidor(),
           builder: (context, snapshot) {
             TicketEntity liveTicket;
             if (snapshot.hasData && snapshot.data != null && snapshot.data!.exists) {

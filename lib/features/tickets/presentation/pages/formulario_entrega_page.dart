@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:file_picker/file_picker.dart' as fp;
 import 'package:url_launcher/url_launcher.dart'; 
-import '../../../../core/enum/segmento_operativo.dart';
 import '../../../../core/enum/ticket_enums.dart'; 
 import '../../domain/entities/ticket_entity.dart';
+import '../../domain/services/bandejas_proceso_service.dart';
+import '../../domain/services/flujo_venta_repuesto_service.dart';
 import '../bloc/ticket_bloc.dart';
 import '../bloc/ticket_event.dart';
 import '../bloc/ticket_state.dart';
@@ -22,11 +23,56 @@ class FormularioEntregaPage extends StatefulWidget {
   State<FormularioEntregaPage> createState() => _FormularioEntregaPageState();
 }
 
+enum _Documento { guia, factura }
+
 class _FormularioEntregaPageState extends State<FormularioEntregaPage> {
   final TextEditingController _observacionController = TextEditingController();
   
   fp.PlatformFile? _guiaRemision;
   fp.PlatformFile? _factura;
+
+  /// El requerimiento tal como está ahora: cambia al guardar un documento y con
+  /// lo que hagan otros. Guardar con el de apertura borraría lo ya subido.
+  late TicketEntity _ticket = _vigente(context.read<TicketBloc>().state, widget.ticket);
+
+  /// Documento que se está subiendo desde esta pantalla.
+  _Documento? _subiendo;
+
+  static TicketEntity _vigente(TicketState state, TicketEntity actual) =>
+      state.historial.where((t) => t.id == actual.id).firstOrNull ?? actual;
+
+  /// El documento quedó guardado: la pantalla sigue en el mismo requerimiento
+  /// para subir el otro, con la observación y el otro adjunto intactos.
+  void _alRegistrar(TicketState state) {
+    final documento = _subiendo;
+    if (documento == null) return;
+    setState(() {
+      _ticket = _vigente(state, state.currentTicket?.id == _ticket.id ? state.currentTicket! : _ticket);
+      _subiendo = null;
+      if (documento == _Documento.guia) {
+        _guiaRemision = null;
+      } else {
+        _factura = null;
+      }
+    });
+    _guardarBorrador();
+    _avisar(_mensajeRegistro(documento, state.message), Colors.green);
+  }
+
+  String _mensajeRegistro(_Documento documento, String mensajeVenta) {
+    if (FlujoVentaRepuestoService.esVenta(_ticket)) return mensajeVenta;
+    final nombre = documento == _Documento.guia ? 'Guía de remisión' : 'Factura';
+    if (_ticket.estadoActual == EstadoTicket.finalizado) return '✅ $nombre registrada. Entrega completa: requerimiento finalizado.';
+    if (!_tiene(_ticket.urlFactura)) return '✅ $nombre registrada. Falta la factura.';
+    if (!_tiene(_ticket.urlGuiaRemision)) return '✅ $nombre registrada. Falta la guía de remisión.';
+    return '✅ $nombre registrada.';
+  }
+
+  static bool _tiene(String? url) => url != null && url.isNotEmpty;
+
+  void _avisar(String mensaje, Color color) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(mensaje), backgroundColor: color));
 
   @override
   void initState() {
@@ -37,7 +83,7 @@ class _FormularioEntregaPageState extends State<FormularioEntregaPage> {
 
   void _guardarBorrador() {
     BorradorStorageService.guardarBorrador(
-      clave: BorradorStorageService.claveDraftEntrega(widget.ticket.id),
+      clave: BorradorStorageService.claveDraftEntrega(_ticket.id),
       datos: {
         'observacion': _observacionController.text,
         'guiaPath': _guiaRemision?.path,
@@ -48,7 +94,7 @@ class _FormularioEntregaPageState extends State<FormularioEntregaPage> {
 
   Future<void> _cargarBorradorLocal() async {
     final draft = await BorradorStorageService.obtenerBorrador(
-      BorradorStorageService.claveDraftEntrega(widget.ticket.id),
+      BorradorStorageService.claveDraftEntrega(_ticket.id),
     );
     if (draft != null && mounted) {
       setState(() {
@@ -140,11 +186,12 @@ class _FormularioEntregaPageState extends State<FormularioEntregaPage> {
   }
 
   void _ejecutarDespachoGuia() {
-    if (_guiaRemision == null) return;
+    if (_guiaRemision == null || _subiendo != null) return;
+    setState(() => _subiendo = _Documento.guia);
     final operador = _obtenerDatosOperador();
     context.read<TicketBloc>().add(
       ProcesarEntregaGuiaEvent(
-        ticket: widget.ticket,
+        ticket: _ticket,
         guiaRemision: _guiaRemision!,
         observacion: _observacionController.text.trim(),
         nombreUsuario: operador['nombre']!,
@@ -154,11 +201,12 @@ class _FormularioEntregaPageState extends State<FormularioEntregaPage> {
   }
 
   void _ejecutarDespachoFactura() {
-    if (_factura == null) return;
+    if (_factura == null || _subiendo != null) return;
+    setState(() => _subiendo = _Documento.factura);
     final operador = _obtenerDatosOperador();
     context.read<TicketBloc>().add(
       ProcesarEntregaFacturaEvent(
-        ticket: widget.ticket,
+        ticket: _ticket,
         factura: _factura!,
         observacion: _observacionController.text.trim(),
         nombreUsuario: operador['nombre']!,
@@ -185,35 +233,37 @@ class _FormularioEntregaPageState extends State<FormularioEntregaPage> {
   @override
   Widget build(BuildContext context) {
     // 🧠 LECTURA DE SENSORES ESTÁTICOS
-    final bool tieneGuiaBD = widget.ticket.urlGuiaRemision != null && widget.ticket.urlGuiaRemision!.isNotEmpty;
-    final bool tieneFacturaBD = widget.ticket.urlFactura != null && widget.ticket.urlFactura!.isNotEmpty;
+    final bool tieneGuiaBD = _tiene(_ticket.urlGuiaRemision);
+    final bool tieneFacturaBD = _tiene(_ticket.urlFactura);
+    // Finalizado o anulado (aquí o por otra persona): ya no se cambian documentos.
+    final bool abierta = BandejasProcesoService.entregaAbierta(_ticket);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Despacho: ${widget.ticket.id}'),
+        title: Text('Despacho: ${_ticket.id}'),
         backgroundColor: const Color(0xFF005A9C),
         foregroundColor: Colors.white,
       ),
       body: BlocListener<TicketBloc, TicketState>(
+        listener: (context, state) {
+          final vigente = _vigente(state, _ticket);
+          if (!identical(vigente, _ticket)) setState(() => _ticket = vigente);
+        },
+        child: BlocListener<TicketBloc, TicketState>(
         listenWhen: TicketState.esCambioPropio,
         listener: (context, state) {
           if (state.status == TicketStatus.operationSuccess) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('✅ Transmisión completada y registrada.'), backgroundColor: Colors.green)
-            );
-            context.read<TicketBloc>().add(const ObtenerHistorialTicketsEvent(segmento: SegmentoOperativo.ninguno));
-            Navigator.pop(context);
+            _alRegistrar(state);
           } else if (state.status == TicketStatus.error) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message), backgroundColor: Colors.red)
-            );
+            setState(() => _subiendo = null);
+            _avisar(state.message, Colors.red);
           }
         },
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: ListView(
             children: [
-              TarjetaNoRequiereComprasWidget(ticket: widget.ticket),
+              TarjetaNoRequiereComprasWidget(ticket: _ticket),
               Card(
                 elevation: 2,
                 color: Colors.blueGrey.shade50,
@@ -224,15 +274,15 @@ class _FormularioEntregaPageState extends State<FormularioEntregaPage> {
                     children: [
                       const Text('Datos de Salida', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                       const Divider(),
-                      _buildFilaDato(context, 'Ticket:', widget.ticket.id),
-                      _buildFilaDato(context, 'Numero de serie:', '${widget.ticket.numeroSerie}'),
-                      _buildFilaDato(context, 'Marca:', '${widget.ticket.marca}'),
-                      _buildFilaDato(context, 'Equipo:', widget.ticket.equipo.name.toUpperCase()),
-                      _buildFilaDato(context, 'Cliente:', widget.ticket.clienteId),
+                      _buildFilaDato(context, 'Ticket:', _ticket.id),
+                      _buildFilaDato(context, 'Numero de serie:', '${_ticket.numeroSerie}'),
+                      _buildFilaDato(context, 'Marca:', '${_ticket.marca}'),
+                      _buildFilaDato(context, 'Equipo:', _ticket.equipo.name.toUpperCase()),
+                      if (!_ticket.esMantenimientoInterno) _buildFilaDato(context, 'Cliente:', _ticket.clienteId),
                       _buildFilaDato(
                         context,
                         'Estación Actual:',
-                        widget.ticket.estadoActual.name.toUpperCase(),
+                        _ticket.estadoActual.name.toUpperCase(),
                         style: TextStyle(color: Colors.blueGrey.shade800, fontWeight: FontWeight.bold),
                       ),
                     ],
@@ -244,7 +294,7 @@ class _FormularioEntregaPageState extends State<FormularioEntregaPage> {
               // ==========================================
               // 🚨 BALIZA: SE FACTURA COMO GARANTÍA
               // ==========================================
-              if (widget.ticket.esGarantia == true)
+              if (_ticket.esGarantia == true)
                 Container(
                   margin: const EdgeInsets.only(bottom: 20),
                   padding: const EdgeInsets.all(16),
@@ -270,7 +320,7 @@ class _FormularioEntregaPageState extends State<FormularioEntregaPage> {
               // ==========================================
               // 📎 ADJUNTO: ORDEN DE VENTA
               // ==========================================
-              if (widget.ticket.codigoOrdenVenta.isNotEmpty)
+              if (_ticket.codigoOrdenVenta.isNotEmpty)
                 Container(
                   margin: const EdgeInsets.only(bottom: 20),
                   decoration: BoxDecoration(
@@ -290,8 +340,24 @@ class _FormularioEntregaPageState extends State<FormularioEntregaPage> {
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       ),
-                      onPressed: () => _abrirEnlaceBD(widget.ticket.codigoOrdenVenta.first),
+                      onPressed: () => _abrirEnlaceBD(_ticket.codigoOrdenVenta.first),
                     ),
+                  ),
+                ),
+
+              if (!abierta)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 16),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: _ticket.estadoActual == EstadoTicket.finalizado ? Colors.green.shade50 : Colors.red.shade50,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    _ticket.estadoActual == EstadoTicket.finalizado
+                        ? 'Entrega completa: el requerimiento está finalizado.'
+                        : 'Este requerimiento está anulado: no admite documentos de entrega.',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
 
@@ -300,7 +366,7 @@ class _FormularioEntregaPageState extends State<FormularioEntregaPage> {
 
               BlocBuilder<TicketBloc, TicketState>(
                 builder: (context, state) {
-                  final bool procesando = state.status == TicketStatus.loading;
+                  final bool procesando = _subiendo != null || state.status == TicketStatus.loading;
                   
                   final bool tieneGuiaRAM = _guiaRemision != null;
                   final bool tieneFacturaRAM = _factura != null;
@@ -335,7 +401,7 @@ class _FormularioEntregaPageState extends State<FormularioEntregaPage> {
                                     IconButton(
                                       icon: const Icon(Icons.remove_red_eye, color: Colors.blue),
                                       tooltip: 'Ver documento guardado',
-                                      onPressed: () => _abrirEnlaceBD(widget.ticket.urlGuiaRemision!),
+                                      onPressed: () => _abrirEnlaceBD(_ticket.urlGuiaRemision!),
                                     ),
                                   if (tieneGuiaRAM)
                                     IconButton(
@@ -343,7 +409,7 @@ class _FormularioEntregaPageState extends State<FormularioEntregaPage> {
                                       tooltip: 'Descartar reemplazo',
                                       onPressed: procesando ? null : _eliminarGuia
                                     )
-                                  else
+                                  else if (abierta)
                                     ElevatedButton.icon(
                                       onPressed: procesando ? null : _seleccionarGuia, 
                                       icon: Icon(tieneGuiaBD ? Icons.autorenew : Icons.upload_file), 
@@ -352,7 +418,7 @@ class _FormularioEntregaPageState extends State<FormularioEntregaPage> {
                                 ],
                               ),
                             ),
-                            if (tieneGuiaRAM) ...[
+                            if (tieneGuiaRAM && abierta) ...[
                               const Divider(height: 1),
                               Padding(
                                 padding: const EdgeInsets.all(8.0),
@@ -402,7 +468,7 @@ class _FormularioEntregaPageState extends State<FormularioEntregaPage> {
                                     IconButton(
                                       icon: const Icon(Icons.remove_red_eye, color: Colors.blue),
                                       tooltip: 'Ver documento guardado',
-                                      onPressed: () => _abrirEnlaceBD(widget.ticket.urlFactura!),
+                                      onPressed: () => _abrirEnlaceBD(_ticket.urlFactura!),
                                     ),
                                   if (tieneFacturaRAM)
                                     IconButton(
@@ -410,7 +476,7 @@ class _FormularioEntregaPageState extends State<FormularioEntregaPage> {
                                       tooltip: 'Descartar reemplazo',
                                       onPressed: procesando ? null : _eliminarFactura
                                     )
-                                  else
+                                  else if (abierta)
                                     ElevatedButton.icon(
                                       onPressed: procesando ? null : _seleccionarFactura, 
                                       icon: Icon(tieneFacturaBD ? Icons.autorenew : Icons.upload_file), 
@@ -419,7 +485,7 @@ class _FormularioEntregaPageState extends State<FormularioEntregaPage> {
                                 ],
                               ),
                             ),
-                            if (tieneFacturaRAM) ...[
+                            if (tieneFacturaRAM && abierta) ...[
                               const Divider(height: 1),
                               Padding(
                                 padding: const EdgeInsets.all(8.0),
@@ -460,6 +526,7 @@ class _FormularioEntregaPageState extends State<FormularioEntregaPage> {
               const SizedBox(height: 30),
             ],
           ),
+        ),
         ),
       ),
     );

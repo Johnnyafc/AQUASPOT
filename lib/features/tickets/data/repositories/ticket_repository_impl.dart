@@ -2,6 +2,7 @@
 
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:aquaspot_postventa/core/services/lectura_servidor.dart';
 import 'package:dartz/dartz.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
@@ -59,7 +60,7 @@ TicketRepositoryImpl({
     return FirebaseFirestore.instance
         .collection('tickets')
         .doc(ticketId)
-        .snapshots()
+        .snapshotsDeServidor()
         .map((snapshot) {
           if (!snapshot.exists || snapshot.data() == null) return null;
           // Extraemos estrictamente la variable de estado inyectada por el motor Node.js

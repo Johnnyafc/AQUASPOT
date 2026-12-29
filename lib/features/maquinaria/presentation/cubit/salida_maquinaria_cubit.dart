@@ -527,6 +527,10 @@ class SalidaMaquinariaCubit extends Cubit<SalidaMaquinariaState> {
       ultimoHorometro: state.ultimoHorometro,
       usuario: usuario,
       referencia: state.referencia,
+      alAvanzar: (subidos, total) {
+        if (isClosed) return;
+        emit(state.copyWith(mensajeEnvio: 'Subiendo archivos: $subidos de $total...'));
+      },
     );
     if (isClosed) return;
     resultado.fold(
@@ -534,7 +538,7 @@ class SalidaMaquinariaCubit extends Cubit<SalidaMaquinariaState> {
       (movimiento) {
         // Ya está registrado: el borrador no debe volver a recuperarse.
         _borradorActivo = false;
-        emit(state.copyWith(envio: Envio.exito, registrado: movimiento));
+        emit(state.copyWith(envio: Envio.exito, mensajeEnvio: '', registrado: movimiento));
       },
     );
     if (resultado.isRight()) await _terminarBorrador();

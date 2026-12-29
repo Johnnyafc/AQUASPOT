@@ -19,6 +19,7 @@ import 'evaluacion_tecnica_page.dart';
 import 'evaluacion_venta_repuesto_page.dart';
 import '../../../../core/theme/ticket_visual_theme.dart';
 import '../../domain/services/visibilidad_segmento_service.dart';
+import '../widgets/buscador_tickets.dart';
 
 /// Evaluaciones técnicas pendientes de un grupo: requerimientos u OT
 /// (GrupoRequerimientoService), cada uno en su tarjeta del menú.
@@ -109,7 +110,9 @@ class _BandejaEvaluacionesPageState extends State<BandejaEvaluacionesPage> {
               return const Center(child: Text("Bandeja vacía. Todo al día.", style: TextStyle(color: Colors.grey)));
             }
 
-            return ListView.builder(
+            return BuscadorTickets(
+              tickets: pendientes,
+              builder: (_, pendientes) => ListView.builder(
               padding: const EdgeInsets.all(12),
               itemCount: pendientes.length,
               itemBuilder: (context, index) {
@@ -176,6 +179,7 @@ class _BandejaEvaluacionesPageState extends State<BandejaEvaluacionesPage> {
                   ),
                 );
               },
+            ),
             );
           }
           

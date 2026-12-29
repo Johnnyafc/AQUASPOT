@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/utils/marca_unica.dart';
 import '../../../../core/errors/exceptions.dart';
 import 'storage_remote_datasource.dart';
 import 'dart:typed_data';
@@ -17,7 +18,7 @@ class StorageRemoteDataSourceImpl implements StorageRemoteDataSource {
       final Uint8List bytes = await file.readAsBytes();
       
       // 2. Generamos el nombre del archivo
-      final fileName = '${DateTime.now().millisecondsSinceEpoch}_${file.name}';
+      final fileName = '${MarcaUnica.siguiente()}_${file.name}';
       final ref = storage.ref().child('tickets/$ticketId/evidencia/$fileName');
 
       // 3. Subimos los bytes directamente (putData es la clave aquí)
@@ -43,7 +44,7 @@ class StorageRemoteDataSourceImpl implements StorageRemoteDataSource {
     required String carpeta,
   }) async {
     try {
-      final ref = storage.ref().child('tickets/$ticketId/$carpeta/${DateTime.now().millisecondsSinceEpoch}_$nombre');
+      final ref = storage.ref().child('tickets/$ticketId/$carpeta/${MarcaUnica.siguiente()}_$nombre');
       final subida = await ref.putData(bytes, SettableMetadata(contentType: _tipoDe(tipoContenido, nombre)));
       return await subida.ref.getDownloadURL();
     } catch (e) {

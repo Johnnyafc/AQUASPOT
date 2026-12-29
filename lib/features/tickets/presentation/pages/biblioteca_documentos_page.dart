@@ -26,6 +26,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../widgets/acta_servidor_dialog.dart';
 import '../../../../core/enum/segmento_operativo.dart';
 import '../../../../core/enum/ticket_enums.dart';
 import '../../../../core/theme/ticket_visual_theme.dart';
@@ -359,7 +360,7 @@ class _BibliotecaDocumentosPageState extends State<BibliotecaDocumentosPage> {
                 final entradas = <MapEntry<TicketEntity, List<_Categoria>>>[];
                 for (final ticket in state.historial) {
                   final categorias = _extraerCategorias(ticket);
-                  if (categorias.isEmpty) continue;
+                  if (categorias.isEmpty && !ticket.actaEnProceso) continue;
                   if (_filtro.isNotEmpty) {
                     if (!_ticketCumpleBusquedaGlobal(ticket, categorias, _filtro)) {
                       continue;
@@ -470,6 +471,14 @@ class _CarpetaTicketPage extends StatelessWidget {
               style: const TextStyle(color: kTicketTextoSecundario, fontSize: 12, fontWeight: FontWeight.w600),
             ),
           ),
+          if (ticket.actaEnProceso)
+            ListTile(
+              leading: const AvatarSuave(color: _kColorCarpeta, icono: Icons.hourglass_top_rounded),
+              title: const Text('Acta de Recepción (PDF)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+              subtitle: const Text('Se está generando. Toque para ver si ya está lista.', style: TextStyle(fontSize: 12)),
+              trailing: const Icon(Icons.chevron_right, color: kTicketIcono),
+              onTap: () => showDialog<void>(context: context, builder: (_) => ActaServidorDialog(ticket)),
+            ),
           Expanded(
             child: ListView.separated(
               padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),

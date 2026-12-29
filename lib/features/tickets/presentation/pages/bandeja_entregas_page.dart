@@ -8,13 +8,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/ticket_bloc.dart';
 import '../bloc/ticket_event.dart';
 import '../bloc/ticket_state.dart'; 
-import '../../../../core/enum/ticket_enums.dart';
 import '../../domain/entities/ticket_entity.dart';
+import '../../domain/services/bandejas_proceso_service.dart';
 import '../widgets/tiempo_en_curso_widget.dart';
 import '../../../../core/theme/ticket_visual_theme.dart';
 
 // 🔌 CONEXIÓN ESTRUCTURAL AL MÓDULO DE DESPACHO
 import 'formulario_entrega_page.dart';
+import '../widgets/buscador_tickets.dart';
 
 class BandejaEntregasPage extends StatefulWidget {
   const BandejaEntregasPage({super.key});
@@ -70,11 +71,24 @@ class _BandejaEntregasPageState extends State<BandejaEntregasPage> {
           ],
         ),
         backgroundColor: const Color(0xFFF4F7F6),
-        body: BlocBuilder<TicketBloc, TicketState>(
+        body: BlocConsumer<TicketBloc, TicketState>(
+          // Con la lista en pantalla, un fallo se avisa sin quitarla. Si el
+          // formulario está abierto encima, el aviso lo da él.
+          listenWhen: TicketState.esCambioPropio,
+          listener: (context, state) {
+            if (state.status == TicketStatus.error &&
+                state.historial.isNotEmpty &&
+                (ModalRoute.of(context)?.isCurrent ?? true)) {
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text(state.message), backgroundColor: Colors.red));
+            }
+          },
           builder: (context, state) {
             
             // 1. ESTADO DE TRABAJO (Lectura de base de datos)
-            if (state.status == TicketStatus.loading) {
+            // Con datos a la vista no se tapa la lista: así, al volver de subir
+            // un documento, la bandeja sigue en la misma posición.
+            if (state.status == TicketStatus.loading && state.historial.isEmpty) {
               return Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -88,7 +102,7 @@ class _BandejaEntregasPageState extends State<BandejaEntregasPage> {
             }
             
             // 2. ESTADO DE ALARMA
-            if (state.status == TicketStatus.error) {
+            if (state.status == TicketStatus.error && state.historial.isEmpty) {
               return Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -108,14 +122,19 @@ class _BandejaEntregasPageState extends State<BandejaEntregasPage> {
             }
 
             // 3. ESTADO DE LECTURA EXITOSA
-            if (state.status == TicketStatus.loaded || state.status == TicketStatus.operationSuccess) {
+            if (state.historial.isNotEmpty ||
+                state.status == TicketStatus.loaded ||
+                state.status == TicketStatus.operationSuccess) {
               
-              // ⚙️ FILTRO ÚNICO: Solo tickets en estado de entrega
+              // ⚙️ FILTRO ÚNICO: todo lo que sigue en curso (sin finalizados ni anulados)
               final entregasPendientes = state.historial
-    .where((t) => t.estadoActual != EstadoTicket.finalizado)
+    .where(BandejasProcesoService.enEntrega)
     .toList();
 
-              return _buildBandaEntregas(entregasPendientes, context);
+              return BuscadorTickets(
+                tickets: entregasPendientes,
+                builder: (_, entregasPendientes) => _buildBandaEntregas(entregasPendientes, context),
+              );
             }
 
             // 4. ESTADO DE REPOSO
@@ -204,8 +223,9 @@ class _BandejaEntregasPageState extends State<BandejaEntregasPage> {
                         Text('📦 Equipo: ${ticket.equipo.name.toUpperCase()} • Marca: ${ticket.marca.toUpperCase()}'),
                         // 🆕 Cliente (empresa/camaronera) y Contacto (persona) son
                         // datos distintos — se muestran ambos.
-                        if (ticket.clienteId.trim().isNotEmpty) Text('🏢 Cliente: ${ticket.clienteId}'),
-                        Text('👤 Contacto: ${ticket.nombreContacto}'),
+                        // Mantenimiento interno: sin cliente ni contacto.
+                        if (!ticket.esMantenimientoInterno && ticket.clienteId.trim().isNotEmpty) Text('🏢 Cliente: ${ticket.clienteId}'),
+                        if (!ticket.esMantenimientoInterno) Text('👤 Contacto: ${ticket.nombreContacto}'),
                         const SizedBox(height: 8),
                         
                         // 🚥 PANELES PILOTO DE ESTADO DOCUMENTAL

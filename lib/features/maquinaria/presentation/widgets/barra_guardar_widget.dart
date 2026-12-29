@@ -18,12 +18,14 @@ class BarraGuardarWidget extends StatelessWidget {
     this.enviando,
     this.onGuardar, {
     super.key,
+    this.avance = '',
   });
 
   final bool puedeGuardar;
   final List<String> faltantes;
   final bool enviando;
   final VoidCallback onGuardar;
+  final String avance; // "Subiendo archivos: 3 de 8..." mientras se envía
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +52,7 @@ class BarraGuardarWidget extends StatelessWidget {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.save_outlined),
-                      label: const Text('Guardar salida'),
+                      label: Text(enviando && avance.isNotEmpty ? avance : 'Guardar salida'),
                     ),
                   )
                 : _AvisoFaltantes(faltantes: faltantes),

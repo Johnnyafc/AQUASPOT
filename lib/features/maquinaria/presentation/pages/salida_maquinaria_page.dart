@@ -284,6 +284,7 @@ class _VistaTarjetas extends StatelessWidget {
           state.faltantes,
           state.envio == Envio.enviando,
           () => _guardarConfirmando(context, state, cubit),
+          avance: state.mensajeEnvio,
         ),
       ],
     );

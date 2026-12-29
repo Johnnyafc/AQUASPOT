@@ -1,5 +1,6 @@
 // lib/features/inventario/data/datasources/inventario_remote_datasource_impl.dart
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:aquaspot_postventa/core/services/lectura_servidor.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../models/item_inventario_model.dart';
 import 'inventario_remote_datasource.dart';
@@ -56,7 +57,7 @@ class InventarioRemoteDataSourceImpl implements InventarioRemoteDataSource {
 
   @override
   Stream<List<ItemInventarioModel>> escucharInventario() {
-    return _coleccion.snapshots().map((snapshot) =>
+    return _coleccion.snapshotsDeServidor().map((snapshot) =>
         snapshot.docs.map((d) => ItemInventarioModel.fromFirestore(d.data())).toList());
   }
 

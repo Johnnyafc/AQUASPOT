@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:file_picker/file_picker.dart' as fp;
 import 'package:image_picker/image_picker.dart';
+import '../widgets/barra_progreso_tickets_widget.dart';
 import '../../../../core/utils/limites_foto.dart';
 
 import 'package:aquaspot_postventa/features/auth/presentation/bloc/auth_bloc.dart';
@@ -900,6 +901,7 @@ class _EvaluacionTecnicaPageState extends State<EvaluacionTecnicaPage> {
           ),
         ],
       ),
+      bottomNavigationBar: const BarraProgresoTicketsWidget(),
       body: BlocConsumer<TicketBloc, TicketState>(
         listenWhen: TicketState.esCambioPropio,
         buildWhen: TicketState.esCambioPropio,

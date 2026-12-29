@@ -15,10 +15,20 @@ class DocTicketVivo {
 /// Arma la lista de tickets con cada aviso de Firestore, volviendo a leer solo
 /// los documentos que cambiaron.
 class ListaTicketsEnVivo {
+  /// Con cuántos requerimientos quedó la última lista que confirmó el servidor
+  /// en este equipo. La copia local se muestra solo si los tiene todos.
+  final int? completosEnCopia;
+
+  /// Avisa cuántos hay cada vez que la lista confirmada cambia de tamaño.
+  final void Function(int cantidad)? alConfirmar;
+
+  ListaTicketsEnVivo({this.completosEnCopia, this.alConfirmar});
+
   final Map<String, TicketModel> _leidos = {};
   final Set<String> _porLeer = {};
   bool _servidorRespondio = false;
   bool _hayCambios = true;
+  int? _confirmados;
 
   /// Devuelve null si no hay nada nuevo que mostrar.
   List<TicketModel>? aplicar({
@@ -52,9 +62,16 @@ class ListaTicketsEnVivo {
     }
 
     // Hasta que responda el servidor, la caché puede traer solo una parte.
-    if (!deCache) _servidorRespondio = true;
-    if (!_servidorRespondio || !_hayCambios) return null;
+    if (!deCache) {
+      _servidorRespondio = true;
+      if (_confirmados != lista.length) alConfirmar?.call(_confirmados = lista.length);
+    }
+    if (!_hayCambios || (!_servidorRespondio && !_copiaCompleta(lista.length))) return null;
     _hayCambios = false;
     return _leidos.values.toList()..sort((a, b) => b.id.compareTo(a.id));
   }
+
+  /// Ni partes, ni cambios sin enviar: en esos casos se espera al servidor.
+  bool _copiaCompleta(int cantidad) =>
+      completosEnCopia != null && completosEnCopia! > 0 && cantidad >= completosEnCopia! && _porLeer.isEmpty;
 }

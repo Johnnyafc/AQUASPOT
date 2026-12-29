@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:aquaspot_postventa/core/services/lectura_servidor.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/services/acceso_temporal_bodega_service.dart';
 import '../../data/models/token_recepcion_externa_model.dart';
@@ -97,7 +98,7 @@ class _RecepcionExternaPageState extends State<RecepcionExternaPage> {
       final ticketSnap = await FirebaseFirestore.instance
           .collection('tickets')
           .doc(tokenModel.ticketId)
-          .get();
+          .get(soloServidor);
 
       if (!ticketSnap.exists || ticketSnap.data() == null) {
         setState(() {

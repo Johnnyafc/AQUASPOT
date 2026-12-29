@@ -15,6 +15,7 @@ import '../widgets/tiempo_en_curso_widget.dart';
 import 'detalle_ticket_page.dart'; // O la página de dictamen de garantía correspondiente
 import '../../../../core/theme/ticket_visual_theme.dart';
 import '../../domain/services/visibilidad_segmento_service.dart';
+import '../widgets/buscador_tickets.dart';
 
 class BandejaRevisionesGarantiasPage extends StatefulWidget {
   const BandejaRevisionesGarantiasPage({super.key});
@@ -91,7 +92,9 @@ class _BandejaRevisionesGarantiasPageState extends State<BandejaRevisionesGarant
               return const Center(child: Text("Bandeja de garantías limpia.", style: TextStyle(color: Colors.grey)));
             }
 
-            return ListView.builder(
+            return BuscadorTickets(
+              tickets: garantiasPendientes,
+              builder: (_, garantiasPendientes) => ListView.builder(
               padding: const EdgeInsets.all(12),
               itemCount: garantiasPendientes.length,
               itemBuilder: (context, index) {
@@ -144,6 +147,7 @@ class _BandejaRevisionesGarantiasPageState extends State<BandejaRevisionesGarant
                   ),
                 );
               },
+            ),
             );
           }
           

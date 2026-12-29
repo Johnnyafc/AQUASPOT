@@ -6,6 +6,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/utils/marca_unica.dart';
 import '../../../clientes/data/models/cliente_model.dart';
 import '../models/ticket_model.dart';
 import '../../../../core/errors/exceptions.dart';
@@ -16,6 +17,8 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'dart:typed_data'; // <-- Ruta de tu nuevo Enum       // <-- Ruta de tu Enum de máquinas
 import '../datasources/lista_tickets_en_vivo.dart';
 import '../datasources/ticket_remote_datasource.dart';
+import '../../../../core/services/copia_local_service.dart';
+import '../../../../core/services/lectura_servidor.dart';
 import '../../domain/services/codigo_requerimiento_service.dart';
 import '../../domain/services/visibilidad_segmento_service.dart';
 import '../../domain/services/costo_desde_inventario_service.dart';
@@ -27,8 +30,9 @@ import '../models/origen_inspeccion_model.dart';
 
 class TicketRemoteDataSourceImpl implements TicketRemoteDataSource {
   final FirebaseFirestore firestore;
+  final CopiaLocalService? copiaLocal;
 
-  TicketRemoteDataSourceImpl({required this.firestore});
+  TicketRemoteDataSourceImpl({required this.firestore, this.copiaLocal});
 
 
  Future<List<ClienteModel>> obtenerClientes() async {
@@ -83,7 +87,7 @@ Future<String> subirOrdenCompra(XFile file, String ticketId) async {
 // --- Motor privado de subida (La lógica es idéntica, solo cambia el destino) ---
 Future<String> _subirA(String carpetaDestino, XFile file, String ticketId) async {
   try {
-    final fileName = '${DateTime.now().millisecondsSinceEpoch}_${file.name}';
+    final fileName = '${MarcaUnica.siguiente()}_${file.name}';
     final ref = FirebaseStorage.instance.ref().child('tickets/$ticketId/$carpetaDestino/$fileName');
 
     final uploadTask = await ref.putData(
@@ -112,7 +116,7 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
   return FirebaseFirestore.instance
       .collection('tickets')
       .doc(ticketId)
-      .snapshots() // <--- Este es el sensor en tiempo real
+      .snapshotsDeServidor() // <--- Este es el sensor en tiempo real
       .map((snapshot) {
         if (!snapshot.exists || snapshot.data() == null) return null;
         
@@ -124,7 +128,7 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
 @override
   Future<String> subirArchivoDocumental(PlatformFile archivo, String ticketId, String subcarpeta) async {
     try {
-      final timestamp = DateTime.now().millisecondsSinceEpoch;
+      final timestamp = MarcaUnica.siguiente();
       // Normalizamos el nombre para evitar caracteres extraños en la URL
       final nombreSeguro = archivo.name.replaceAll(RegExp(r'[^a-zA-Z0-9\.]'), '_');
       final nombreUnico = '${timestamp}_$nombreSeguro';
@@ -268,6 +272,8 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
       }
       // Igual con el check de liberación: una copia abierta antes de subirlo no lo borra.
       if (ticket.urlCheckLiberacion == null) json.remove('urlCheckLiberacion');
+      // Y con el acta, que el servidor escribe después de guardar el ticket.
+      if (ticket.pdfActaUrl == null || ticket.pdfActaUrl!.isEmpty) json.remove('pdfActaUrl');
 
       await firestore.collection('tickets').doc(ticket.id).update(json);
       return ticket;
@@ -334,7 +340,7 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
           .collection('tickets')
           .where('tipoRequerimiento', isEqualTo: TipoRequerimiento.mantenimientoInterno.name)
           .where('numeroSerie', isEqualTo: serie)
-          .get();
+          .get(soloServidor);
       TicketModel? abierta;
       for (final doc in snapshot.docs) {
         final data = doc.data();
@@ -889,7 +895,7 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
     return firestore
         .collection('tickets')
         .where('estadoActual', whereNotIn: const ['anulado', 'finalizado'])
-        .snapshots()
+        .snapshotsDeServidor()
         .map((snap) {
       final List<TicketModel> tickets = [];
       for (final d in snap.docs) {
@@ -910,7 +916,10 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
   // sin él, si el servidor solo confirma lo que había en caché, no avisa.
   @override
   Stream<List<TicketModel>> escucharTickets() {
-    final lista = ListaTicketsEnVivo();
+    final lista = ListaTicketsEnVivo(
+      completosEnCopia: copiaLocal?.requerimientosCompletos,
+      alConfirmar: copiaLocal?.guardarRequerimientosCompletos,
+    );
     return EmuladorFirebase.porIdDescendente(firestore.collection('tickets'))
         .snapshots(includeMetadataChanges: true)
         .map((snap) => lista.aplicar(
@@ -1118,7 +1127,7 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
 @override
   Future<String> subirDocumentoComercial(String ticketId, PlatformFile archivo, String tipoDocumento) async {
     try {
-      final timestamp = DateTime.now().millisecondsSinceEpoch;
+      final timestamp = MarcaUnica.siguiente();
       // Añadimos el tipoDocumento (ej. proforma_pdf) como prefijo para identificar rápido la telemetría
       final nombreUnico = '${tipoDocumento}_${timestamp}_${archivo.name}';
       

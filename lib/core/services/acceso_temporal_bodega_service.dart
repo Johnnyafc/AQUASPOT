@@ -7,6 +7,7 @@ import '../../features/tickets/data/models/evento_auditoria_model.dart';
 import '../../features/tickets/data/models/orden_recepcion_repuestos_model.dart';
 import '../enum/proceso_auditoria.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:aquaspot_postventa/core/services/lectura_servidor.dart';
 import '../../features/tickets/data/models/token_recepcion_externa_model.dart';
 import '../../features/tickets/data/models/ticket_model.dart';
 import '../../features/tickets/domain/entities/orden_recepcion_repuestos_entity.dart';
@@ -103,7 +104,7 @@ class AccesoTemporalBodegaService {
   /// Consulta y valida un token en Firestore
   Future<TokenRecepcionExternaModel?> obtenerToken(String token) async {
     if (token.trim().isEmpty) return null;
-    final doc = await _tokensCol.doc(token.trim()).get();
+    final doc = await _tokensCol.doc(token.trim()).get(soloServidor);
     if (!doc.exists || doc.data() == null) return null;
     return TokenRecepcionExternaModel.fromJson(doc.data()!, docId: doc.id);
   }
@@ -232,7 +233,7 @@ class AccesoTemporalBodegaService {
   /// 🚫 Quema los enlaces aún sin usar de una orden (al anularla), para que
   /// el técnico externo ya no pueda confirmar ni subir fotos con ellos.
   Future<void> quemarTokensDeOrden(String ordenId, {String nota = 'ORDEN ANULADA'}) async {
-    final query = await _tokensCol.where('ordenId', isEqualTo: ordenId).get();
+    final query = await _tokensCol.where('ordenId', isEqualTo: ordenId).get(soloServidor);
     for (final doc in query.docs) {
       if (doc.data()['usado'] == true) continue;
       await doc.reference.update({
@@ -244,7 +245,7 @@ class AccesoTemporalBodegaService {
   }
 
   Future<TokenRecepcionExternaModel?> obtenerTokenValidoParaOrden(String ordenId) async {
-    final query = await _tokensCol.where('ordenId', isEqualTo: ordenId).get();
+    final query = await _tokensCol.where('ordenId', isEqualTo: ordenId).get(soloServidor);
     for (final doc in query.docs) {
       final token = TokenRecepcionExternaModel.fromJson(doc.data(), docId: doc.id);
       if (!token.usado && !token.estaExpirado) {

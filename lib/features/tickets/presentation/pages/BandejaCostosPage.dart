@@ -14,6 +14,7 @@ import 'package:aquaspot_postventa/core/theme/ticket_visual_theme.dart';
 import 'package:aquaspot_postventa/features/tickets/presentation/widgets/resumen_mantenimiento_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../widgets/buscador_tickets.dart';
 
 /// Bandeja de una de las dos tarjetas de Costos (Creación de proyectos /
 /// Creación de códigos): qué va a cada una está en BandejaCostosService.
@@ -67,7 +68,9 @@ class _BandejaCostosPageState extends State<BandejaCostosPage> {
             return const Center(child: Text('Datos cargados, pero el filtro no encontró nada.'));
           }
 
-          return ListView.builder(
+          return BuscadorTickets(
+            tickets: ticketsPendientes,
+            builder: (_, ticketsPendientes) => ListView.builder(
             itemCount: ticketsPendientes.length,
             itemBuilder: (context, index) {
               final ticket = ticketsPendientes[index];
@@ -144,6 +147,7 @@ class _BandejaCostosPageState extends State<BandejaCostosPage> {
                 },
               );
             },
+          ),
           );
         },
       ),

@@ -12,6 +12,9 @@ abstract class AuthRepository {
   
   // Para cuando el operador retire la tarjeta
   Future<Either<Failure, void>> cerrarSesion();
+
+  /// Hay guardados que aún no llegaron al servidor: salir los perdería.
+  Future<bool> hayCambiosSinEnviar();
   Future<Either<Failure, UsuarioEntity>> verificarSesion();
 
   Future<Either<Failure, void>> registrarUsuario({

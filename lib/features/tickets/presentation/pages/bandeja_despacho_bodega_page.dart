@@ -13,6 +13,7 @@ import '../bloc/ticket_event.dart';
 import '../bloc/ticket_state.dart';
 import 'despacho_ticket_bodega_page.dart';
 import 'validacion_simple_despacho_page.dart';
+import '../widgets/buscador_tickets.dart';
 
 typedef _Estado = EstadoDespachoService;
 
@@ -181,11 +182,14 @@ class _BandejaDespachoBodegaPageState extends State<BandejaDespachoBodegaPage> {
             );
           }
 
-          return ListView.separated(
+          return BuscadorTickets(
+            tickets: ticketsDespacho,
+            builder: (_, ticketsDespacho) => ListView.separated(
             padding: const EdgeInsets.all(16),
             itemCount: ticketsDespacho.length,
             separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (context, index) => _tarjeta(ticketsDespacho[index]),
+          ),
           );
         },
       ),

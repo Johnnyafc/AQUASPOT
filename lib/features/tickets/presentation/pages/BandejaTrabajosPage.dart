@@ -24,6 +24,7 @@ import '../widgets/check_liberacion_widget.dart';
 import '../widgets/copy_icon_button_widget.dart';
 import '../widgets/tiempo_en_curso_widget.dart';
 import '../../../../core/theme/ticket_visual_theme.dart';
+import '../widgets/buscador_tickets.dart';
 
 /// Proceso de trabajo de un grupo: requerimientos u OT
 /// (GrupoRequerimientoService), cada uno en su tarjeta del menú.
@@ -132,7 +133,9 @@ class _BandejaTrabajosPageState extends State<BandejaTrabajosPage> {
                 child: Column(
                   children: [
                     Expanded(
-                      child: RefreshIndicator(
+                      child: BuscadorTickets(
+                        tickets: ticketsTrabajo,
+                        builder: (_, ticketsTrabajo) => RefreshIndicator(
                         color: Colors.blueGrey,
                         onRefresh: () async {
                           context.read<TicketBloc>().add(
@@ -149,6 +152,7 @@ class _BandejaTrabajosPageState extends State<BandejaTrabajosPage> {
                             return _buildTicketCard(this.context, ticket);
                           },
                         ),
+                      ),
                       ),
                     ),
                   ],

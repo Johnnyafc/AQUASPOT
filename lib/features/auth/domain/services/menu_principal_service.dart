@@ -12,6 +12,7 @@
 
 import '../../../../core/enum/rol_usuario.dart';
 import '../../../../core/utils/constants.dart' show esAdministradorMaestro;
+import '../../../../core/utils/texto_busqueda.dart';
 
 enum SeccionMenu { tickets, taller, maquinaria, comercial, costosCompras, bodega, catalogos, administracion }
 
@@ -239,19 +240,9 @@ class MenuPrincipalService {
 
   // ------------------------------------------------------------ Buscador
   /// Minúsculas y sin tildes (misma longitud que el texto original).
-  static String normalizar(String s) {
-    const de = 'áàäâéèëêíìïîóòöôúùüûñ';
-    const a = 'aaaaeeeeiiiioooouuuun';
-    final b = StringBuffer();
-    for (final ch in s.toLowerCase().split('')) {
-      final i = de.indexOf(ch);
-      b.write(i >= 0 ? a[i] : ch);
-    }
-    return b.toString();
-  }
+  static String normalizar(String s) => TextoBusqueda.normalizar(s);
 
-  static List<String> _palabras(String texto) =>
-      normalizar(texto).split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+  static List<String> _palabras(String texto) => TextoBusqueda.palabras(texto);
 
   /// Opciones que contienen todas las palabras buscadas.
   static List<OpcionMenu> buscar(List<OpcionMenu> opciones, String texto) {

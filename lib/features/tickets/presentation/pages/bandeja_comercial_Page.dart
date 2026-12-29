@@ -7,6 +7,7 @@ import '../../../../features/tickets/presentation/bloc/ticket_bloc.dart';
 import '../../../../features/tickets/domain/entities/ticket_entity.dart';
 import '../widgets/tiempo_en_curso_widget.dart';
 import '../../../../core/theme/ticket_visual_theme.dart';
+import '../widgets/buscador_tickets.dart';
 
 class BandejaComercialPage extends StatelessWidget {
   const BandejaComercialPage({super.key});
@@ -37,7 +38,9 @@ class BandejaComercialPage extends StatelessWidget {
             return const Center(child: Text("No hay tickets pendientes de gestión comercial."));
           }
 
-          return ListView.builder(
+          return BuscadorTickets(
+            tickets: ticketsComerciales,
+            builder: (_, ticketsComerciales) => ListView.builder(
             padding: const EdgeInsets.all(16),
             itemCount: ticketsComerciales.length,
             itemBuilder: (context, index) {
@@ -137,6 +140,7 @@ class BandejaComercialPage extends StatelessWidget {
                 ),
               );
             },
+          ),
           );
         },
       ),

@@ -7,6 +7,7 @@
 import 'package:dartz/dartz.dart';
 
 import 'package:aquaspot_postventa/core/errors/failures.dart';
+import 'package:aquaspot_postventa/core/services/subida_multiple_service.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/entities/archivo_adjunto.dart';
 import '../entities/datos_movimiento.dart';
 import '../entities/movimiento_maquinaria.dart';
@@ -23,7 +24,12 @@ import '../services/validacion_movimiento_service.dart';
 class RegistrarMovimientoUseCase {
   final IMaquinariaRepository repository;
 
-  const RegistrarMovimientoUseCase(this.repository);
+  final List<Duration> esperasSubida;
+
+  const RegistrarMovimientoUseCase(
+    this.repository, {
+    this.esperasSubida = SubidaMultipleService.esperasReintento,
+  });
 
   Future<Either<Failure, MovimientoMaquinaria>> call(
     DatosMovimiento datos, {
@@ -32,6 +38,7 @@ class RegistrarMovimientoUseCase {
     required PersonaMovimiento usuario,
     ReferenciaSalida referencia = ReferenciaSalida.vacia,
     DateTime? ahora,
+    void Function(int subidos, int total)? alAvanzar,
   }) async {
     // 1) Reglas de negocio: con errores no se sube ni se registra nada.
     final errores = ValidacionMovimientoService.validar(
@@ -47,39 +54,35 @@ class RegistrarMovimientoUseCase {
     final id = repository.nuevoIdMovimiento();
 
     // 3) Archivos en orden: foto del horómetro, evidencias del checklist y video.
-    final fotos = <String>[];
+    final porSubir = <({ArchivoAdjunto archivo, String carpeta})>[];
     final foto = datos.fotoHorometro;
-    if (datos.activos.tieneMaquina && foto != null) {
-      final falla = await _subir(foto, movimientoId: id, carpeta: 'horometro', urls: fotos);
-      if (falla != null) return Left(falla);
-    }
+    final llevaFoto = datos.activos.tieneMaquina && foto != null;
+    if (llevaFoto) porSubir.add((archivo: foto, carpeta: 'horometro'));
 
-    final evidencias = <String, List<String>>{};
+    final tramos = <String, (int, int)>{}; // ítem → sus posiciones en la lista
     final secciones = ChecklistMaquinariaService.seccionesAplicables(datos.activos, capacidades);
     for (final seccion in secciones) {
       for (final item in seccion.items) {
         final archivos = datos.respuestas[item.id]?.evidencias ?? const <ArchivoAdjunto>[];
         if (archivos.isEmpty) continue;
-        final urls = <String>[];
-        for (final archivo in archivos) {
-          final falla = await _subir(
-            archivo,
-            movimientoId: id,
-            carpeta: 'componentes/${item.id}',
-            urls: urls,
-          );
-          if (falla != null) return Left(falla);
-        }
-        evidencias[item.id] = urls;
+        tramos[item.id] = (porSubir.length, porSubir.length + archivos.length);
+        porSubir.addAll([for (final a in archivos) (archivo: a, carpeta: 'componentes/${item.id}')]);
       }
     }
-
-    final videos = <String>[];
     final video = datos.videoFinal;
-    if (video != null) {
-      final falla = await _subir(video, movimientoId: id, carpeta: 'video', urls: videos);
-      if (falla != null) return Left(falla);
-    }
+    if (video != null) porSubir.add((archivo: video, carpeta: 'video'));
+
+    final subida = await SubidaMultipleService.subir(
+      porSubir,
+      nombre: (p) => p.archivo.nombre,
+      tipoContenido: (p) => p.archivo.tipoContenido,
+      subir: (p) => repository.subirArchivo(p.archivo, movimientoId: id, carpeta: p.carpeta),
+      avisar: alAvanzar,
+      esperas: esperasSubida,
+    );
+    final falla = subida.fold<Failure?>((f) => f.causa, (_) => null);
+    if (falla != null) return Left(falla);
+    final urls = subida.getOrElse(() => const []);
 
     // 4) Movimiento armado con las URLs ya subidas; 5) se registra.
     final movimiento = ConstructorMovimientoService.armar(
@@ -87,35 +90,14 @@ class RegistrarMovimientoUseCase {
       datos: datos,
       capacidades: capacidades,
       usuario: usuario,
-      urlFotoHorometro: fotos.isEmpty ? null : fotos.first,
-      urlsEvidencias: evidencias,
-      urlVideoFinal: videos.isEmpty ? null : videos.first,
+      urlFotoHorometro: llevaFoto ? urls.first : null,
+      urlsEvidencias: {for (final t in tramos.entries) t.key: urls.sublist(t.value.$1, t.value.$2)},
+      urlVideoFinal: video != null ? urls.last : null,
       accesoriosFaltantes: datos.tipo == TipoMovimiento.retorno
           ? ReglaRetornoService.detalleFaltantes(datos.respuestas, referencia)
           : const [],
       ahora: ahora ?? DateTime.now(),
     );
     return repository.registrarMovimiento(movimiento);
-  }
-
-  /// Sube un archivo y agrega su URL a [urls]. Devuelve el fallo si no se pudo.
-  Future<Failure?> _subir(
-    ArchivoAdjunto archivo, {
-    required String movimientoId,
-    required String carpeta,
-    required List<String> urls,
-  }) async {
-    final resultado = await repository.subirArchivo(
-      archivo,
-      movimientoId: movimientoId,
-      carpeta: carpeta,
-    );
-    return resultado.fold<Failure?>(
-      (fallo) => fallo,
-      (url) {
-        urls.add(url);
-        return null;
-      },
-    );
   }
 }

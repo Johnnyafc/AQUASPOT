@@ -5,6 +5,7 @@
 // (snapshots), filtradas por equipo.
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:aquaspot_postventa/core/services/lectura_servidor.dart';
 import '../../domain/entities/sector_asistencia_entity.dart';
 import '../../domain/entities/tarifas_asistencia_entity.dart';
 import '../../domain/services/sectores_asistencia_service.dart';
@@ -29,14 +30,14 @@ class SectoresAsistenciaRemoteDataSourceImpl implements SectoresAsistenciaRemote
   Stream<List<SectorAsistencia>> escucharSectores(String equipo) => firestore
       .collection(coleccionSectores)
       .where('equipo', isEqualTo: equipo)
-      .snapshots()
+      .snapshotsDeServidor()
       .map((q) => [for (final d in q.docs) SectorAsistenciaModel.fromJson(d.data(), d.id)]);
 
   @override
   Stream<TarifasAsistencia> escucharTarifas(String equipo) => firestore
       .collection(coleccionTarifas)
       .doc(equipo)
-      .snapshots()
+      .snapshotsDeServidor()
       .map((d) => d.exists && d.data() != null
           ? TarifasAsistenciaModel.fromJson(d.data()!, equipo)
           : TarifasAsistencia.vacia(equipo));

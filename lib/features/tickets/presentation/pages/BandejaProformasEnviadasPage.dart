@@ -11,6 +11,7 @@ import 'package:aquaspot_postventa/core/theme/ticket_visual_theme.dart';
 import 'package:aquaspot_postventa/features/tickets/presentation/widgets/codigos_creados_costos_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../widgets/buscador_tickets.dart';
 
 class BandejaProformasEnviadasPage extends StatelessWidget {
   const BandejaProformasEnviadasPage({super.key});
@@ -186,7 +187,9 @@ class BandejaProformasEnviadasPage extends StatelessWidget {
             );
           }
 
-         return ListView.builder(
+         return BuscadorTickets(
+           tickets: tickets,
+           builder: (_, tickets) => ListView.builder(
             padding: const EdgeInsets.all(12),
             itemCount: tickets.length,
             // Sin el contexto de la tarjeta: puede salir de la lista (otro
@@ -294,7 +297,8 @@ class BandejaProformasEnviadasPage extends StatelessWidget {
                 ),
               );
             },
-          );
+          ),
+         );
         },
       ),
     );

@@ -14,6 +14,7 @@ import '../../domain/services/creacion_codigos_mantenimiento_service.dart';
 import '../widgets/tiempo_en_curso_widget.dart';
 import '../../../../core/theme/ticket_visual_theme.dart';
 import 'cotizacion_venta_repuesto_page.dart';
+import '../widgets/buscador_tickets.dart';
 // import 'gestion_compras_page.dart'; // La pantalla que haremos en el siguiente paso
 
 class BandejaComprasPage extends StatelessWidget {
@@ -57,7 +58,9 @@ class BandejaComprasPage extends StatelessWidget {
             );
           }
 
-          return ListView.builder(
+          return BuscadorTickets(
+            tickets: ticketsCompras,
+            builder: (_, ticketsCompras) => ListView.builder(
             padding: const EdgeInsets.all(12),
             itemCount: ticketsCompras.length,
             itemBuilder: (context, index) {
@@ -165,6 +168,7 @@ class BandejaComprasPage extends StatelessWidget {
                 ),
               );
             },
+          ),
           );
         },
       ),

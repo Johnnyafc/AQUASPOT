@@ -1,8 +1,12 @@
 // lib/features/auth/data/datasources/auth_remote_datasource.dart
 
+import 'dart:async';
+
 import 'package:aquaspot_postventa/core/enum/segmento_operativo.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../../core/services/copia_local_service.dart';
+import '../../../../core/services/lectura_servidor.dart';
 import '../../domain/entities/usuario_entity.dart';
 import '../../../../../core/errors/failures.dart';
 import '../../../../core/enum/rol_usuario.dart';
@@ -17,6 +21,15 @@ Future<void> guardarPerfilUsuario({
     required SegmentoOperativo segmento,
     required RolUsuario rol,
   });
+
+  /// Alta de un operario: deja la sesión en la cuenta nueva.
+  Future<T> duranteAlta<T>(Future<T> Function() alta);
+
+  /// Hay guardados que el servidor aún no confirma.
+  Future<bool> hayCambiosSinEnviar();
+
+  /// Cierra la sesión y borra la copia local de los datos.
+  Future<void> cerrarSesion();
 }
   
 
@@ -24,11 +37,35 @@ Future<void> guardarPerfilUsuario({
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   final FirebaseAuth firebaseAuth;
   final FirebaseFirestore firestore;
+  final CopiaLocalService copiaLocal;
 
   AuthRemoteDataSourceImpl({
     required this.firebaseAuth,
     required this.firestore,
+    required this.copiaLocal,
   });
+
+  Stream<String?> get _uids => firebaseAuth.authStateChanges().map((u) => u?.uid);
+
+  @override
+  Future<T> duranteAlta<T>(Future<T> Function() alta) =>
+      copiaLocal.duranteAlta(alta, () => firebaseAuth.currentUser?.uid);
+
+  @override
+  Future<bool> hayCambiosSinEnviar() async {
+    if (!copiaLocal.activa) return false;
+    try {
+      await firestore.waitForPendingWrites().timeout(const Duration(seconds: 5));
+      return false;
+    } on TimeoutException {
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> cerrarSesion() => copiaLocal.cerrar(salir: firebaseAuth.signOut, soltar: firestore.terminate);
 
   // =====================================================================
   // ⚙️ DECODIFICADORES DE SEÑALES (Mapeo de strings inseguros a Enums)
@@ -164,8 +201,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         throw ServerFailure('Fallo catastrófico en la autenticación del motor.');
       }
 
+      if (!copiaLocal.tomar(user.uid)) throw ServerFailure('Preparando la sesión…');
+
       // 2. Buscamos el perfil de seguridad en Firestore usando el UID
-      final docSnapshot = await firestore.collection('usuarios').doc(user.uid).get();
+      final docSnapshot = await firestore.collection('usuarios').doc(user.uid).get(soloServidor);
 
       if (!docSnapshot.exists) {
         await firebaseAuth.signOut(); 
@@ -185,6 +224,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       }
 
       final String nombreCapturado = data['nombre'] ?? 'Operario Desconocido';
+
+      copiaLocal.vigilar(user.uid, _uids);
 
       // 4. Emitimos la tarjeta de identificación válida con los 5 parámetros obligatorios
       return UsuarioEntity(
@@ -216,7 +257,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       final user = firebaseAuth.currentUser;
       if (user != null) {
         // 3. Buscamos el perfil maestro en Firestore
-        final docSnapshot = await firestore.collection('usuarios').doc(user.uid).get();
+        final docSnapshot = await firestore.collection('usuarios').doc(user.uid).get(soloServidor);
         if (docSnapshot.exists && docSnapshot.data() != null) {
           final data = docSnapshot.data()!;
           final rol = _mapearRol(data['rol'] ?? '');
@@ -227,6 +268,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
             throw ServerFailure('Nivel de acceso corrupto tras recarga.');
           }
 
+          copiaLocal.vigilar(user.uid, _uids);
           return UsuarioEntity(
             uid: user.uid, email: user.email!, nombre: data['nombre'] ?? 'Operario', 
             rol: rol, segmento: segmento, 

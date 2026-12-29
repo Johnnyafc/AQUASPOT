@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:aquaspot_postventa/core/services/lectura_servidor.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/services/acceso_temporal_bodega_service.dart';
 import '../../data/models/ticket_model.dart';
@@ -755,7 +756,7 @@ class _MaterialesDespachadosTallerPageState
           stream: FirebaseFirestore.instance
               .collection('tickets')
               .doc(widget.ticket.id)
-              .snapshots(),
+              .snapshotsDeServidor(),
           builder: (context, snapshot) {
             TicketEntity ticket;
             if (snapshot.hasData && snapshot.data != null && snapshot.data!.exists) {

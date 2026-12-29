@@ -367,6 +367,23 @@ void main() {
       expect(l.aplicar(docs: [doc('REQ-1', 'comercial')], cambiados: {}, deCache: false), isNull);
     });
 
+    test('la copia local sale al instante solo si está completa y sin cambios por enviar', () {
+      final confirmados = <int>[];
+      final docs = [doc('REQ-1', 'comercial'), doc('REQ-2', 'comercial')];
+      const ids = {'REQ-1', 'REQ-2'};
+      ListaTicketsEnVivo con(int? n) => ListaTicketsEnVivo(completosEnCopia: n, alConfirmar: confirmados.add);
+      expect(con(3).aplicar(docs: docs, cambiados: ids, deCache: true), isNull, reason: 'parcial');
+      expect(con(0).aplicar(docs: [], cambiados: {}, deCache: true), isNull, reason: 'vacía');
+      expect(con(2).aplicar(docs: [docs.first, doc('REQ-2', 'x', pendiente: true)], cambiados: ids, deCache: true), isNull,
+          reason: 'sin enviar');
+      final l = con(2);
+      expect(l.aplicar(docs: docs, cambiados: ids, deCache: true), hasLength(2));
+      expect(confirmados, isEmpty);
+      final r = l.aplicar(docs: [docs.first, doc('REQ-2', 'cotizado'), doc('REQ-3', 'comercial')], cambiados: {'REQ-2', 'REQ-3'}, deCache: false)!;
+      expect(r.map((t) => t.estadoActual.name), ['comercial', 'cotizado', 'comercial']);
+      expect(confirmados, [3]);
+    });
+
     test('lo propio sin confirmar espera; al confirmarse se lee', () {
       final l = ListaTicketsEnVivo()..aplicar(docs: [doc('REQ-1', 'comercial')], cambiados: {'REQ-1'}, deCache: false);
       expect(l.aplicar(docs: [doc('REQ-1', 'cotizado', pendiente: true)], cambiados: {'REQ-1'}, deCache: false), isNull);

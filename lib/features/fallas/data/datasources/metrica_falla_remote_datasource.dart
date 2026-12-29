@@ -1,6 +1,7 @@
 // lib/features/fallas/data/datasources/metrica_falla_remote_datasource.dart
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:aquaspot_postventa/core/services/lectura_servidor.dart';
 import '../models/metrica_falla_model.dart';
 import '../../domain/entities/metrica_falla_entity.dart';
 
@@ -18,7 +19,7 @@ class MetricaFallaRemoteDataSource {
   /// Escucha en tiempo real la matriz de fallas para un tipo de equipo (ej: Contador, Caracol, Cosechadora)
   Stream<MatrizFallasEquipoEntity> escucharMatrizEquipo(String tipoEquipo) {
     final docId = _docKey(tipoEquipo);
-    return _col.doc(docId).snapshots().map((snap) {
+    return _col.doc(docId).snapshotsDeServidor().map((snap) {
       if (!snap.exists || snap.data() == null) {
         return obtenerMatrizPorDefecto(tipoEquipo);
       }
@@ -40,7 +41,7 @@ class MetricaFallaRemoteDataSource {
     String tipoEquipo,
   ) async {
     final docId = _docKey(tipoEquipo);
-    final snap = await _col.doc(docId).get();
+    final snap = await _col.doc(docId).get(soloServidor);
     if (!snap.exists || snap.data() == null) {
       return obtenerMatrizPorDefecto(tipoEquipo);
     }

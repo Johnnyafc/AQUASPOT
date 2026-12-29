@@ -44,6 +44,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 
+import 'core/services/copia_local_navegador.dart';
+import 'core/services/copia_local_service.dart';
 import 'core/services/emulador_firebase.dart';
 import 'core/network/network_info.dart';
 import 'core/services/pdf_service.dart';
@@ -57,6 +59,7 @@ import 'features/tickets/data/datasources/ticket_remote_datasource.dart';
 import 'features/tickets/data/repositories/ticket_repository_impl.dart';
 import 'features/tickets/domain/repositories/ticket_repository.dart';
 import 'features/tickets/domain/usecases/ActualizarTicketUseCase.dart';
+import 'features/tickets/domain/usecases/solicitar_acta_servidor_usecase.dart';
 import 'features/tickets/domain/usecases/crear_ticket_usecase.dart';
 import 'features/tickets/domain/usecases/subir_evidencia_usecase.dart';
 import 'features/tickets/domain/usecases/subir_acta_pdf_usecase.dart'; 
@@ -147,6 +150,11 @@ import 'features/maquinaria/domain/usecases/registrar_movimiento_usecase.dart';
 
 final sl = GetIt.instance;
 
+/// Va antes que [init]: la copia local se prepara antes de usar Firestore.
+Future<void> initCopiaLocal() async {
+  sl.registerSingleton(CopiaLocalService(const CopiaLocalNavegador()));
+}
+
 Future<void> init() async {
   // ===========================================================================
   // 1. EXTERNAL (Dependencias de Terceros)
@@ -173,7 +181,7 @@ Future<void> init() async {
   
   // --- TICKETS ---
   sl.registerLazySingleton<TicketRemoteDataSource>(
-    () => TicketRemoteDataSourceImpl(firestore: sl()),
+    () => TicketRemoteDataSourceImpl(firestore: sl(), copiaLocal: sl()),
   );
   sl.registerLazySingleton<WebhookRemoteDataSource>(
     () => WebhookRemoteDataSourceImpl(dio: sl()),
@@ -198,7 +206,7 @@ Future<void> init() async {
 
   // --- AUTH ---
   sl.registerLazySingleton<AuthRemoteDataSource>(
-    () => AuthRemoteDataSourceImpl(firebaseAuth: sl(), firestore: sl()),
+    () => AuthRemoteDataSourceImpl(firebaseAuth: sl(), firestore: sl(), copiaLocal: sl()),
   );
 
   sl.registerLazySingleton(() => VerificarSesionUseCase(sl()));
@@ -294,6 +302,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => NotificarYGenerarActaUseCase(sl()));
   sl.registerLazySingleton(() => ObtenerTicketsUseCase(sl()));
   sl.registerLazySingleton(() => EscucharTicketsUseCase(sl()));
+  sl.registerLazySingleton(() => SolicitarActaServidorUseCase(sl()));
   sl.registerLazySingleton(() => ObtenerTicketPorIdUseCase(sl())); 
   sl.registerLazySingleton(() => SubirEvidenciaUseCase(sl()));
   sl.registerLazySingleton(() => SubirActaPdfUseCase(sl())); 

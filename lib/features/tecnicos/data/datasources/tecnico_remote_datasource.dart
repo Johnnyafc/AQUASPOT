@@ -1,6 +1,7 @@
 // lib/features/tecnicos/data/datasources/tecnico_remote_datasource.dart
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:aquaspot_postventa/core/services/lectura_servidor.dart';
 import '../models/tecnico_model.dart';
 import '../../domain/entities/tecnico_entity.dart';
 
@@ -19,7 +20,7 @@ class TecnicoRemoteDataSource {
     if (soloActivos) {
       q = q.where('activo', isEqualTo: true);
     }
-    return q.snapshots().map((snap) {
+    return q.snapshotsDeServidor().map((snap) {
       final list = snap.docs
           .map((d) => TecnicoModel.fromJson(d.data(), docId: d.id))
           .toList();

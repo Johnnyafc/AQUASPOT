@@ -140,6 +140,7 @@ class _FakeRegistrar extends _F implements RegistrarMovimientoUseCase {
     required PersonaMovimiento usuario,
     ReferenciaSalida referencia = ReferenciaSalida.vacia,
     DateTime? ahora,
+    void Function(int subidos, int total)? alAvanzar,
   }) async {
     llamadas++;
     return resultado;

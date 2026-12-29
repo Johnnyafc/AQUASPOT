@@ -1,3 +1,4 @@
+import 'solicitud_acta_entity.dart';
 import 'tiempos_operativos_entity.dart';
 // lib/features/tickets/domain/entities/ticket_entity.dart
 
@@ -111,6 +112,8 @@ final String marca; // 🚨 El que te habías olvidado
 
   // ✅ CHECK DE LIBERACIÓN de la máquina (PDF o foto, opcional; todos los equipos)
   final String? urlCheckLiberacion;
+  final SolicitudActaEntity? solicitudActa; // pedido del acta al servidor
+  final String? estadoActaServidor; // 'listo' o 'error'; lo escribe solo el servidor
 
   // 🚚 RECEPCIÓN DE REPUESTOS EN BODEGA Y VALIDACIÓN DE TALLER
   final List<OrdenRecepcionRepuestosEntity> ordenesRecepcion;
@@ -211,6 +214,8 @@ const TicketEntity({
     this.rondaDiagnosticoFallas = 0,
     this.urlInformeTecnico,
     this.urlCheckLiberacion,
+    this.solicitudActa,
+    this.estadoActaServidor,
     this.ordenesRecepcion = const [],
     this.materialesValidadosEnTaller = false,
     this.supervisorValidoMateriales,
@@ -230,6 +235,9 @@ const TicketEntity({
     this.mantenimientoInterno,
     this.usaFlujoReportesAutomaticos = false,
   });
+
+  /// El acta se pidió al servidor y todavía no llega.
+  bool get actaEnProceso => solicitudActa != null && (pdfActaUrl ?? '').isEmpty;
 
   // ⚙️ CLONADOR INDUSTRIAL CORREGIDO (Mutación Segura)
   TicketEntity copyWith({
@@ -290,6 +298,7 @@ const TicketEntity({
     int? rondaDiagnosticoFallas,
     String? urlInformeTecnico,
     String? urlCheckLiberacion,
+    SolicitudActaEntity? solicitudActa,
     List<OrdenRecepcionRepuestosEntity>? ordenesRecepcion,
     bool? materialesValidadosEnTaller,
     String? supervisorValidoMateriales,
@@ -367,6 +376,8 @@ const TicketEntity({
       rondaDiagnosticoFallas: rondaDiagnosticoFallas ?? this.rondaDiagnosticoFallas,
       urlInformeTecnico: urlInformeTecnico ?? this.urlInformeTecnico,
       urlCheckLiberacion: urlCheckLiberacion ?? this.urlCheckLiberacion,
+      solicitudActa: solicitudActa ?? this.solicitudActa,
+      estadoActaServidor: estadoActaServidor,
       ordenesRecepcion: ordenesRecepcion ?? this.ordenesRecepcion,
       materialesValidadosEnTaller: materialesValidadosEnTaller ?? this.materialesValidadosEnTaller,
       supervisorValidoMateriales: supervisorValidoMateriales ?? this.supervisorValidoMateriales,
@@ -447,6 +458,8 @@ const TicketEntity({
         rondaDiagnosticoFallas,
         urlInformeTecnico,
         urlCheckLiberacion,
+        solicitudActa,
+        estadoActaServidor,
         ordenesRecepcion,
         materialesValidadosEnTaller,
         supervisorValidoMateriales,

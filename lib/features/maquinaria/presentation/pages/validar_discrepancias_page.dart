@@ -19,6 +19,8 @@ import 'package:aquaspot_postventa/features/maquinaria/presentation/cubit/valida
 import 'package:aquaspot_postventa/features/maquinaria/presentation/widgets/estilo_maquinaria.dart';
 
 import '../../../../injection_container.dart' as di;
+import '../../../../core/widgets/buscador_bandeja.dart';
+import '../../domain/services/busqueda_movimientos_service.dart';
 
 class ValidarDiscrepanciasPage extends StatelessWidget {
   const ValidarDiscrepanciasPage({super.key});
@@ -112,7 +114,11 @@ class _Cuerpo extends StatelessWidget {
               textoBoton: 'Actualizar',
               onBoton: () => cubit.cargar(),
             )
-          : LayoutBuilder(
+          : BuscadorBandeja<MovimientoMaquinaria>(
+            items: state.pendientes,
+            textoDe: BusquedaMovimientosService.texto,
+            ayuda: BusquedaMovimientosService.ayuda,
+            builder: (_, visibles) => LayoutBuilder(
               builder: (context, constraints) => ContenidoCentradoMaquinaria(
                 maxWidth: 800,
                 child: ListView(
@@ -125,7 +131,7 @@ class _Cuerpo extends StatelessWidget {
                           ? 'Hay 1 discrepancia por validar.'
                           : 'Hay ${state.pendientes.length} discrepancias por validar.',
                     ),
-                    for (final m in state.pendientes) ...[
+                    for (final m in visibles) ...[
                       _Tarjeta(
                         movimiento: m,
                         resolviendo: state.resolviendoId == m.id,
@@ -139,6 +145,7 @@ class _Cuerpo extends StatelessWidget {
                 ),
               ),
             ),
+          ),
     };
   }
 }

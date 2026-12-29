@@ -23,6 +23,7 @@ import '../../../../core/theme/ticket_visual_theme.dart';
 import '../../domain/entities/ticket_entity.dart';
 import 'agregar_diagnostico_falla_page.dart';
 import '../../domain/services/visibilidad_segmento_service.dart';
+import '../widgets/buscador_tickets.dart';
 
 class BandejaFallasPendientesPage extends StatefulWidget {
   const BandejaFallasPendientesPage({super.key});
@@ -125,7 +126,9 @@ class _BandejaFallasPendientesPageState extends State<BandejaFallasPendientesPag
                   ),
                 ),
                 Expanded(
-                  child: ListView.builder(
+                  child: BuscadorTickets(
+                    tickets: pendientes,
+                    builder: (_, pendientes) => ListView.builder(
                     padding: const EdgeInsets.all(12),
                     itemCount: pendientes.length,
                     itemBuilder: (context, index) {
@@ -154,6 +157,7 @@ class _BandejaFallasPendientesPageState extends State<BandejaFallasPendientesPag
                         ),
                       );
                     },
+                  ),
                   ),
                 ),
               ],

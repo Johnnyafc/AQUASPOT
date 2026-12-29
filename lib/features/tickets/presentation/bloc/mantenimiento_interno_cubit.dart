@@ -14,6 +14,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/enum/rol_usuario.dart';
+import '../../../../core/services/subida_multiple_service.dart';
 import '../../domain/entities/archivo_adjunto.dart';
 import '../../domain/entities/mantenimiento_interno_entity.dart';
 import '../../domain/services/borrador_mantenimiento_service.dart';
@@ -103,6 +104,7 @@ class MantenimientoInternoCubit extends Cubit<MantenimientoInternoState> {
   final GuardarBorradorUseCase guardarBorrador;
   final ObtenerBorradorUseCase obtenerBorrador;
   final EliminarBorradorUseCase eliminarBorrador;
+  final List<Duration> esperasSubida;
 
   /// Pausa antes de guardar el borrador (se guarda una vez, no en cada tecla).
   static const Duration pausaBorrador = Duration(seconds: 2);
@@ -124,6 +126,7 @@ class MantenimientoInternoCubit extends Cubit<MantenimientoInternoState> {
     required this.guardarBorrador,
     required this.obtenerBorrador,
     required this.eliminarBorrador,
+    this.esperasSubida = SubidaMultipleService.esperasReintento,
   }) : super(MantenimientoInternoState(datos: DatosMantenimientoInterno(fechaHora: DateTime.now())));
 
   // ------------------------------------------------------------ Borrador
@@ -333,22 +336,24 @@ class MantenimientoInternoCubit extends Cubit<MantenimientoInternoState> {
 
     // Foto de la lectura primero, luego fotos y videos, en ese orden.
     final archivos = [if (state.fotoLectura != null) state.fotoLectura!, ...state.fotos, ...state.videos];
-    final urls = <String>[];
-    for (final archivo in archivos) {
-      emit(state.copyWith(mensaje: 'Subiendo evidencias a ${ticket.id} (${urls.length + 1}/${archivos.length})...'));
-      final r = await subirEvidencia(archivo, ticket.id);
-      final url = r.fold((_) => null, (u) => u);
-      if (url == null) {
-        final msg = r.fold((f) => f.message, (_) => '');
-        emit(state.copyWith(
-          envio: EstadoEnvioMantenimiento.error,
-          ticketCreadoId: ticket.id,
-          mensaje: 'El requerimiento ${ticket.id} se creó, pero no se pudo subir "${archivo.name}": $msg',
-        ));
-        return;
-      }
-      urls.add(url);
-    }
+    final subida = await SubidaMultipleService.subir(
+      archivos,
+      nombre: (a) => a.name,
+      tipoContenido: (a) => a.mimeType,
+      subir: (a) => subirEvidencia(a, ticket.id),
+      esperas: esperasSubida,
+      avisar: (subidos, total) =>
+          emit(state.copyWith(mensaje: 'Subiendo evidencias a ${ticket.id}: $subidos de $total...')),
+    );
+    final urls = subida.fold((falla) {
+      emit(state.copyWith(
+        envio: EstadoEnvioMantenimiento.error,
+        ticketCreadoId: ticket.id,
+        mensaje: 'El requerimiento ${ticket.id} se creó, pero no se pudo subir "${falla.nombre}": ${falla.causa.message}',
+      ));
+      return null;
+    }, (u) => u);
+    if (urls == null) return;
     final conLectura = state.fotoLectura != null ? 1 : 0;
     final adjunto = await adjuntarEvidencias(
       ticket,

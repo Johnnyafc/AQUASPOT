@@ -9,6 +9,7 @@ import 'package:aquaspot_postventa/features/tickets/domain/entities/ticket_entit
 import 'package:aquaspot_postventa/features/tickets/presentation/widgets/tiempo_en_curso_widget.dart';
 import 'package:aquaspot_postventa/core/theme/ticket_visual_theme.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/services/flujo_venta_repuesto_service.dart';
+import '../widgets/buscador_tickets.dart';
 
 class BandejaBodegaPage extends StatelessWidget {
   const BandejaBodegaPage({super.key});
@@ -89,7 +90,9 @@ class BandejaBodegaPage extends StatelessWidget {
             );
           }
 
-          return RefreshIndicator(
+          return BuscadorTickets(
+            tickets: ticketsValidacion,
+            builder: (_, ticketsValidacion) => RefreshIndicator(
             onRefresh: () async {
               // Refrescar lista
             },
@@ -207,6 +210,7 @@ class BandejaBodegaPage extends StatelessWidget {
                 );
               },
             ),
+          ),
           );
         },
       ),

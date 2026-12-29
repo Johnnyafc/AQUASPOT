@@ -78,10 +78,31 @@ class _MainMenuPageState extends State<MainMenuPage> {
     context.read<TicketBloc>().add(EscucharTicketsEvent(uid: usuario.uid));
   }
 
-  void _logout() {
+  Future<void> _avisarCambiosSinEnviar() async {
+    final salir = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Hay cambios sin enviar'),
+        content: const Text(
+          'Lo último que guardó aún no llega al servidor. Revise la conexión y espere unos segundos. '
+          'Si sale ahora, esos cambios se pierden.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Esperar')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Salir y perderlos', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+    if (salir == true && mounted) _logout(descartarCambios: true);
+  }
+
+  void _logout({bool descartarCambios = false}) {
     // Antes de cerrar la sesión: sin ella, Firestore rechaza la escucha.
     context.read<TicketBloc>().add(const DetenerEscuchaTicketsEvent());
-    context.read<AuthBloc>().add(CerrarSesionEvent());
+    context.read<AuthBloc>().add(CerrarSesionEvent(descartarCambios: descartarCambios));
   }
 
  @override
@@ -89,6 +110,7 @@ class _MainMenuPageState extends State<MainMenuPage> {
     return BlocConsumer<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is Authenticated) _escucharTickets(state.usuario);
+        if (state is CambiosSinEnviar) _avisarCambiosSinEnviar();
         if (state is Unauthenticated) {
           context.read<TicketBloc>().add(const DetenerEscuchaTicketsEvent());
           Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);

@@ -63,9 +63,12 @@ Future<Either<Failure, UsuarioEntity>> verificarSesion() async {
   
 
   @override
+  Future<bool> hayCambiosSinEnviar() => remoteDataSource.hayCambiosSinEnviar();
+
+  @override
   Future<Either<Failure, void>> cerrarSesion() async {
     try {
-      await firebaseAuth.signOut();
+      await remoteDataSource.cerrarSesion();
       return const Right(null);
     } catch (e) {
       return const Left(ServerFailure('Error al intentar desconectar el panel local.'));
@@ -79,7 +82,7 @@ Future<Either<Failure, UsuarioEntity>> verificarSesion() async {
     required String password,
     required SegmentoOperativo segmento,
     required RolUsuario rol,
-  }) async {
+  }) => remoteDataSource.duranteAlta(() async {
     try {
       // 1. CREACIÓN EN AUTH (Usando una instancia secundaria para no cerrar sesión del admin)
       // Nota: Debes haber inicializado esta app secundaria al arrancar la app.
@@ -110,7 +113,7 @@ Future<Either<Failure, UsuarioEntity>> verificarSesion() async {
     } catch (e) {
       return Left(ServerFailure('Fallo estructural en el proceso de alta: $e'));
     }
-  }
+  });
 
 
 }

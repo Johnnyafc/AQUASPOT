@@ -4,6 +4,8 @@ import 'package:aquaspot_postventa/core/services/borrador_storage_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import '../widgets/acta_servidor_dialog.dart';
+import '../widgets/barra_progreso_tickets_widget.dart';
 import '../../../../core/utils/limites_foto.dart';
 
 import '../bloc/ticket_bloc.dart';
@@ -23,7 +25,6 @@ import '../../domain/services/evaluacion_venta_repuesto_service.dart';
 import '../models/archivos_linea_venta.dart';
 import '../../../inventario/presentation/bloc/inventario_bloc.dart';
 import '../../../inventario/presentation/bloc/inventario_state.dart';
-import 'package:printing/printing.dart';
 
 class CreacionTicketPage extends StatefulWidget {
   const CreacionTicketPage({super.key});
@@ -610,13 +611,14 @@ class _CreacionTicketPageState extends State<CreacionTicketPage> {
           ),
         ],
       ),
+      bottomNavigationBar: const BarraProgresoTicketsWidget(),
       body: BlocConsumer<TicketBloc, TicketState>(
         listenWhen: (previous, current) =>
             previous.status != current.status ||
             previous.tipoSeleccionado != current.tipoSeleccionado ||
             previous.lugarAtencion != current.lugarAtencion ||
             previous.tipoGarantia != current.tipoGarantia,
-        listener: (context, state) async {
+        listener: (context, state) {
           if (state.status == TicketStatus.error) {
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message), backgroundColor: Colors.red));
           } else if (state.status == TicketStatus.operationSuccess) { 
@@ -628,15 +630,10 @@ class _CreacionTicketPageState extends State<CreacionTicketPage> {
                 ticketReciente.tipoRequerimiento != TipoRequerimiento.ventaRepuesto; // la venta no genera acta
             final bool esOperacionEnCampo = state.lugarAtencion == LugarAtencion.campo;
 
-            if (esTicketCompleto && !esOperacionEnCampo && state.pdfBytes != null && state.pdfBytes!.isNotEmpty) {
-              await Printing.layoutPdf(
-                onLayout: (format) async => state.pdfBytes!,
-                name: 'Acta_Ingreso_Directo.pdf',
-              );
-            }
-
-            if (!context.mounted) return; 
-            Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+            // La impresión se abre sin retener a la persona en el formulario.
+            salirConActa(context, ticketReciente,
+                pdf: esTicketCompleto && !esOperacionEnCampo ? state.pdfBytes : null,
+                nombre: 'Acta_Ingreso_Directo.pdf');
           } else if (state.status != TicketStatus.loading) {
             _guardarBorrador();
           }

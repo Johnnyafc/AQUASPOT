@@ -4,10 +4,12 @@
 // movimientos_maquinaria, estado_maquinaria y el contador metadata/contadores.
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:aquaspot_postventa/core/services/lectura_servidor.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 
 import 'package:aquaspot_postventa/features/tickets/domain/entities/archivo_adjunto.dart';
 
+import '../../../../core/utils/marca_unica.dart';
 import '../../domain/entities/accesorio_faltante.dart';
 import '../../domain/entities/activos_viaje.dart';
 import '../../domain/entities/estado_activo.dart';
@@ -96,7 +98,7 @@ class MaquinariaRemoteDataSourceImpl implements MaquinariaRemoteDataSource {
     required String movimientoId,
     required String carpeta,
   }) async {
-    final marca = DateTime.now().millisecondsSinceEpoch;
+    final marca = MarcaUnica.siguiente();
     final ref = storage.ref().child('maquinaria/$movimientoId/$carpeta/${marca}_${archivo.nombre}');
     await ref.putData(archivo.bytes, SettableMetadata(contentType: archivo.tipoContenido));
     return ref.getDownloadURL();
@@ -381,10 +383,10 @@ class MaquinariaRemoteDataSourceImpl implements MaquinariaRemoteDataSource {
       if (activos.tieneContador) (activos.serieContador!, TipoActivoMaquinaria.contador),
     ];
     for (final (serie, tipo) in elegidos) {
-      final estado = await estadosRef.doc(EstadoActivoService.idDoc(serie, tipo)).get();
+      final estado = await estadosRef.doc(EstadoActivoService.idDoc(serie, tipo)).get(soloServidor);
       final id = estado.data()?['ultimoMovimientoId'];
       if (id is! String || id.isEmpty || !vistos.add(id)) continue;
-      final movimiento = await movimientosRef.doc(id).get();
+      final movimiento = await movimientosRef.doc(id).get(soloServidor);
       final datos = movimiento.data();
       if (datos == null || datos['tipo'] != TipoMovimiento.salida.clave) continue;
       salidas.add(MovimientoMaquinariaModel.desdeFirestore(datos, movimiento.id));

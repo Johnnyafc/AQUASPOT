@@ -2,6 +2,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'injection_container.dart' as di;
@@ -17,7 +19,9 @@ import 'features/tickets/presentation/bloc/reservas_stock_cubit.dart';
 import 'features/auth/presentation/pages/login_page.dart';
 import 'features/auth/presentation/pages/main_menu_page.dart';
 import 'features/tickets/presentation/pages/recepcion_externa_page.dart';
+import 'core/services/copia_local_service.dart';
 import 'core/services/emulador_firebase.dart';
+import 'core/services/interruptores_app.dart';
 import 'core/services/notification_service.dart';
 
 // ============================================================================
@@ -33,6 +37,8 @@ void main() async {
   await Firebase.initializeApp(
     options: EmuladorFirebase.opciones(DefaultFirebaseOptions.currentPlatform),
   );
+  await di.initCopiaLocal();
+  await _prepararCopiaLocal(); // antes de tocar Firestore
   await EmuladorFirebase.conectar(); // no hace nada salvo con --dart-define=USAR_EMULADOR=true
   
   // 🚀 ARRANQUE LIMPIO: Desacoplamos la inicialización pesada.
@@ -43,6 +49,19 @@ void main() async {
   await di.init(); 
 
   runApp(const AquaspotApp());
+}
+
+/// El enlace del técnico externo no guarda nada en su equipo.
+Future<void> _prepararCopiaLocal() async {
+  final externa = Uri.base.fragment.contains('recepcion-externa') || Uri.base.path.contains('recepcion-externa');
+  if (!InterruptoresApp.copiaLocal || externa) return;
+  final conCopia = await di.sl<CopiaLocalService>().preparar(uidActual: FirebaseAuth.instance.currentUser?.uid);
+  if (!conCopia) return;
+  FirebaseFirestore.instance.settings = const Settings(
+    persistenceEnabled: true,
+    cacheSizeBytes: 80 * 1024 * 1024,
+    webPersistentTabManager: WebPersistentMultipleTabManager(),
+  );
 }
 
 class AquaspotApp extends StatelessWidget {

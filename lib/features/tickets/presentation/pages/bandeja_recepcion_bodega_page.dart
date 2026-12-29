@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/ticket_entity.dart';
 import '../../domain/entities/orden_recepcion_repuestos_entity.dart';
+import '../../domain/services/bandejas_proceso_service.dart';
 import '../bloc/ticket_bloc.dart';
 import '../bloc/ticket_event.dart';
 import '../bloc/ticket_state.dart';
@@ -10,6 +11,8 @@ import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../../../core/enum/segmento_operativo.dart';
 import '../../../../core/enum/rol_usuario.dart';
 import 'recepcion_repuestos_tecnico_page.dart';
+import '../../domain/services/busqueda_tickets_service.dart';
+import '../../../../core/widgets/buscador_bandeja.dart';
 
 class BandejaRecepcionBodegaPage extends StatefulWidget {
   const BandejaRecepcionBodegaPage({super.key});
@@ -121,7 +124,7 @@ class _BandejaRecepcionBodegaPageState extends State<BandejaRecepcionBodegaPage>
 
           // Aplanar todas las órdenes asociadas con su ticket
           final List<_OrdenConTicket> todasOrdenes = [];
-          for (final t in todosTickets) {
+          for (final t in todosTickets.where(BandejasProcesoService.enRecepcionBodega)) {
             for (final ord in t.ordenesRecepcion) {
               todasOrdenes.add(_OrdenConTicket(ticket: t, orden: ord));
             }
@@ -148,12 +151,29 @@ class _BandejaRecepcionBodegaPageState extends State<BandejaRecepcionBodegaPage>
             return _coincideTecnico(item.orden, uidUsuario, nombreUsuario);
           }).toList();
 
-          return TabBarView(
-            controller: _tabController,
-            children: [
-              _buildListaOrdenes(context, pendientes, isPendiente: true),
-              _buildListaOrdenes(context, completadas, isPendiente: false),
-            ],
+          // Un solo buscador para las dos pestañas.
+          return BuscadorBandeja<_OrdenConTicket>(
+            items: [...pendientes, ...completadas],
+            textoDe: (o) => '${o.orden.id} ${o.orden.tecnicoNombre} ${BusquedaTicketsService.texto(o.ticket)}',
+            ayuda: BusquedaTicketsService.ayuda([...pendientes, ...completadas].map((o) => o.ticket)),
+            avisarSinResultados: false,
+            builder: (_, visibles) {
+              final encontradas = visibles.toSet();
+              Widget lista(List<_OrdenConTicket> todas, {required bool isPendiente}) {
+                final deEsta = todas.where(encontradas.contains).toList();
+                return todas.isNotEmpty && deEsta.isEmpty
+                    ? const SinResultados(enPestana: true)
+                    : _buildListaOrdenes(context, deEsta, isPendiente: isPendiente);
+              }
+
+              return TabBarView(
+                controller: _tabController,
+                children: [
+                  lista(pendientes, isPendiente: true),
+                  lista(completadas, isPendiente: false),
+                ],
+              );
+            },
           );
         },
       ),
@@ -287,7 +307,9 @@ class _BandejaRecepcionBodegaPageState extends State<BandejaRecepcionBodegaPage>
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Cliente: ${ticket.nombreContacto} (${ticket.sede.name})',
+                    ticket.esMantenimientoInterno
+                        ? 'Mantenimiento interno (${ticket.sede.name})'
+                        : 'Cliente: ${ticket.nombreContacto} (${ticket.sede.name})',
                     style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
                   ),
                   const Divider(height: 16),

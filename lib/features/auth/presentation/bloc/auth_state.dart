@@ -25,6 +25,15 @@ class Authenticated extends AuthState {
   List<Object?> get props => [usuario];
 }
 
+/// Pidió salir y hay guardados sin enviar. La sesión sigue abierta.
+class CambiosSinEnviar extends Authenticated {
+  final int intento;
+  const CambiosSinEnviar(super.usuario, this.intento);
+
+  @override
+  List<Object?> get props => [usuario, intento];
+}
+
 // Baliza roja continua (Operador sin acceso o desconectado)
 class Unauthenticated extends AuthState {}
 

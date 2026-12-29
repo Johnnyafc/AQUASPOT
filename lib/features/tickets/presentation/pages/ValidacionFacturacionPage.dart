@@ -10,6 +10,7 @@ import 'package:aquaspot_postventa/features/tickets/presentation/widgets/tiempo_
 import 'package:aquaspot_postventa/core/theme/ticket_visual_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../widgets/buscador_tickets.dart';
 
 class BandejaValidacionFacturacionPage extends StatefulWidget {
   const BandejaValidacionFacturacionPage({super.key});
@@ -70,13 +71,16 @@ class _BandejaValidacionFacturacionPageState extends State<BandejaValidacionFact
                   children: [
                     // El Expanded obliga al ListView a respetar los límites del dispositivo, evitando el desbordamiento.
                     Expanded(
-                      child: ListView.builder(
+                      child: BuscadorTickets(
+                        tickets: ticketsPendientes,
+                        builder: (_, ticketsPendientes) => ListView.builder(
                         padding: const EdgeInsets.all(16.0),
                         itemCount: ticketsPendientes.length,
                         itemBuilder: (context, index) {
                           final ticket = ticketsPendientes[index];
                           return _buildTicketCard(context, ticket);
                         },
+                      ),
                       ),
                     ),
                   ],

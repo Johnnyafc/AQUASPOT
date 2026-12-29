@@ -33,6 +33,7 @@ import 'package:aquaspot_postventa/features/tickets/domain/usecases/cerrar_entre
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/sincronizar_reserva_stock_usecase.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:file_picker/file_picker.dart' show PlatformFile;
 import 'package:image_picker/image_picker.dart';
 import 'package:dartz/dartz.dart' show Either;
 import '../../../../core/errors/failures.dart';
@@ -51,6 +52,9 @@ import '../../../../core/enum/ticket_enums.dart';
 import 'dart:async';
 import 'ticket_event.dart';
 import '../../../../core/enum/marca_equipo.dart';
+import '../../../../core/services/interruptores_app.dart';
+import '../../../../core/services/subida_multiple_service.dart';
+import '../../domain/entities/solicitud_acta_entity.dart';
 import '../../domain/entities/cambio_material_entity.dart';
 import '../../domain/services/estado_despacho_service.dart';
 import '../../domain/services/retiro_picking_service.dart';
@@ -91,6 +95,13 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
   final SubirCheckLiberacionUseCase subirCheckLiberacion;
   final SincronizarReservaStockUseCase sincronizarReservaStock;
   final ITicketRepository ticketRepository;
+
+  /// true = el acta la genera el servidor (InterruptoresApp.actaEnServidor).
+  final bool actaEnServidor;
+  final List<Duration> esperasSubida;
+
+  /// Requerimiento creado cuyo registro no terminó: reintentar lo completa.
+  ({TicketEntity firma, String id})? _creacionSinTerminar;
   
   TicketBloc({
     required this.subirDocumentoEvaluacionUseCase,
@@ -116,6 +127,8 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
     required this.subirCheckLiberacion,
     required this.sincronizarReservaStock,
     required this.ticketRepository,
+    this.actaEnServidor = InterruptoresApp.actaEnServidor,
+    this.esperasSubida = SubidaMultipleService.esperasReintento,
   }) : super(const TicketState()) { // Inicializamos con el estado base unificado
     on<ObtenerClientesEvent>(_onObtenerClientes);
     on<CrearTicketEvent>(_onCrearTicket);
@@ -199,38 +212,16 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
     message: 'Transmitiendo evidencia multimedia (Esto puede demorar)...'
   ));
 
-  List<String> fotosSubidas = [];
-  List<String> videosSubidos = [];
-  bool huboFalla = false;
-  String mensajeError = '';
-
-  // 1. SUBIDA DE FOTOS
-  for (final foto in event.fotos) {
-    // ⚠️ Reemplace 'subirArchivoUseCase' por el nombre de su UseCase real
-    final result = await subirDocumentoEvaluacionUseCase(foto, event.ticket.id, 'evidencia_trabajo/fotos');
-    result.fold(
-      (failure) { huboFalla = true; mensajeError = failure.message; },
-      (url) => fotosSubidas.add(url),
-    );
-    if (huboFalla) break;
-  }
-
-  // 2. SUBIDA DE VIDEOS (Si no fallaron las fotos)
-  if (!huboFalla) {
-    for (final video in event.videos) {
-      final result = await subirDocumentoEvaluacionUseCase(video, event.ticket.id, 'evidencia_trabajo/videos');
-      result.fold(
-        (failure) { huboFalla = true; mensajeError = failure.message; },
-        (url) => videosSubidos.add(url),
-      );
-      if (huboFalla) break;
-    }
-  }
-
-  if (huboFalla) {
-    emit(state.copyWith(status: TicketStatus.error, message: 'Falla de telemetría: $mensajeError'));
-    return; // Aborto de emergencia
-  }
+  final fotosSubidas = await _subirVarios(emit, event.fotos,
+      que: 'fotos',
+      nombre: (f) => f.name,
+      subir: (f) => subirDocumentoEvaluacionUseCase(f, event.ticket.id, 'evidencia_trabajo/fotos'));
+  if (fotosSubidas == null) return;
+  final videosSubidos = await _subirVarios(emit, event.videos,
+      que: 'videos',
+      nombre: (f) => f.name,
+      subir: (f) => subirDocumentoEvaluacionUseCase(f, event.ticket.id, 'evidencia_trabajo/videos'));
+  if (videosSubidos == null) return;
 
   emit(state.copyWith(status: TicketStatus.loading, message: 'Consolidando base de datos...'));
 
@@ -933,22 +924,12 @@ Future<void> _onProcesarEvaluacionDocumental(
   // 1B. SUBIDA DEL CANAL GENERAL (EVIDENCIA PDF)
   // ==========================================
   if (event.documentosPdf.isNotEmpty) {
-    for (final file in event.documentosPdf) {
-      final result = await subirDocumentoEvaluacionUseCase(file, event.ticket.id, 'evaluaciones/generales');
-      
-      result.fold(
-        (failure) {
-          huboFalla = true;
-          mensajeError = _mapFailureToMessage(failure);
-        },
-        (url) => urlsPdfsSubidos.add(url),
-      );
-
-      if (huboFalla) {
-        emit(state.copyWith(status: TicketStatus.error, message: 'Falla al subir PDF: $mensajeError'));
-        return; // 🛑 Aborto de emergencia
-      }
-    }
+    final urls = await _subirVarios(emit, event.documentosPdf,
+        que: 'documentos',
+        nombre: (f) => f.name,
+        subir: (f) => subirDocumentoEvaluacionUseCase(f, event.ticket.id, 'evaluaciones/generales'));
+    if (urls == null) return; // 🛑 Aborto de emergencia
+    urlsPdfsSubidos.addAll(urls);
   }
 
   // ==========================================
@@ -960,23 +941,13 @@ Future<void> _onProcesarEvaluacionDocumental(
       message: 'Subiendo respaldo documental de Orden de Venta...'
     ));
 
-    for (final file in event.documentosPdfGarantia!) {
-      // Mandamos esto a una ruta específica para trazabilidad de auditoría
-      final result = await subirDocumentoEvaluacionUseCase(file, event.ticket.id, 'evaluaciones/garantias');
-      
-      result.fold(
-        (failure) {
-          huboFalla = true;
-          mensajeError = _mapFailureToMessage(failure);
-        },
-        (url) => urlsPdfsGarantiaSubidos.add(url),
-      );
-
-      if (huboFalla) {
-        emit(state.copyWith(status: TicketStatus.error, message: 'Falla al subir PDF de Garantía: $mensajeError'));
-        return; // 🛑 Aborto de emergencia
-      }
-    }
+    // Mandamos esto a una ruta específica para trazabilidad de auditoría
+    final urls = await _subirVarios(emit, event.documentosPdfGarantia!,
+        que: 'respaldos de garantía',
+        nombre: (f) => f.name,
+        subir: (f) => subirDocumentoEvaluacionUseCase(f, event.ticket.id, 'evaluaciones/garantias'));
+    if (urls == null) return; // 🛑 Aborto de emergencia
+    urlsPdfsGarantiaSubidos.addAll(urls);
   }
 
   // ==========================================
@@ -1032,6 +1003,15 @@ Future<void> _onProcesarEvaluacionDocumental(
     final Map<String, RepuestoRegistradoEntity> mapaTaller = {};
     final Map<String, RepuestoRegistradoEntity> mapaComercial = {};
 
+    // Todas las fotos juntas (de 3 en 3) y luego cada actividad toma las suyas.
+    final urlsFotos = await _subirVarios(emit, [for (final a in event.actividadesSeleccionadas!) ...a.fotos],
+        que: 'fotos de actividades',
+        nombre: (f) => f.name,
+        tipoContenido: (f) => f.mimeType,
+        subir: (f) => subirEvidenciaUseCase(f, event.ticket.id));
+    if (urlsFotos == null) return;
+    var fotosTomadas = 0;
+
     for (final actSel in event.actividadesSeleccionadas!) {
       // La mano de obra de cada actividad se guarda ya multiplicada por el número
       // de técnicos de la asistencia en sitio (1 si no aplica).
@@ -1039,15 +1019,8 @@ Future<void> _onProcesarEvaluacionDocumental(
           CalculoAsistenciaSitioService.horasHombreConTecnicos(actSel.horasHombre, event.asistenciaSitio);
       sumaHH += horasConTecnicos;
 
-      // 1. Subir fotos de la actividad a Storage
-      final List<String> fotosUrls = [];
-      for (final foto in actSel.fotos) {
-        final uploadResult = await subirEvidenciaUseCase(foto, event.ticket.id);
-        uploadResult.fold(
-          (failure) => null,
-          (url) => fotosUrls.add(url),
-        );
-      }
+      // 1. Fotos de la actividad, ya en Storage
+      final fotosUrls = urlsFotos.sublist(fotosTomadas, fotosTomadas += actSel.fotos.length);
 
       // 2. Registrar la actividad estructurada
       actividadesRegistradas.add(
@@ -1349,49 +1322,19 @@ Future<void> _onProcesarGestionCompras(
 
     // ⚙️ MATRIZ RECOLECTORA DE TELEMETRÍA (URLs finales)
     List<String> urlsOrdenesSubidas = [];
-    bool huboFalla = false;
-    String mensajeError = '';
 
     // ==========================================
     // 1. SUBIDA DE DOCUMENTOS (Con Bypass Activo)
     // ==========================================
     // El motor solo arranca si hay archivos físicos encolados
     if (event.archivosOrdenCompra.isNotEmpty) {
-      for (int i = 0; i < event.archivosOrdenCompra.length; i++) {
-        final archivoActual = event.archivosOrdenCompra[i];
-        
-        emit(state.copyWith(
-          status: TicketStatus.loading,
-          message: 'Subiendo archivo ${i + 1} de ${event.archivosOrdenCompra.length} al servidor...'
-        ));
-
-        // Inyectamos el archivo actual al Storage
-        final result = await subirOrdenCompraUseCase(
-          archivoActual, 
-          event.ticket.id
-        );
-        
-        result.fold(
-          (failure) {
-            huboFalla = true;
-            mensajeError = _mapFailureToMessage(failure);
-          },
-          (url) => urlsOrdenesSubidas.add(url),
-        );
-
-        // 🛡️ CORTACIRCUITOS: Si un archivo falla por problemas de red, detenemos el bucle
-        if (huboFalla) break;
-      }
-    }
-
-    // ⚙️ VALIDACIÓN RECTIFICADA: 
-    // Ya no fallamos si la matriz de URLs está vacía. Solo fallamos si hubo un error de red real.
-    if (huboFalla) {
-      emit(state.copyWith(
-        status: TicketStatus.error, 
-        message: 'Cortocircuito de red al subir Órdenes de Compra: $mensajeError'
-      ));
-      return; 
+      final urls = await _subirVarios(emit, event.archivosOrdenCompra,
+          que: 'archivos',
+          nombre: (f) => f.name,
+          tipoContenido: (f) => f.mimeType,
+          subir: (f) => subirOrdenCompraUseCase(f, event.ticket.id));
+      if (urls == null) return;
+      urlsOrdenesSubidas.addAll(urls);
     }
 
     emit(state.copyWith(
@@ -1658,6 +1601,7 @@ Future<TicketEntity?> _agregarCambiosMateriales(String ticketId, List<CambioMate
   String? _uidEscucha;
   int _turnoEscucha = 0;
   int _fallosEscucha = 0;
+  static const String _leyendoHistorial = 'Consultando telemetría histórica...';
   bool _enVivo = false; // la lista del estado ya es la de la escucha
 
   void _abrirEscucha() {
@@ -1716,6 +1660,7 @@ Future<TicketEntity?> _agregarCambiosMateriales(String ticketId, List<CambioMate
     _enVivo = true;
     _fallosEscucha = 0;
     final sinCargar = state.status == TicketStatus.initial ||
+        (state.status == TicketStatus.loading && state.message == _leyendoHistorial) ||
         (state.status == TicketStatus.error && state.historial.isEmpty);
     emit(state.copyWith(
       status: sinCargar ? TicketStatus.loaded : state.status,
@@ -1742,7 +1687,7 @@ Future<TicketEntity?> _agregarCambiosMateriales(String ticketId, List<CambioMate
       _abrirEscucha();
     }
     final uidAlPedir = _uidEscucha;
-    emit(state.copyWith(status: TicketStatus.loading, message: 'Consultando telemetría histórica...'));
+    emit(state.copyWith(status: TicketStatus.loading, message: _leyendoHistorial));
 
     // Asumo que tu evento o caso de uso tiene la lógica para traer el historial
     final result = await obtenerTickets(event.segmento); // Pásale los parámetros de segmento si los requiere
@@ -2043,58 +1988,71 @@ Future<void> _onCrearTicket(CrearTicketEvent event, Emitter<TicketState> emit) a
   // =========================================================
   // 🚀 FASE 1: OBTENER EL ID OFICIAL CONSECUTIVO
   // =========================================================
-  final dbResult = await crearTicket(ticketBase);
-  
-  if (dbResult.isLeft()) {
+  // Si el intento anterior creó este mismo requerimiento pero no terminó
+  // (falló una foto o la red), se completa ese: no se crea otro número.
+  final firma = ticketBase.copyWith(historialEventos: const []);
+  final TicketEntity ticketOficial;
+  final pendiente = _creacionSinTerminar;
+  final TicketEntity? retomado;
+  if (pendiente != null && pendiente.firma == firma) {
+    final actual = await ticketRepository.obtenerTicketPorId(pendiente.id);
+    retomado = actual.fold((_) => null, (t) => t);
+    if (retomado == null) {
+      emit(state.copyWith(
+        status: TicketStatus.error,
+        message: 'No se pudo revisar ${pendiente.id}, que ya quedó creado. Verifique su conexión y vuelva a guardar.',
+      ));
+      return;
+    }
+  } else {
+    retomado = null;
+  }
+
+  if (retomado != null && retomado.estadoActual != EstadoTicket.creado && retomado.estadoActual != EstadoTicket.anulado) {
+    // El intento anterior sí llegó a guardarse: solo se perdió la respuesta.
+    final guardado = retomado;
+    _creacionSinTerminar = null;
     emit(state.copyWith(
-      status: TicketStatus.error, 
-      message: 'Fallo al troquelar el ticket en BD: ${_mapFailureToMessage(dbResult.fold((l) => l, (r) => throw Exception()))}'
+      status: TicketStatus.operationSuccess,
+      message: '✅ ${guardado.id} registrado.',
+      historial: [guardado, ...state.historial.where((t) => t.id != guardado.id)],
+      tickets: [guardado, ...state.tickets.where((t) => t.id != guardado.id)],
+      currentTicket: guardado,
     ));
     return;
   }
 
-  // 💎 EXTRACCIÓN DEL TICKET OFICIAL
-  final ticketOficial = dbResult.fold((l) => throw Exception(), (r) => r);
+  if (retomado != null && retomado.estadoActual == EstadoTicket.creado) {
+    ticketOficial = retomado;
+  } else {
+    final dbResult = await crearTicket(ticketBase);
+    if (dbResult.isLeft()) {
+      emit(state.copyWith(
+        status: TicketStatus.error, 
+        message: 'Fallo al troquelar el ticket en BD: ${_mapFailureToMessage(dbResult.fold((l) => l, (r) => throw Exception()))}'
+      ));
+      return;
+    }
+    // 💎 EXTRACCIÓN DEL TICKET OFICIAL
+    ticketOficial = dbResult.fold((l) => throw Exception(), (r) => r);
+  }
   final idReal = ticketOficial.id;
+  _creacionSinTerminar = (firma: firma, id: idReal);
   
-  // 🗄️ BÚFERES DE MEMORIA PARA URLs
-  final List<String> urlsSubidas = [];
-  final List<String> urlsGarantiaSubidas = []; 
-
   // =========================================================
   // 📸 FASE 2: SUBIDA DE EVIDENCIAS (Doble Canal)
   // =========================================================
-  
-  // Canal 1: Evidencias Generales
-  if (event.evidencias.isNotEmpty) {
-    emit(state.copyWith(status: TicketStatus.loading, message: 'Subiendo evidencias a carpeta $idReal...'));
-    
-    for (final file in event.evidencias) {
-      final uploadResult = await subirEvidenciaUseCase(file, idReal); 
-      
-      uploadResult.fold(
-        (failure) => emit(state.copyWith(status: TicketStatus.error, message: _mapFailureToMessage(failure))),
-        (url) => urlsSubidas.add(url),
-      );
-      if (state.status == TicketStatus.error) return; // Parada de emergencia
-    }
-  }
-
-  // 🚜 Canal 2: Evidencias de Garantía (Aislado)
-  if (event.evidenciasGarantia != null && event.evidenciasGarantia!.isNotEmpty) {
-    emit(state.copyWith(status: TicketStatus.loading, message: 'Subiendo telemetría de garantía...'));
-    
-    for (final file in event.evidenciasGarantia!) {
-      // Nota técnica: Idealmente su caso de uso debería aceptar una subcarpeta, ej: '$idReal/garantia'
-      final uploadResult = await subirEvidenciaUseCase(file, idReal); 
-      
-      uploadResult.fold(
-        (failure) => emit(state.copyWith(status: TicketStatus.error, message: _mapFailureToMessage(failure))),
-        (url) => urlsGarantiaSubidas.add(url),
-      );
-      if (state.status == TicketStatus.error) return; // Parada de emergencia
-    }
-  }
+  // Generales primero y luego las de garantía, en un solo avance "3 de 8".
+  final urlsArchivos = await _subirVarios(emit, [...event.evidencias, ...?event.evidenciasGarantia],
+      que: 'evidencias de $idReal',
+      avisoFalla: 'El requerimiento $idReal ya quedó creado, sin sus evidencias: vuelva a guardar '
+          'desde esta misma pantalla y se completará ese mismo, sin duplicarlo.',
+      nombre: (f) => f.name,
+      tipoContenido: (f) => f.mimeType,
+      subir: (f) => subirEvidenciaUseCase(f, idReal));
+  if (urlsArchivos == null) return; // Parada de emergencia
+  final urlsSubidas = urlsArchivos.sublist(0, event.evidencias.length);
+  final urlsGarantiaSubidas = urlsArchivos.sublist(event.evidencias.length);
 
   // =========================================================
   // 🔀 FASE 3: COMPUERTA LÓGICA DE DERIVACIÓN
@@ -2105,9 +2063,10 @@ Future<void> _onCrearTicket(CrearTicketEvent event, Emitter<TicketState> emit) a
     
     String urlPdfFinal = '';
     Uint8List? bytesGenerados;
+    final bool pedirActaAlServidor = actaEnServidor && !esOperacionEnCampo;
 
-    // 2. Válvula de PDF: Solo operamos si NO es campo
-    if (!esOperacionEnCampo) {
+    // 2. Válvula de PDF: Solo operamos si NO es campo (y si no la genera el servidor)
+    if (!esOperacionEnCampo && !pedirActaAlServidor) {
       emit(state.copyWith(status: TicketStatus.loading, message: 'Generando PDF para $idReal...'));
 
       // A. Fabricación local del PDF en RAM
@@ -2149,6 +2108,7 @@ Future<void> _onCrearTicket(CrearTicketEvent event, Emitter<TicketState> emit) a
     final ticketFinalActualizado = ticketOficial.copyWith(
       fotosUrls: urlsSubidas,
       pdfActaUrl: urlPdfFinal, // Si fue en campo, pasará vacío ('')
+      solicitudActa: pedirActaAlServidor ? SolicitudActaEntity.nueva(fotosUrls: urlsSubidas) : null,
       estadoActual: estadoDestino, 
       
       // 🚀 INYECCIÓN DE URLs DE GARANTÍA YA GENERADAS POR STORAGE
@@ -2160,6 +2120,7 @@ Future<void> _onCrearTicket(CrearTicketEvent event, Emitter<TicketState> emit) a
     updateResult.fold(
       (failure) => emit(state.copyWith(status: TicketStatus.error, message: _mapFailureToMessage(failure))),
       (ticketGuardado) {
+        _creacionSinTerminar = null;
         emit(state.copyWith(
           status: TicketStatus.operationSuccess,
           message: esOperacionEnCampo 
@@ -2183,7 +2144,16 @@ Future<void> _onCrearTicket(CrearTicketEvent event, Emitter<TicketState> emit) a
         urlsEvidenciasGarantia: urlsGarantiaSubidas,
       );
       
-      await actualizarTicket(ticketParcialActualizado);
+      final guardado = await actualizarTicket(ticketParcialActualizado);
+      if (guardado.isLeft()) {
+        emit(state.copyWith(
+          status: TicketStatus.error,
+          message: 'El requerimiento $idReal ya quedó creado, pero no se guardaron sus evidencias. '
+              'Vuelva a guardar desde esta misma pantalla y se completará ese mismo.',
+        ));
+        return;
+      }
+      _creacionSinTerminar = null;
       
       emit(state.copyWith(
         status: TicketStatus.operationSuccess, 
@@ -2193,6 +2163,7 @@ Future<void> _onCrearTicket(CrearTicketEvent event, Emitter<TicketState> emit) a
         currentTicket: ticketParcialActualizado,
       ));
     } else {
+       _creacionSinTerminar = null;
        emit(state.copyWith(
         status: TicketStatus.operationSuccess, 
         message: '⚠️ $idReal guardado INCOMPLETO. Pendiente taller.',
@@ -2280,26 +2251,19 @@ Future<void> _onCrearVentaRepuesto(CrearVentaRepuestoEvent event, Emitter<Ticket
       lineasFinales.add(linea);
       continue;
     }
-    final List<String> evidenciasLinea = [];
-    final List<String> audiosLinea = [];
-    for (final file in archivos.evidencias) {
-      emit(state.copyWith(status: TicketStatus.loading, message: 'Subiendo evidencias a $idReal...'));
-      final r = await subirEvidenciaUseCase(file, idReal);
-      r.fold(
-        (failure) => emit(state.copyWith(status: TicketStatus.error, message: falloSubida('la evidencia', file.name, failure))),
-        (url) => evidenciasLinea.add(url),
-      );
-      if (state.status == TicketStatus.error) return;
-    }
-    for (final audio in archivos.audios) {
-      emit(state.copyWith(status: TicketStatus.loading, message: 'Subiendo notas de voz a $idReal...'));
-      final r = await subirDocumentoEvaluacionUseCase(audio, idReal, 'audios_asistencia');
-      r.fold(
-        (failure) => emit(state.copyWith(status: TicketStatus.error, message: falloSubida('la nota de voz', audio.name, failure))),
-        (url) => audiosLinea.add(url),
-      );
-      if (state.status == TicketStatus.error) return;
-    }
+    final evidenciasLinea = await _subirVarios(emit, archivos.evidencias,
+        que: 'evidencias de $idReal',
+        mensajeFalla: (f) => falloSubida('la evidencia', f.nombre, f.causa),
+        nombre: (f) => f.name,
+        tipoContenido: (f) => f.mimeType,
+        subir: (f) => subirEvidenciaUseCase(f, idReal));
+    if (evidenciasLinea == null) return;
+    final audiosLinea = await _subirVarios(emit, archivos.audios,
+        que: 'notas de voz de $idReal',
+        mensajeFalla: (f) => falloSubida('la nota de voz', f.nombre, f.causa),
+        nombre: (f) => f.name,
+        subir: (f) => subirDocumentoEvaluacionUseCase(f, idReal, 'audios_asistencia'));
+    if (audiosLinea == null) return;
     urlsEvidencias.addAll(evidenciasLinea);
     urlsAudios.addAll(audiosLinea);
     lineasFinales.add(linea.copyWith(urlsEvidencia: evidenciasLinea, urlsAudios: audiosLinea));
@@ -2337,17 +2301,12 @@ Future<void> _onFinalizarEvaluacionVentaRepuesto(FinalizarEvaluacionVentaRepuest
   final List<LineaRepuestoVentaEntity> lineasFinales = [];
   for (int i = 0; i < event.lineas.length; i++) {
     final linea = event.lineas[i];
-    final archivos = i < event.cotizacionesPorLinea.length ? event.cotizacionesPorLinea[i] : const [];
-    final List<String> urls = [];
-    for (final archivo in archivos) {
-      emit(state.copyWith(status: TicketStatus.loading, message: 'Subiendo cotización del proveedor de $idTicket...'));
-      final r = await subirDocumentoEvaluacionUseCase(archivo, idTicket, 'cotizacion_proveedor');
-      r.fold(
-        (failure) => emit(state.copyWith(status: TicketStatus.error, message: _mapFailureToMessage(failure))),
-        (url) => urls.add(url),
-      );
-      if (state.status == TicketStatus.error) return;
-    }
+    final archivos = i < event.cotizacionesPorLinea.length ? event.cotizacionesPorLinea[i] : const <PlatformFile>[];
+    final urls = await _subirVarios(emit, archivos,
+        que: 'cotización del proveedor de $idTicket',
+        nombre: (f) => f.name,
+        subir: (f) => subirDocumentoEvaluacionUseCase(f, idTicket, 'cotizacion_proveedor'));
+    if (urls == null) return;
     lineasFinales.add(urls.isEmpty
         ? linea
         : linea.copyWith(urlsCotizacionProveedor: [...linea.urlsCotizacionProveedor, ...urls]));
@@ -2439,17 +2398,11 @@ Future<void> _onRegistrarCodigosCreados(RegistrarCodigosCreadosEvent event, Emit
 
 Future<void> _onAdjuntarCotizacionVentaRepuesto(AdjuntarCotizacionVentaRepuestoEvent event, Emitter<TicketState> emit) async {
   final idTicket = event.ticket.id;
-  final List<String> urlsSubidas = [];
-
-  for (final archivo in event.archivos) {
-    emit(state.copyWith(status: TicketStatus.loading, message: 'Subiendo cotización de $idTicket...'));
-    final r = await subirDocumentoEvaluacionUseCase(archivo, idTicket, 'cotizacion_compras');
-    r.fold(
-      (failure) => emit(state.copyWith(status: TicketStatus.error, message: _mapFailureToMessage(failure))),
-      (url) => urlsSubidas.add(url),
-    );
-    if (state.status == TicketStatus.error) return;
-  }
+  final urlsSubidas = await _subirVarios(emit, event.archivos,
+      que: 'cotización de $idTicket',
+      nombre: (f) => f.name,
+      subir: (f) => subirDocumentoEvaluacionUseCase(f, idTicket, 'cotizacion_compras'));
+  if (urlsSubidas == null) return;
 
   // Marca las líneas pendientes como cotizadas sobre el ticket ACTUAL
   // (transacción): si la Evaluación técnica sigue en curso, no cambia de
@@ -2690,22 +2643,13 @@ Future<void> _onAprobarProformaComercial(AprobarProformaComercialEvent event, Em
   // =========================================================
   
  if (event.ordenesVentaArchivos.isNotEmpty) {
-  for (final platformFile in event.ordenesVentaArchivos) {
-    final xFile = platformFile.path != null
-        ? XFile(platformFile.path!)
-        : XFile.fromData(platformFile.bytes!, name: platformFile.name);
-
-    // ✅ Llamada a la tubería de Venta
-    final result = await subirOrdenVentaUseCase(xFile, event.ticket.id);
-
-    result.fold(
-      (f) => emit(state.copyWith(status: TicketStatus.error, message: _mapFailureToMessage(f))),
-      (url) => urlsOrdenVenta.add(url),
-    );
-    
-    // Si la carga falla, cortamos la ejecución antes de persistir
-    if (state.status == TicketStatus.error) return;
-  }
+  // ✅ Llamada a la tubería de Venta. Si falla, cortamos antes de persistir
+  final urls = await _subirVarios(emit, event.ordenesVentaArchivos,
+      que: 'órdenes de venta',
+      nombre: (f) => f.name,
+      subir: (f) => subirOrdenVentaUseCase(_aXFile(f), event.ticket.id));
+  if (urls == null) return;
+  urlsOrdenVenta.addAll(urls);
 
   // 🚀 Consolidación: Inyectamos el metadato y persistimos
   if (urlsOrdenVenta.isNotEmpty) {
@@ -2731,20 +2675,13 @@ Future<void> _onAprobarProformaComercial(AprobarProformaComercialEvent event, Em
 
   // --- 2. Subida de Órdenes de Compra ---
   if (event.ordenesCompraArchivos.isNotEmpty) {
-    for (final platformFile in event.ordenesCompraArchivos) {
-      final xFile = platformFile.path != null 
-          ? XFile(platformFile.path!) 
-          : XFile.fromData(platformFile.bytes!, name: platformFile.name);
-      
-      // ✅ Llamada a la tubería de Compra
-      final result = await subirOrdenCompraUseCase(xFile, event.ticket.id);
-      
-      result.fold(
-        (f) => emit(state.copyWith(status: TicketStatus.error, message: _mapFailureToMessage(f))),
-        (url) => urlsOrdenCompra.add(url),
-      );
-      if (state.status == TicketStatus.error) return;
-    }
+    // ✅ Llamada a la tubería de Compra
+    final urls = await _subirVarios(emit, event.ordenesCompraArchivos,
+        que: 'órdenes de compra',
+        nombre: (f) => f.name,
+        subir: (f) => subirOrdenCompraUseCase(_aXFile(f), event.ticket.id));
+    if (urls == null) return;
+    urlsOrdenCompra.addAll(urls);
   }
 
   // =========================================================
@@ -2876,14 +2813,13 @@ Future<void> _onCompletarCompras(CompletarFaseComprasEvent event, Emitter<Ticket
 
   // 1. SUBIDA DE ARCHIVOS
   if (event.ordenesCompraInternaArchivos.isNotEmpty) {
-    for (final file in event.ordenesCompraInternaArchivos) {
-      final uploadResult = await subirEvidenciaUseCase(file, event.ticket.id);
-      uploadResult.fold(
-        (failure) => emit(state.copyWith(status: TicketStatus.error, message: _mapFailureToMessage(failure))),
-        (url) => urlsNuevas.add(url),
-      );
-      if (state.status == TicketStatus.error) return; // Parada por error
-    }
+    final urls = await _subirVarios(emit, event.ordenesCompraInternaArchivos,
+        que: 'órdenes de compra',
+        nombre: (f) => f.name,
+        tipoContenido: (f) => f.mimeType,
+        subir: (f) => subirEvidenciaUseCase(f, event.ticket.id));
+    if (urls == null) return; // Parada por error
+    urlsNuevas.addAll(urls);
   }
 
   // 2. EVALUACIÓN DE LA COMPUERTA LÓGICA (AND GATE)
@@ -2934,15 +2870,13 @@ Future<void> _onCompletarProcesoTrabajo(CompletarProcesoTrabajoEvent event, Emit
 
   // 2. TRANSMISIÓN DE EVIDENCIAS (Subida al Storage)
   if (event.evidenciasFinales.isNotEmpty) {
-    for (final file in event.evidenciasFinales) {
-      final uploadResult = await subirEvidenciaUseCase(file, event.ticket.id); 
-      
-      uploadResult.fold(
-        (failure) => emit(state.copyWith(status: TicketStatus.error, message: _mapFailureToMessage(failure))),
-        (url) => urlsSubidas.add(url),
-      );
-      if (state.status == TicketStatus.error) return; // Parada de emergencia de la línea
-    }
+    final urls = await _subirVarios(emit, event.evidenciasFinales,
+        que: 'evidencias',
+        nombre: (f) => f.name,
+        tipoContenido: (f) => f.mimeType,
+        subir: (f) => subirEvidenciaUseCase(f, event.ticket.id));
+    if (urls == null) return; // Parada de emergencia de la línea
+    urlsSubidas.addAll(urls);
   }
 
   // 3. AUDITORÍA Y REGISTRO
@@ -3062,6 +2996,43 @@ Future<void> _onObtenerClientes(ObtenerClientesEvent event, Emitter<TicketState>
     );
   }
 
+  /// Sube varios archivos (SubidaMultipleService) avisando el avance. Devuelve
+  /// las URL en el mismo orden, o null si alguno no subió: ya quedó avisado y
+  /// quien llama no debe guardar.
+  Future<List<String>?> _subirVarios<T>(
+    Emitter<TicketState> emit,
+    List<T> archivos, {
+    required String que,
+    required String Function(T) nombre,
+    required Future<Either<Failure, String>> Function(T) subir,
+    String? Function(T)? tipoContenido,
+    String avisoFalla = 'No se guardó nada: vuelva a intentarlo.',
+    String Function(FallaSubida)? mensajeFalla,
+  }) async {
+    final resultado = await SubidaMultipleService.subir<T>(
+      archivos,
+      nombre: nombre,
+      subir: subir,
+      tipoContenido: tipoContenido,
+      esperas: esperasSubida,
+      avisar: (subidos, total) => emit(state.copyWith(
+        status: TicketStatus.loading,
+        message: 'Subiendo $que: $subidos de $total...',
+      )),
+    );
+    return resultado.fold((f) {
+      emit(state.copyWith(
+        status: TicketStatus.error,
+        message: mensajeFalla?.call(f) ??
+            'No se pudo subir "${f.nombre}": ${_mapFailureToMessage(f.causa)} $avisoFalla',
+      ));
+      return null;
+    }, (urls) => urls);
+  }
+
+  static XFile _aXFile(PlatformFile f) =>
+      f.path != null ? XFile(f.path!) : XFile.fromData(f.bytes!, name: f.name);
+
   String _mapFailureToMessage(Failure failure) {
     switch (failure.runtimeType) {
       case ServerFailure: 
@@ -3083,37 +3054,18 @@ Future<void> _onConfirmarRecepcion(ConfirmarRecepcionEvent event, Emitter<Ticket
       message: 'Iniciando fase de transmisión de evidencias fotográficas...'
     ));
 
-    List<String> urlsNuevas = [];
-
     // 1. FASE DE TRANSMISIÓN 1: Subida de evidencias (Fotos)
-    if (event.evidencias.isNotEmpty) {
-      for (final file in event.evidencias) {
-        final uploadResult = await subirEvidenciaUseCase(file, event.ticket.id);
-        
-        bool tieneFalla = false;
-        String mensajeFalla = '';
-
-        uploadResult.fold(
-          (failure) {
-            tieneFalla = true;
-            mensajeFalla = _mapFailureToMessage(failure);
-          },
-          (url) => urlsNuevas.add(url),
-        );
-
-        if (tieneFalla) {
-          emit(state.copyWith(
-            status: TicketStatus.error, 
-            message: "Falla al subir fotos: $mensajeFalla"
-          ));
-          return; // Abortar secuencia, disparo de parada de emergencia
-        }
-      }
-    }
+    final urlsNuevas = await _subirVarios(emit, event.evidencias,
+        que: 'evidencias',
+        avisoFalla: 'La recepción no se guardó: vuelva a intentarlo.',
+        nombre: (f) => f.name,
+        tipoContenido: (f) => f.mimeType,
+        subir: (f) => subirEvidenciaUseCase(f, event.ticket.id));
+    if (urlsNuevas == null) return; // Abortar secuencia, disparo de parada de emergencia
 
     emit(state.copyWith(
       status: TicketStatus.loading, 
-      message: 'Consolidando parámetros y fabricando documento PDF...'
+      message: actaEnServidor ? 'Guardando la recepción...' : 'Consolidando parámetros y fabricando documento PDF...'
     ));
 
   // 2. CONSOLIDACIÓN DE DATOS (EL CEREBRO DEL BLOC)
@@ -3155,6 +3107,24 @@ Future<void> _onConfirmarRecepcion(ConfirmarRecepcionEvent event, Emitter<Ticket
       fotosUrls: urlsTotales,                     
       historialEventos: [...event.ticket.historialEventos, eventoRecepcion], 
     );
+
+    if (actaEnServidor) {
+      // El acta la genera el servidor con las fotos ya subidas: aquí solo se pide.
+      final dbResult = await actualizarTicket(ticketActualizado.copyWith(
+        solicitudActa: SolicitudActaEntity.nueva(fotosUrls: urlsNuevas),
+      ));
+      dbResult.fold(
+        (failure) => emit(state.copyWith(status: TicketStatus.error, message: _mapFailureToMessage(failure))),
+        (guardado) => emit(state.copyWith(
+          status: TicketStatus.operationSuccess,
+          message: 'Recepción confirmada. El acta se está generando.',
+          historial: state.historial.map((t) => t.id == guardado.id ? guardado : t).toList(),
+          tickets: state.tickets.map((t) => t.id == guardado.id ? guardado : t).toList(),
+          currentTicket: guardado,
+        )),
+      );
+      return;
+    }
 
     // 3. FASE DE FABRICACIÓN: El Dominio genera el PDF con el ticket ya mutado
     final pdfBytesResult = await generarActaPdfUseCase(
@@ -3662,14 +3632,12 @@ Future<void> _onConfirmarRecepcion(ConfirmarRecepcionEvent event, Emitter<Ticket
       message: 'Subiendo evidencia del picking...',
     ));
 
-    final List<String> urlsEvidencias = [];
-    for (final foto in event.fotosEvidencias) {
-      final uploadResult = await subirEvidenciaUseCase(foto, event.ticket.id);
-      uploadResult.fold(
-        (failure) => null,
-        (url) => urlsEvidencias.add(url),
-      );
-    }
+    final urlsEvidencias = await _subirVarios(emit, event.fotosEvidencias,
+        que: 'evidencia del picking',
+        nombre: (f) => f.name,
+        tipoContenido: (f) => f.mimeType,
+        subir: (f) => subirEvidenciaUseCase(f, event.ticket.id));
+    if (urlsEvidencias == null) return;
 
     if (urlsEvidencias.isEmpty) {
       emit(state.copyWith(
@@ -4195,17 +4163,14 @@ Future<void> _onConfirmarRecepcion(ConfirmarRecepcionEvent event, Emitter<Ticket
       message: 'Subiendo evidencia y confirmando recepción de repuestos...',
     ));
 
-    Future<List<String>> subir(List<XFile> fotos) async {
-      final urls = <String>[];
-      for (final foto in fotos) {
-        final r = await subirEvidenciaUseCase(foto, event.ticket.id);
-        r.fold((_) {}, urls.add);
-      }
-      return urls;
-    }
-
-    final urlsHoja = await subir(event.fotosHojaFirmada);
-    final urlsMateriales = await subir(event.fotosMateriales);
+    final urls = await _subirVarios(emit, [...event.fotosHojaFirmada, ...event.fotosMateriales],
+        que: 'evidencia del retiro',
+        nombre: (f) => f.name,
+        tipoContenido: (f) => f.mimeType,
+        subir: (f) => subirEvidenciaUseCase(f, event.ticket.id));
+    if (urls == null) return;
+    final urlsHoja = urls.sublist(0, event.fotosHojaFirmada.length);
+    final urlsMateriales = urls.sublist(event.fotosHojaFirmada.length);
     if (urlsHoja.isEmpty || urlsMateriales.isEmpty) {
       emit(state.copyWith(
         status: TicketStatus.error,

@@ -20,7 +20,15 @@ class IniciarSesionEvent extends AuthEvent {
   List<Object> get props => [email, password];
 }
 
-class CerrarSesionEvent extends AuthEvent {}
+class CerrarSesionEvent extends AuthEvent {
+  /// La persona ya aceptó perder los cambios que no se han enviado.
+  final bool descartarCambios;
+
+  const CerrarSesionEvent({this.descartarCambios = false});
+
+  @override
+  List<Object> get props => [descartarCambios];
+}
 
 class RegistrarUsuarioEvent extends AuthEvent {
   final String nombre;

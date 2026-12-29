@@ -25,6 +25,8 @@ import 'package:aquaspot_postventa/features/maquinaria/presentation/widgets/disc
 import 'package:aquaspot_postventa/features/maquinaria/presentation/widgets/estilo_maquinaria.dart';
 
 import '../../../../injection_container.dart' as di;
+import '../../../../core/widgets/buscador_bandeja.dart';
+import '../../domain/services/busqueda_movimientos_service.dart';
 
 class ConfirmarRecepcionPage extends StatelessWidget {
   const ConfirmarRecepcionPage({super.key});
@@ -149,7 +151,11 @@ class _ListaPendientes extends StatelessWidget {
   Widget build(BuildContext context) {
     final enCurso = state.confirmandoId != null;
     final cantidad = state.pendientes.length;
-    return LayoutBuilder(
+    return BuscadorBandeja<MovimientoMaquinaria>(
+      items: state.pendientes,
+      textoDe: BusquedaMovimientosService.texto,
+      ayuda: BusquedaMovimientosService.ayuda,
+      builder: (_, visibles) => LayoutBuilder(
       builder: (context, constraints) {
         final relleno = rellenoPaginaMaquinaria(constraints.maxWidth);
         final disponible = constraints.maxWidth - relleno.horizontal;
@@ -175,7 +181,7 @@ class _ListaPendientes extends StatelessWidget {
                 spacing: _espacio,
                 runSpacing: _espacio,
                 children: [
-                  for (final movimiento in state.pendientes)
+                  for (final movimiento in visibles)
                     SizedBox(
                       width: ancho,
                       child: _TarjetaRecepcion(
@@ -197,6 +203,7 @@ class _ListaPendientes extends StatelessWidget {
           ),
         );
       },
+    ),
     );
   }
 }
