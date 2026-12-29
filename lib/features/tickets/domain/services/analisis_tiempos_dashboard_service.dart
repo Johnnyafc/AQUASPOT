@@ -3,8 +3,9 @@
 // 📈 Cálculos de tres gráficos del Dashboard de Reparaciones:
 //   1. Días por etapa: un punto por (ticket, etapa); en rojo si supera el
 //      doble de la mediana de su etapa.
-//   2. Días para cerrar, por mes de finalización (mediana).
-//   3. Tickets abiertos al cierre de cada mes.
+//   2. Días desde que el cliente aprobó la orden de venta hasta que se le
+//      entregó el equipo, por mes de entrega (mediana).
+//   3. Tickets aprobados y aún sin entregar al cierre de cada mes.
 // Solo cálculo, sin Flutter ni Firebase; probado en
 // test/analisis_tiempos_dashboard_test.dart.
 //
@@ -53,13 +54,14 @@ class EtapaAnalizada {
       comparable && p.horas > medianaHoras! * AnalisisTiemposDashboardService.vecesMediana;
 }
 
-/// Fechas clave de un ticket. [fin] = finalización o anulación (null: abierto).
+/// Fechas clave de un ticket. [aprobacion] = el cliente aprobó la orden de
+/// venta. [fin] = entrega o anulación (null: aún por entregar).
 class CicloTicket {
-  final DateTime creacion;
+  final DateTime aprobacion;
   final DateTime? fin;
-  final bool finalizado;
+  final bool entregado;
 
-  const CicloTicket({required this.creacion, this.fin, this.finalizado = false});
+  const CicloTicket({required this.aprobacion, this.fin, this.entregado = false});
 }
 
 /// Un mes de los gráficos de línea. [valor] null = sin dato (no es cero).
@@ -183,8 +185,52 @@ class AnalisisTiemposDashboardService {
   }
 
   // ---------------------------------------------------------------------------
-  // Fecha real de finalización / anulación
+  // Aprobación de la orden de venta, entrega y cierre
   // ---------------------------------------------------------------------------
+
+  /// Etapas posteriores a la aprobación de la orden de venta.
+  static const Set<EstadoTicket> estadosTrasAprobacion = {
+    EstadoTicket.costos, EstadoTicket.compras, EstadoTicket.bodega, EstadoTicket.procesoTrabajo,
+    EstadoTicket.validacionFacturacion, EstadoTicket.entrega, EstadoTicket.finalizado,
+  };
+
+  /// Etapas en las que el equipo ya pudo salir: el trabajo está terminado.
+  static const Set<EstadoTicket> _trabajoTerminado = {
+    EstadoTicket.validacionFacturacion, EstadoTicket.entrega, EstadoTicket.finalizado,
+  };
+
+  /// Cuándo se registró la orden de venta aprobada por el cliente. Se busca
+  /// por el texto: el proceso `aprobacionCliente` también lo usa la solicitud
+  /// de modificar la proforma. null si no consta o si el ticket regresó a una
+  /// etapa anterior a la aprobación.
+  static DateTime? fechaAprobacionOV(EstadoTicket estado, List<EventoAuditoriaEntity> historial) {
+    if (estado != EstadoTicket.anulado && !estadosTrasAprobacion.contains(estado)) return null;
+    final fechas = historial
+        .where((e) => e.accion.toUpperCase().startsWith('APROBACIÓN COMERCIAL'))
+        .map((e) => e.timestamp)
+        .toList()
+      ..sort();
+    return fechas.firstOrNull;
+  }
+
+  /// Cuándo se entregó el equipo: la guía de remisión, nunca antes de terminar
+  /// el trabajo (se puede subir en cualquier etapa). Sin guía registrada (ej.
+  /// servicio en campo), la finalización. No espera a la factura.
+  static DateTime? fechaEntrega(EstadoTicket estado, List<EventoAuditoriaEntity> historial) {
+    if (!_trabajoTerminado.contains(estado)) return null;
+    final eventos = [...historial]..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+    final cierre = fechaFin(estado, eventos);
+    final guia = eventos.where((e) {
+      final a = e.accion.toUpperCase();
+      return a.startsWith('CARGA DE GUÍA') || a.startsWith('CARGA DE GUIA');
+    }).firstOrNull?.timestamp;
+    if (guia == null || (cierre != null && guia.isAfter(cierre))) return cierre;
+    final trabajo = eventos
+        .where((e) => e.proceso == ProcesoAuditoria.taller && e.hito == HitoProceso.fin)
+        .lastOrNull
+        ?.timestamp;
+    return trabajo != null && trabajo.isAfter(guia) ? trabajo : guia;
+  }
 
   /// Momento en que el ticket se finalizó o se anuló; null si está abierto.
   /// Lo que se registre después (ej. reemplazar un documento) no la mueve.
@@ -236,14 +282,15 @@ class AnalisisTiemposDashboardService {
         for (var m = _mes(desde); !m.isAfter(hasta); m = DateTime(m.year, m.month + 1)) m,
       ];
 
-  /// Mediana de días desde la creación hasta la finalización, por mes de
-  /// finalización. Los meses sin cierres van con valor null, no con cero.
-  static List<ValorMensual> diasParaCerrar(Iterable<CicloTicket> ciclos) {
+  /// Mediana de días desde la aprobación de la orden de venta hasta la
+  /// entrega, por mes de entrega. Los meses sin entregas van con valor null.
+  static List<ValorMensual> diasParaEntregar(Iterable<CicloTicket> ciclos) {
     final porMes = <DateTime, List<double>>{};
     for (final c in ciclos) {
       final fin = c.fin;
-      if (!c.finalizado || fin == null) continue;
-      porMes.putIfAbsent(_mes(fin), () => []).add(fin.difference(c.creacion).inMinutes / 1440.0);
+      // Entregado antes de registrar la aprobación: fechas que no sirven.
+      if (!c.entregado || fin == null || fin.isBefore(c.aprobacion)) continue;
+      porMes.putIfAbsent(_mes(fin), () => []).add(fin.difference(c.aprobacion).inMinutes / 1440.0);
     }
     if (porMes.isEmpty) return const [];
     final meses = porMes.keys.toList()..sort();
@@ -253,17 +300,17 @@ class AnalisisTiemposDashboardService {
     ];
   }
 
-  /// Tickets creados hasta el fin de cada mes y aún sin finalizar ni anular a
+  /// Tickets aprobados hasta el fin de cada mes y aún sin entregar ni anular a
   /// esa fecha. El último mes es el actual, contado hasta [ahora].
-  static List<ValorMensual> abiertosAlCierre(Iterable<CicloTicket> ciclos, DateTime ahora) {
-    final lista = ciclos.where((c) => !c.creacion.isAfter(ahora)).toList();
+  static List<ValorMensual> porEntregarAlCierre(Iterable<CicloTicket> ciclos, DateTime ahora) {
+    final lista = ciclos.where((c) => !c.aprobacion.isAfter(ahora)).toList();
     if (lista.isEmpty) return const [];
-    final primera = lista.map((c) => c.creacion).reduce((a, b) => a.isBefore(b) ? a : b);
+    final primera = lista.map((c) => c.aprobacion).reduce((a, b) => a.isBefore(b) ? a : b);
     return [
       for (final m in _meses(primera, ahora))
         () {
           final limite = DateTime(m.year, m.month + 1);
-          final abiertos = lista.where((c) => c.creacion.isBefore(limite) && !(c.fin?.isBefore(limite) ?? false)).length;
+          final abiertos = lista.where((c) => c.aprobacion.isBefore(limite) && !(c.fin?.isBefore(limite) ?? false)).length;
           return ValorMensual(mes: m, valor: abiertos.toDouble(), tickets: abiertos);
         }(),
     ];

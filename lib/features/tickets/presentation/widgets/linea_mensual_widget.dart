@@ -1,7 +1,7 @@
 // lib/features/tickets/presentation/widgets/linea_mensual_widget.dart
 //
-// 📈 Línea por mes del dashboard ("Días para cerrar, por mes" y "Tickets
-// abiertos al cierre de cada mes"). Un mes sin dato corta la línea: no se
+// 📈 Línea por mes del dashboard ("Días desde la orden de venta hasta la entrega" y "Aprobados
+// por entregar al cierre de cada mes"). Un mes sin dato corta la línea: no se
 // dibuja como cero.
 
 import 'package:fl_chart/fl_chart.dart';

@@ -186,33 +186,75 @@ void main() {
     });
   });
 
+  group('De la orden de venta a la entrega', () {
+    final ov = _ev('2026-10-05 08:00', 'APROBACIÓN COMERCIAL - Órdenes anexadas', p: ProcesoAuditoria.aprobacionCliente, h: HitoProceso.fin);
+    final modificar = _ev('2026-10-03 08:00', 'SOLICITUD DE MODIFICACIÓN: PRECIO', p: ProcesoAuditoria.aprobacionCliente, h: HitoProceso.fin);
+    final trabajo = _ev('2026-10-12 08:00', 'CIERRE DE TRABAJO', p: ProcesoAuditoria.taller, h: HitoProceso.fin);
+    final guia = _ev('2026-10-15 08:00', 'CARGA DE GUÍA DE REMISIÓN. Obs: x', p: ProcesoAuditoria.entrega, h: HitoProceso.avance);
+    final factura = _ev('2026-10-25 08:00', 'CARGA DE FACTURA. Obs: x', p: ProcesoAuditoria.entrega, h: HitoProceso.fin);
+
+    test('La aprobación es la orden de venta, no pedir cambios en la proforma', () {
+      expect(_S.fechaAprobacionOV(EstadoTicket.compras, [_crear, modificar, ov]), _f('2026-10-05 08:00'));
+      expect(_S.fechaAprobacionOV(EstadoTicket.costos, [_crear, modificar]), isNull);
+    });
+
+    test('Ticket antiguo sin marcas: se reconoce por el texto', () {
+      expect(_S.fechaAprobacionOV(EstadoTicket.entrega, [_ev('2026-08-03 08:00', 'APROBACIÓN COMERCIAL - Órdenes anexadas')]),
+          _f('2026-08-03 08:00'));
+    });
+
+    test('Si regresó a Comercial, todavía no está aprobado', () {
+      expect(_S.fechaAprobacionOV(EstadoTicket.comercial, [_crear, ov]), isNull);
+    });
+
+    test('La entrega es la guía, aunque la factura llegue después', () {
+      expect(_S.fechaEntrega(EstadoTicket.finalizado, [_crear, ov, trabajo, guia, factura]), _f('2026-10-15 08:00'));
+      expect(_S.fechaEntrega(EstadoTicket.entrega, [_crear, ov, trabajo, guia]), _f('2026-10-15 08:00'));
+      expect(_S.fechaEntrega(EstadoTicket.entrega, [_crear, ov, trabajo]), isNull);
+    });
+
+    test('Guía subida antes de tiempo: no hay entrega hasta terminar el trabajo', () {
+      final temprana = _ev('2026-10-07 08:00', 'CARGA DE GUÍA DE REMISIÓN. Obs: x', p: ProcesoAuditoria.entrega, h: HitoProceso.avance);
+      expect(_S.fechaEntrega(EstadoTicket.procesoTrabajo, [_crear, ov, temprana]), isNull);
+      expect(_S.fechaEntrega(EstadoTicket.entrega, [_crear, ov, temprana, trabajo]), _f('2026-10-12 08:00'));
+    });
+
+    test('Sin guía registrada (campo): la finalización', () {
+      expect(_S.fechaEntrega(EstadoTicket.finalizado, [_crear, ov, trabajo, factura]), _f('2026-10-25 08:00'));
+    });
+
+    test('Entrega anterior a la aprobación: no entra en la mediana', () {
+      expect(_S.diasParaEntregar([CicloTicket(aprobacion: _f('2026-10-05'), fin: _f('2026-10-01'), entregado: true)]), isEmpty);
+    });
+  });
+
   group('Por mes', () {
     final ciclos = [
-      CicloTicket(creacion: _f('2026-08-01'), fin: _f('2026-08-11'), finalizado: true),
-      CicloTicket(creacion: _f('2026-08-01'), fin: _f('2026-08-31'), finalizado: true),
-      CicloTicket(creacion: _f('2026-08-10'), fin: _f('2026-08-30'), finalizado: true),
-      CicloTicket(creacion: _f('2026-08-20'), fin: _f('2026-10-20'), finalizado: true),
-      CicloTicket(creacion: _f('2026-08-20'), fin: _f('2026-09-05')), // anulado
-      CicloTicket(creacion: _f('2026-09-15')), // abierto
+      CicloTicket(aprobacion: _f('2026-08-01'), fin: _f('2026-08-11'), entregado: true),
+      CicloTicket(aprobacion: _f('2026-08-01'), fin: _f('2026-08-31'), entregado: true),
+      CicloTicket(aprobacion: _f('2026-08-10'), fin: _f('2026-08-30'), entregado: true),
+      CicloTicket(aprobacion: _f('2026-08-20'), fin: _f('2026-10-20'), entregado: true),
+      CicloTicket(aprobacion: _f('2026-08-20'), fin: _f('2026-09-05')), // anulado
+      CicloTicket(aprobacion: _f('2026-09-15')), // abierto
     ];
 
-    test('Días para cerrar: mediana por mes; sin cierres = sin dato', () {
-      final x = _S.diasParaCerrar(ciclos);
+    test('Días hasta la entrega: mediana por mes; sin entregas = sin dato', () {
+      final x = _S.diasParaEntregar(ciclos);
       expect(x.map((m) => m.mes.month), [8, 9, 10]);
       expect(x.map((m) => m.valor), [20, null, 61]);
       expect(x.map((m) => m.tickets), [3, 0, 1]);
-      expect(_S.diasParaCerrar(const []), isEmpty);
+      expect(_S.diasParaEntregar(const []), isEmpty);
     });
 
-    test('Abiertos al cierre: el anulado cuenta hasta su anulación; el último mes, hasta hoy', () {
-      final x = _S.abiertosAlCierre(ciclos, _f('2026-11-10'));
+    test('Por entregar al cierre: el anulado cuenta hasta su anulación; el último mes, hasta hoy', () {
+      final x = _S.porEntregarAlCierre(ciclos, _f('2026-11-10'));
       expect(x.map((m) => m.mes.month), [8, 9, 10, 11]);
       expect(x.map((m) => m.tickets), [2, 2, 1, 1]);
     });
 
-    test('Cerrado justo a la medianoche del 1: aún abierto al cierre del mes anterior', () {
-      final x = _S.abiertosAlCierre(
-          [CicloTicket(creacion: _f('2026-12-30'), fin: _f('2027-01-01'), finalizado: true)], _f('2027-01-02'));
+    test('Entregado justo a la medianoche del 1: aún por entregar al cierre del mes anterior', () {
+      final x = _S.porEntregarAlCierre(
+          [CicloTicket(aprobacion: _f('2026-12-30'), fin: _f('2027-01-01'), entregado: true)], _f('2027-01-02'));
       expect(x.map((m) => m.tickets), [1, 0]);
     });
   });

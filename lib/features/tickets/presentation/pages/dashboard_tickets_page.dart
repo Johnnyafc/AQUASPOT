@@ -1166,28 +1166,40 @@ class _DashboardViewState extends State<_DashboardView> {
   Widget _seccionLineasPorMes(List<ResumenTicketDash> data, DateTime ahora) {
     final ciclos = [
       for (final r in data)
-        if (r.fechaCreacion case final creacion?)
-          CicloTicket(creacion: creacion, fin: r.fechaFin, finalizado: r.estadoBucket == 'Finalizado'),
+        if (r.fechaAprobacionOV case final aprobacion?)
+          CicloTicket(
+            aprobacion: aprobacion,
+            fin: r.fechaFin,
+            entregado: r.fechaFin != null && r.estadoCodigo != EstadoTicket.anulado.name,
+          ),
     ];
+    final sinAprobacion = data
+        .where((r) =>
+            r.fechaAprobacionOV == null &&
+            AnalisisTiemposDashboardService.estadosTrasAprobacion.any((e) => e.name == r.estadoCodigo))
+        .length;
+    final notaSinAprobacion = sinAprobacion == 0
+        ? ''
+        : ' No cuenta $sinAprobacion ${sinAprobacion == 1 ? 'ticket que avanzó' : 'tickets que avanzaron'} sin ese registro.';
     return _grid([
       _card(
-        titulo: 'Días para cerrar un ticket, por mes',
-        nota: 'Mediana de días desde la creación hasta la finalización, según el mes en que se finalizó. Si la línea baja, se atiende más rápido. Un mes sin cierres queda en blanco.',
+        titulo: 'Días desde la orden de venta hasta la entrega, por mes',
+        nota: 'Mediana de días desde que el cliente aprobó la orden de venta hasta que se le entregó el equipo, según el mes de entrega. Si la línea baja, se entrega más rápido. Un mes sin entregas queda en blanco.$notaSinAprobacion',
         child: LineaMensualWidget(
-          meses: AnalisisTiemposDashboardService.diasParaCerrar(ciclos),
+          meses: AnalisisTiemposDashboardService.diasParaEntregar(ciclos),
           color: _teal,
           detalle: (m) =>
-              'Mediana: ${_fmtDuracionHoras(m.valor! * 24)}\n${m.tickets} ${m.tickets == 1 ? 'ticket cerrado' : 'tickets cerrados'}',
+              'Mediana: ${_fmtDuracionHoras(m.valor! * 24)}\n${m.tickets} ${m.tickets == 1 ? 'equipo entregado' : 'equipos entregados'}',
         ),
       ),
       _card(
-        titulo: 'Tickets abiertos al cierre de cada mes',
-        nota: 'Creados hasta el fin de ese mes y aún sin finalizar ni anular. Si la línea sube, se está acumulando trabajo.',
+        titulo: 'Aprobados por entregar al cierre de cada mes',
+        nota: 'Con la orden de venta aprobada por el cliente y aún sin entregar al fin de ese mes. Si la línea sube, se está acumulando trabajo.$notaSinAprobacion',
         child: LineaMensualWidget(
-          meses: AnalisisTiemposDashboardService.abiertosAlCierre(ciclos, ahora),
+          meses: AnalisisTiemposDashboardService.porEntregarAlCierre(ciclos, ahora),
           color: _coral,
           ultimoHastaHoy: true,
-          detalle: (m) => '${m.tickets} ${m.tickets == 1 ? 'abierto' : 'abiertos'}',
+          detalle: (m) => '${m.tickets} por entregar',
         ),
       ),
     ]);

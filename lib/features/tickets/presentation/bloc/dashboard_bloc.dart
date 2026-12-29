@@ -212,7 +212,10 @@ ResumenTicketDash _resumirTicketBloc(TicketEntity t) {
                 ))
             .toList() ??
         const [],
-    fechaFin: AnalisisTiemposDashboardService.fechaFin(t.estadoActual, t.historialEventos),
+    fechaAprobacionOV: AnalisisTiemposDashboardService.fechaAprobacionOV(t.estadoActual, t.historialEventos),
+    fechaFin: t.estadoActual == EstadoTicket.anulado
+        ? AnalisisTiemposDashboardService.fechaFin(t.estadoActual, t.historialEventos)
+        : AnalisisTiemposDashboardService.fechaEntrega(t.estadoActual, t.historialEventos),
   );
 }
 

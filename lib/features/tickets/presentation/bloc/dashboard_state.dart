@@ -84,7 +84,9 @@ class ResumenTicketDash extends Equatable {
   final double? horasHombre;
   final DateTime? fechaEvaluacion;
   final List<ActividadHHDash> actividadesHH;
-  // Momento real de la finalización o la anulación (null si está abierto).
+  // El cliente aprobó la orden de venta (null si no consta).
+  final DateTime? fechaAprobacionOV;
+  // Entrega del equipo o anulación (null si sigue por entregar).
   final DateTime? fechaFin;
 
   const ResumenTicketDash({
@@ -118,6 +120,7 @@ class ResumenTicketDash extends Equatable {
     this.horasHombre,
     this.fechaEvaluacion,
     this.actividadesHH = const [],
+    this.fechaAprobacionOV,
     this.fechaFin,
   });
 
@@ -153,6 +156,7 @@ class ResumenTicketDash extends Equatable {
         horasHombre,
         fechaEvaluacion,
         actividadesHH,
+        fechaAprobacionOV,
         fechaFin,
       ];
 }
