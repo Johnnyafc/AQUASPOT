@@ -26,6 +26,7 @@ import 'package:aquaspot_postventa/features/tickets/domain/usecases/obtener_tick
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/registrar_codigos_creados_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/registrar_cotizacion_compras_venta_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/sincronizar_reserva_stock_usecase.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/usecases/cambios_despacho_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/solicitar_acta_servidor_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/solicitar_informe_servidor_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/subir_acta_pdf_usecase.dart';
@@ -176,6 +177,7 @@ TicketBloc _bloc(_Repo repo, {bool actaEnServidor = false}) => TicketBloc(
       cerrarEntregaVenta: _CerrarEntregaVentaUseCase(),
       subirCheckLiberacion: _SubirCheckLiberacionUseCase(),
       sincronizarReservaStock: _SincronizarReservaStockUseCase(),
+      cambiosDespacho: CambiosDespachoUseCase(repo),
       ticketRepository: repo,
       actaEnServidor: actaEnServidor,
       esperasSubida: const [Duration(milliseconds: 1)],

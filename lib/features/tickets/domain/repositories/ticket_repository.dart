@@ -10,6 +10,7 @@ import '../entities/evento_auditoria_entity.dart';
 import '../entities/origen_inspeccion.dart';
 import '../entities/ticket_entity.dart';
 import '../entities/cambio_venta_repuesto.dart';
+import '../entities/cambio_despacho.dart';
 import '../entities/cambio_mantenimiento_interno.dart';
 import 'dart:io';
 import 'dart:typed_data';
@@ -40,11 +41,12 @@ abstract class ITicketRepository {
 
   // NUEVO: evidencias de despacho de bodega + descuento automatico de
   // stock (ver datasource / ticket_bloc._onActualizarEvidenciasDespacho).
-  Future<Either<Failure, void>> guardarEvidenciasDespachoConDescuentoStock({
+  // Las fotos se agregan al despacho tal como está en el servidor.
+  Future<Either<Failure, TicketEntity>> guardarEvidenciasDespachoConDescuentoStock({
     required String ticketId,
     required String despachoId,
+    required List<String> fotosNuevas,
     required Map<String, dynamic> campos,
-    required List<Map<String, dynamic>> itemsADescontar,
     required bool liberarReserva,
   });
 
@@ -129,6 +131,13 @@ Future<Either<Failure, String>> subirActaPdfStorage(String ticketId, Uint8List p
   Future<Either<Failure, TicketEntity>> actualizarMantenimientoEnTransaccion({
     required String ticketId,
     required CambioMantenimientoInterno Function(TicketEntity actual) aplicar,
+  });
+
+  // 📦 Compras y Bodega en paralelo: igual, y guarda solo lo que [aplicar]
+  // devuelve. Si lanza CambioDespachoRechazado → ValidationFailure.
+  Future<Either<Failure, TicketEntity>> actualizarDespachoEnTransaccion({
+    required String ticketId,
+    required CambioDespacho Function(TicketEntity actual) aplicar,
   });
 
   // ✅ Guarda el enlace del check de liberación y su evento, sin tocar el

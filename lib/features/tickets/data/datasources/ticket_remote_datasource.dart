@@ -59,11 +59,11 @@ abstract class TicketRemoteDataSource {
   // vez por despacho, controlado por el campo stockDescontado (ver
   // RegistroDespachoEntity). Si ya se habia descontado antes, no vuelve
   // a tocar inventario, solo guarda las fotos/evento nuevos.
-  Future<void> guardarEvidenciasDespachoConDescuentoStock({
+  Future<TicketModel> guardarEvidenciasDespachoConDescuentoStock({
     required String ticketId,
     required String despachoId,
+    required List<String> fotosNuevas,
     required Map<String, dynamic> campos,
-    required List<Map<String, dynamic>> itemsADescontar,
     // NUEVO: si es true, ademas de restar stockDisponible, se libera
     // (resta) la misma cantidad de stockReservado -- solo aplica a
     // tickets Caracol, que son los unicos que reservan hoy.

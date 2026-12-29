@@ -21,7 +21,11 @@ import '../models/evento_auditoria_model.dart';
 import '../models/linea_repuesto_venta_model.dart';
 import '../../domain/entities/cambio_venta_repuesto.dart';
 import '../../domain/entities/cambio_mantenimiento_interno.dart';
+import '../../domain/entities/cambio_despacho.dart';
+import '../models/GestionComprasModel.dart';
 import '../models/item_despacho_bodega_model.dart';
+import '../models/registro_despacho_model.dart';
+import '../models/tiempos_operativos_model.dart';
 import '../models/mantenimiento_interno_model.dart';
 import '../models/repuesto_registrado_model.dart';
 import '../datasources/storage_remote_datasource.dart';
@@ -366,23 +370,22 @@ Future<Either<Failure, String>> subirOrdenCompra(XFile file, String ticketId) as
   }
 
   @override
-  Future<Either<Failure, void>> guardarEvidenciasDespachoConDescuentoStock({
+  Future<Either<Failure, TicketEntity>> guardarEvidenciasDespachoConDescuentoStock({
     required String ticketId,
     required String despachoId,
+    required List<String> fotosNuevas,
     required Map<String, dynamic> campos,
-    required List<Map<String, dynamic>> itemsADescontar,
     required bool liberarReserva,
   }) async {
     if (await networkInfo.isConnected) {
       try {
-        await firebaseDataSource.guardarEvidenciasDespachoConDescuentoStock(
+        return Right(await firebaseDataSource.guardarEvidenciasDespachoConDescuentoStock(
           ticketId: ticketId,
           despachoId: despachoId,
+          fotosNuevas: fotosNuevas,
           campos: campos,
-          itemsADescontar: itemsADescontar,
           liberarReserva: liberarReserva,
-        );
-        return const Right(null);
+        ));
       } catch (e) {
         print("🚨 ERROR CRUDO EN REPOSITORIO (DESCUENTO DE STOCK): ${e.toString()}");
         return Left(ServerFailure('No se pudo guardar la evidencia con descuento de stock: $e'));
@@ -533,6 +536,55 @@ Future<Either<Failure, String>> subirOrdenCompra(XFile file, String ticketId) as
       );
       return Right(guardado);
     } on CambioMantenimientoRechazado catch (e) {
+      return Left(ValidationFailure(e.mensaje));
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } catch (e) {
+      return Left(ServerFailure('No se pudo guardar el requerimiento: $e'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, TicketEntity>> actualizarDespachoEnTransaccion({
+    required String ticketId,
+    required CambioDespacho Function(TicketEntity actual) aplicar,
+  }) async {
+    if (!await networkInfo.isConnected) {
+      return const Left(NetworkFailure('Sin conexión a internet.'));
+    }
+    try {
+      final guardado = await firebaseDataSource.actualizarEnTransaccion(
+        ticketId: ticketId,
+        calcular: (actual) {
+          final c = aplicar(actual);
+          final campos = <String, dynamic>{
+            if (c.items != null)
+              'itemsDespachoBodega': c.items!.map((i) => ItemDespachoBodegaModel.fromEntity(i).toJson()).toList(),
+            if (c.despachoNuevo != null)
+              'historialDespachos': FieldValue.arrayUnion([RegistroDespachoModel.fromEntity(c.despachoNuevo!).toJson()]),
+            if (c.tiempos != null) 'tiemposOperativos': TiemposOperativosModel.fromEntity(c.tiempos!).toJson(),
+            if (c.gestionCompras != null) ...{
+              'gestionCompras': GestionComprasModel.fromEntity(c.gestionCompras!).toJson(),
+              'isComprasCompletado': true,
+            },
+            if (c.estadoNuevo != null) 'estadoActual': c.estadoNuevo!.name,
+            if (c.estadoDespacho != null) 'estadoDespacho': c.estadoDespacho,
+            if (c.pickingIniciado != null) ...{
+              'pickingIniciadoPor': c.pickingIniciado!.nombre,
+              'pickingIniciadoEn': Timestamp.fromDate(c.pickingIniciado!.fecha),
+            },
+            if (c.pickingFinalizado != null) ...{
+              'pickingFinalizadoPor': c.pickingFinalizado!.nombre,
+              'pickingFinalizadoEn': Timestamp.fromDate(c.pickingFinalizado!.fecha),
+            },
+            if (c.evento != null)
+              'historialEventos': FieldValue.arrayUnion([EventoAuditoriaModel.fromEntity(c.evento!).toJson()]),
+          };
+          return (campos: campos, inventarioNuevos: const [], reservas: const <String, double>{});
+        },
+      );
+      return Right(guardado);
+    } on CambioDespachoRechazado catch (e) {
       return Left(ValidationFailure(e.mensaje));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));

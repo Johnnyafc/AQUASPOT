@@ -14,10 +14,8 @@ import 'package:aquaspot_postventa/features/tickets/domain/entities/evaluacion_t
 import 'package:aquaspot_postventa/features/tickets/domain/entities/actividad_registrada_entity.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/entities/repuesto_registrado_entity.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/entities/evidencia_trabajo_entity.dart';
-import 'package:aquaspot_postventa/features/tickets/domain/entities/gestion_compras_entity.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/entities/proforma_entity.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/entities/item_despacho_bodega_entity.dart';
-import 'package:aquaspot_postventa/features/tickets/domain/entities/registro_despacho_entity.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/entities/orden_recepcion_repuestos_entity.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/repositories/ticket_repository.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/SubirOrdenVentaUseCase.dart';
@@ -65,6 +63,7 @@ import '../../domain/services/flujo_reportes_automaticos_service.dart';
 import '../../../asistencia_sitio/domain/services/calculo_asistencia_sitio_service.dart';
 import '../../../catalogo/domain/services/costo_repuesto_service.dart';
 import '../../domain/services/cierre_trabajo_service.dart';
+import '../../domain/usecases/cambios_despacho_usecase.dart';
 import '../../domain/usecases/subir_check_liberacion_usecase.dart';
 import '../models/archivos_linea_venta.dart';
 import '../../domain/entities/linea_repuesto_venta_entity.dart';
@@ -103,6 +102,7 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
   final CerrarEntregaVentaUseCase cerrarEntregaVenta;
   final SubirCheckLiberacionUseCase subirCheckLiberacion;
   final SincronizarReservaStockUseCase sincronizarReservaStock;
+  final CambiosDespachoUseCase cambiosDespacho;
   final ITicketRepository ticketRepository;
 
   /// true = el acta la genera el servidor (InterruptoresApp.actaEnServidor).
@@ -135,6 +135,7 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
     required this.cerrarEntregaVenta,
     required this.subirCheckLiberacion,
     required this.sincronizarReservaStock,
+    required this.cambiosDespacho,
     required this.ticketRepository,
     this.actaEnServidor = InterruptoresApp.actaEnServidor,
     this.esperasSubida = SubidaMultipleService.esperasReintento,
@@ -1270,120 +1271,35 @@ Future<void> _onProcesarGestionCompras(
       message: 'Iniciando escaneo de matriz documental...'
     ));
 
-    // ⚙️ MATRIZ RECOLECTORA DE TELEMETRÍA (URLs finales)
-    List<String> urlsOrdenesSubidas = [];
-
-    // ==========================================
-    // 1. SUBIDA DE DOCUMENTOS (Con Bypass Activo)
-    // ==========================================
-    // El motor solo arranca si hay archivos físicos encolados
-    if (event.archivosOrdenCompra.isNotEmpty) {
-      final urls = await _subirVarios(emit, event.archivosOrdenCompra,
-          que: 'archivos',
-          nombre: (f) => f.name,
-          tipoContenido: (f) => f.mimeType,
-          subir: (f) => subirOrdenCompraUseCase(f, event.ticket.id));
-      if (urls == null) return;
-      urlsOrdenesSubidas.addAll(urls);
-    }
+    // Las órdenes de compra son opcionales (puede salir todo del stock).
+    final urls = await _subirVarios(emit, event.archivosOrdenCompra,
+        que: 'archivos',
+        nombre: (f) => f.name,
+        tipoContenido: (f) => f.mimeType,
+        subir: (f) => subirOrdenCompraUseCase(f, event.ticket.id));
+    if (urls == null) return;
 
     emit(state.copyWith(
       status: TicketStatus.loading,
       message: 'Ensamblando orden y consolidando matriz de datos...'
     ));
 
-    // ==========================================
-    // 2. ENSAMBLAJE DE LAS NUEVAS ENTIDADES
-    // ==========================================
-    final gestionCompras = GestionComprasEntity(
-      urlsOrdenCompra: urlsOrdenesSubidas, 
+    // Sobre el ticket actual: Bodega puede estar despachando a la vez.
+    final result = await cambiosDespacho.registrarOrdenCompra(
+      ticket: event.ticket,
+      urlsOrdenCompra: urls,
       observacion: event.observacion,
+      items: event.itemsActualizados,
+      nombreUsuario: event.nombreUsuario,
+      rolUsuario: event.rolUsuario,
     );
-
-    // 🧠 ACTUADOR DINÁMICO DE AUDITORÍA:
-    // Identificamos para la trazabilidad industrial si se subieron compras externas
-    // o si se despachará directo desde los inventarios locales de la planta.
-    final String tipoAccionAuditoria = urlsOrdenesSubidas.isEmpty
-        ? 'COMPRAS LIBERADAS (ABASTECIMIENTO DIRECTO DESDE STOCK BODEGA)'
-        : 'ÓRDENES DE COMPRA EXTERNAS REGISTRADAS MÚLTIPLE';
-
-    final eventoAuditoria = EventoAuditoriaEntity(
-      accion: tipoAccionAuditoria,
-      usuarioNombre: event.nombreUsuario, 
-      usuarioRol: event.rolUsuario,
-      timestamp: DateTime.now(),
-      proceso: ProcesoAuditoria.compras,
-      hito: HitoProceso.fin,
-      habilita: const [ProcesoAuditoria.validacionBodega],
-    );
-
-    // ==========================================
-    // 3. MUTACIÓN DEL TICKET (El Troquelado)
-    // ==========================================
-    // Permanece en Compras para el paso obligatorio de Validación Bodega (Compras).
-    // Para Caracol, inicializamos validadoPorCompras: true para los ítems que ya cuentan con stock en bodega.
-    List<ItemDespachoBodegaEntity> itemsActualizados = event.itemsActualizados ?? event.ticket.itemsDespachoBodega;
-    if (itemsActualizados.isEmpty && (event.ticket.evaluacionTecnica?.repuestosTaller.isNotEmpty ?? false)) {
-      itemsActualizados = event.ticket.evaluacionTecnica!.repuestosTaller.map((r) {
-        return ItemDespachoBodegaEntity(
-          codigo: r.codigo,
-          descripcion: r.descripcion,
-          unidad: r.unidad,
-          cantidadSolicitada: r.cantidad,
-          stockDisponibleAlEvaluar: 0.0,
-          validadoPorCompras: false,
-          cantidadDespachada: 0.0,
-          fechaSolicitud: event.ticket.historialEventos.isNotEmpty
-              ? event.ticket.historialEventos.first.timestamp
-              : DateTime.now(),
-        );
-      }).toList();
-    } else if (itemsActualizados.isNotEmpty && event.itemsActualizados == null) {
-      itemsActualizados = itemsActualizados.map((item) {
-        final tieneStock = item.stockDisponibleAlEvaluar >= item.cantidadSolicitada;
-        return item.copyWith(
-          validadoPorCompras: item.validadoPorCompras || tieneStock,
-        );
-      }).toList();
-    }
-
-    final ticketActualizado = event.ticket.copyWith(
-      gestionCompras: gestionCompras,
-      estadoActual: EstadoTicket.compras, 
-      isComprasCompletado: true,         
-      itemsDespachoBodega: itemsActualizados,
-      historialEventos: [...event.ticket.historialEventos, eventoAuditoria],
-    );
-
-    // ==========================================
-    // 4. PERSISTENCIA EN FIRESTORE
-    // ==========================================
-    final dbResult = await actualizarTicket(ticketActualizado);
-
-    dbResult.fold(
-      (failure) => emit(state.copyWith(
-        status: TicketStatus.error, 
-        message: 'Falla de escritura al guardar los datos lógicos: ${_mapFailureToMessage(failure)}'
-      )),
-      (ticketGuardado) {
-        final listaActualizada = state.historial.map((t) => 
-          t.id == ticketGuardado.id ? ticketGuardado : t
-        ).toList();
-        final listaTickets = state.tickets.map((t) => 
-          t.id == ticketGuardado.id ? ticketGuardado : t
-        ).toList();
-
-        // Retroalimentación visual dinámica en la HMI
-        emit(state.copyWith(
-          status: TicketStatus.operationSuccess,
-          message: urlsOrdenesSubidas.isEmpty 
-              ? 'Liberación local registrada. Pase a Validación Bodega.'
-              : 'Órdenes externas consolidadas. Pase a Validación Bodega.',
-          historial: listaActualizada,
-          tickets: listaTickets,
-          currentTicket: ticketGuardado,
-        ));
-      }
+    _terminarCambioDespacho(
+      emit,
+      result,
+      error: 'No se pudo guardar la gestión de compras',
+      exito: (_) => urls.isEmpty
+          ? 'Liberación local registrada. Pase a Validación Bodega.'
+          : 'Órdenes externas consolidadas. Pase a Validación Bodega.',
     );
   }
 
@@ -3209,87 +3125,33 @@ Future<void> _onConfirmarRecepcion(ConfirmarRecepcionEvent event, Emitter<Ticket
     GuardarValidacionBodegaComprasEvent event,
     Emitter<TicketState> emit,
   ) async {
-    final String loadingMsg = event.transferirDirectoATaller
-        ? 'Aprobando y transfiriendo directamente a Proceso de Trabajo...'
-        : (event.transferirABodega
-            ? 'Transfiriendo ticket a Bodega...'
-            : 'Guardando validación de repuestos...');
-
     emit(state.copyWith(
       status: TicketStatus.loading,
-      message: loadingMsg,
+      message: event.transferirDirectoATaller
+          ? 'Aprobando y transfiriendo directamente a Proceso de Trabajo...'
+          : (event.transferirABodega ? 'Transfiriendo ticket a Bodega...' : 'Guardando validación de repuestos...'),
     ));
 
-    final totalItems = event.items.length;
-    final totalValidados = event.items.where((i) => i.validadoPorCompras).length;
-
-    final String accionAuditoria;
-    final EstadoTicket estadoFinal;
-    final String mensajeExito;
-
-    if (event.transferirDirectoATaller) {
-      accionAuditoria = 'COMPRAS: VALIDACIÓN EN BODEGA APROBADA - TRANSFERIDO DIRECTO A PROCESO DE TRABAJO';
-      estadoFinal = EstadoTicket.procesoTrabajo;
-      mensajeExito = '✅ Validación aprobada en Bodega. Ticket transferido directamente a Proceso de Trabajo.';
-    } else if (event.transferirABodega) {
-      accionAuditoria = 'COMPRAS: VALIDACIÓN COMPLETA ($totalValidados/$totalItems) Y TRANSFERENCIA A BODEGA';
-      estadoFinal = EstadoTicket.bodega;
-      mensajeExito = '✅ Validación completa: Ticket transferido a Bodega exitosamente.';
-    } else {
-      accionAuditoria = 'COMPRAS: VALIDACIÓN PARCIAL DE REPUESTOS ($totalValidados/$totalItems validados)';
-      estadoFinal = event.ticket.estadoActual;
-      mensajeExito = '✅ Validación parcial guardada ($totalValidados/$totalItems). Ya visible en Bodega.';
-    }
-
-    final List<EventoAuditoriaEntity> nuevosEventos = [
-      ...event.ticket.historialEventos,
-      EventoAuditoriaEntity(
-        accion: accionAuditoria,
-        usuarioNombre: event.nombreUsuario,
-        usuarioRol: event.rolUsuario,
-        timestamp: DateTime.now(),
-        proceso: ProcesoAuditoria.validacionBodega,
-        hito: event.transferirDirectoATaller || event.transferirABodega ? HitoProceso.fin : HitoProceso.avance,
-        habilita: event.transferirDirectoATaller ? const [ProcesoAuditoria.taller] : (event.transferirABodega || totalValidados > 0 ? const [ProcesoAuditoria.bodega] : const []),
-      ),
-    ];
-
-    final ahoraVal = DateTime.now();
-    final tiemposCompras = CalculadorTiemposOperativos.actualizarMetricasCompras(
+    final result = await cambiosDespacho.validarRepuestos(
       ticket: event.ticket,
       items: event.items,
-      timestamp: ahoraVal,
+      destino: event.transferirDirectoATaller
+          ? DestinoValidacion.taller
+          : (event.transferirABodega ? DestinoValidacion.bodega : DestinoValidacion.ninguno),
+      nombreUsuario: event.nombreUsuario,
+      rolUsuario: event.rolUsuario,
     );
-
-    final ticketActualizado = event.ticket.copyWith(
-      itemsDespachoBodega: event.items,
-      estadoActual: estadoFinal,
-      tiemposOperativos: tiemposCompras,
-      historialEventos: nuevosEventos,
-    );
-
-    final result = await actualizarTicket(ticketActualizado);
-    result.fold(
-      (failure) => emit(state.copyWith(
-        status: TicketStatus.error,
-        message: 'Fallo al guardar validación: ${_mapFailureToMessage(failure)}',
-      )),
-      (ticketGuardado) {
-        final listaActualizada = state.historial
-            .map((t) => t.id == ticketGuardado.id ? ticketGuardado : t)
-            .toList();
-        final listaTickets = state.tickets
-            .map((t) => t.id == ticketGuardado.id ? ticketGuardado : t)
-            .toList();
-
-        emit(state.copyWith(
-          status: TicketStatus.operationSuccess,
-          message: mensajeExito,
-          historial: listaActualizada,
-          tickets: listaTickets,
-          currentTicket: ticketGuardado,
-        ));
-      },
+    _terminarCambioDespacho(
+      emit,
+      result,
+      error: 'Fallo al guardar validación',
+      exito: (t) => event.transferirABodega && t.estadoActual != EstadoTicket.bodega
+          ? '✅ Validación guardada. Bodega ya había avanzado: el ticket sigue en ${t.estadoActual.nombreLegible}.'
+          : event.transferirDirectoATaller
+          ? '✅ Validación aprobada en Bodega. Ticket transferido directamente a Proceso de Trabajo.'
+          : event.transferirABodega
+              ? '✅ Validación completa: Ticket transferido a Bodega exitosamente.'
+              : '✅ Validación parcial guardada (${t.itemsDespachoBodega.where((i) => i.validadoPorCompras).length}/${t.itemsDespachoBodega.length}). Ya visible en Bodega.',
     );
   }
 
@@ -3311,11 +3173,7 @@ Future<void> _onConfirmarRecepcion(ConfirmarRecepcionEvent event, Emitter<Ticket
     SincronizarStockDespachoBodegaEvent event,
     Emitter<TicketState> emit,
   ) async {
-    final ticketActualizado = event.ticket.copyWith(
-      itemsDespachoBodega: event.itemsActualizados,
-    );
-
-    final result = await actualizarTicket(ticketActualizado);
+    final result = await cambiosDespacho.sincronizarStock(ticketId: event.ticket.id, items: event.itemsActualizados);
 
     result.fold(
       (failure) {
@@ -3344,105 +3202,49 @@ Future<void> _onConfirmarRecepcion(ConfirmarRecepcionEvent event, Emitter<Ticket
     RegistrarDespachoBodegaEvent event,
     Emitter<TicketState> emit,
   ) async {
-    // 🛑 No despachar más de lo que falta: se compara con la versión más
-    // reciente del ticket que tiene el Bloc (la pantalla pudo quedar vieja).
-    final candidatos = [
-      event.ticket,
-      ...state.historial.where((t) => t.id == event.ticket.id),
-      ...state.tickets.where((t) => t.id == event.ticket.id),
-      if (state.currentTicket?.id == event.ticket.id) state.currentTicket!,
-    ];
-    final masReciente = candidatos.reduce(
-        (a, b) => b.historialDespachos.length > a.historialDespachos.length ? b : a);
-    final exceso = EstadoDespachoService.motivoExcesoDespacho(masReciente, event.nuevoRegistro.items);
-    if (exceso != null) {
-      emit(state.copyWith(status: TicketStatus.error, message: exceso));
-      return;
-    }
-
     emit(state.copyWith(
       status: TicketStatus.loading,
       message: 'Registrando picking...',
     ));
 
-    final ticketConItems = event.ticket.copyWith(
-      itemsDespachoBodega: event.itemsActualizados,
-      historialDespachos: [...event.ticket.historialDespachos, event.nuevoRegistro],
+    // Se decide y se suma sobre el ticket actual del servidor: no despacha de
+    // más ni borra lo que Compras u otro bodeguero guardaron mientras tanto.
+    final result = await cambiosDespacho.registrarDespacho(
+      ticketId: event.ticket.id,
+      items: event.itemsActualizados,
+      registro: event.nuevoRegistro,
+      nombreUsuario: event.nombreUsuario,
+      rolUsuario: event.rolUsuario,
     );
-
-    final esDespachoCompleto = ticketConItems.bodegaDespachoCompleto;
-
-    // 📦 PICKING: cada entrega es una guía (despacho parcial). El ticket ya
-    // NO pasa solo a Proceso de Trabajo: eso lo hace "Finalizar picking"
-    // (ver _onFinalizarPicking), cuando todo tiene check y evidencia.
-    final nuevoEvento = EventoAuditoriaEntity(
-      accion: esDespachoCompleto
-          ? 'BODEGA: PICKING PARCIAL ${event.nuevoRegistro.id} LISTO PARA RETIRO (${event.nuevoRegistro.items.length} ítems) - 100 % RECOLECTADO, PENDIENTE DE FINALIZAR PICKING'
-          : 'BODEGA: PICKING PARCIAL ${event.nuevoRegistro.id} LISTO PARA RETIRO (${event.nuevoRegistro.items.length} ítems)',
-      usuarioNombre: event.nombreUsuario,
-      usuarioRol: event.rolUsuario,
-      timestamp: DateTime.now(),
-      proceso: ProcesoAuditoria.bodega,
-      hito: HitoProceso.avance,
-    );
-
-    final ahoraDesp = DateTime.now();
-    final tiemposBodega = CalculadorTiemposOperativos.actualizarMetricasBodega(
-      ticket: ticketConItems,
-      itemsActualizados: event.itemsActualizados,
-      esDespachoCompleto: esDespachoCompleto,
-      timestamp: ahoraDesp,
-    );
-
-    // NUEVO (fix overwrite): en vez de mandar el ticket completo -- que
-    // podria traer una copia vieja de codigoProyecto / isCostosCompletado /
-    // isComprasCompletado / estadoActual si esta pantalla no se refresco
-    // desde que Costos/Compras terminaron -- mandamos SOLO los campos que
-    // Despacho realmente cambia. El evento de auditoria se agrega via
-    // arrayUnion para no perder eventos de otras sesiones aunque
-    // event.ticket.historialEventos este desactualizado.
-    final ticketConTiempos = ticketConItems.copyWith(tiemposOperativos: tiemposBodega);
-    final jsonCompleto = TicketModel.fromEntity(ticketConTiempos).toJson();
-    final campos = <String, dynamic>{
-      'itemsDespachoBodega': jsonCompleto['itemsDespachoBodega'],
-      'historialDespachos': jsonCompleto['historialDespachos'],
-      'tiemposOperativos': jsonCompleto['tiemposOperativos'],
-      'historialEventos': FieldValue.arrayUnion([
-        EventoAuditoriaModel.fromEntity(nuevoEvento).toJson(),
-      ]),
-      'estadoDespacho': EstadoDespachoService.despachoParcial,
-    };
-
-    final result = await ticketRepository.actualizarCampos(event.ticket.id, campos);
-    result.fold(
-      (failure) => emit(state.copyWith(
-        status: TicketStatus.error,
-        message: 'Fallo al registrar el picking: ${_mapFailureToMessage(failure)}',
-      )),
-      (ticketGuardado) {
-        final listaActualizada = state.historial
-            .map((t) => t.id == ticketGuardado.id ? ticketGuardado : t)
-            .toList();
-        final listaTickets = state.tickets
-            .map((t) => t.id == ticketGuardado.id ? ticketGuardado : t)
-            .toList();
-
-        emit(state.copyWith(
-          status: TicketStatus.operationSuccess,
-          message: esDespachoCompleto
-              ? '✅ Picking registrado: todo recolectado. Suba la evidencia y luego finalice el picking desde la tarjeta.'
-              : '✅ Picking registrado. Suba la evidencia para dejarlo listo para retiro.',
-          historial: listaActualizada,
-          tickets: listaTickets,
-          currentTicket: ticketGuardado,
-        ));
-      },
+    _terminarCambioDespacho(
+      emit,
+      result,
+      error: 'Fallo al registrar el picking',
+      exito: (t) => t.bodegaDespachoCompleto
+          ? '✅ Picking registrado: todo recolectado. Suba la evidencia y luego finalice el picking desde la tarjeta.'
+          : '✅ Picking registrado. Suba la evidencia para dejarlo listo para retiro.',
     );
   }
 
   // ===========================================================================
   // 📦 PICKING EN BODEGA
   // ===========================================================================
+  /// Cierre común de los cambios de Compras y Bodega. Un rechazo (otra persona
+  /// se adelantó) se muestra tal cual, sin el texto de falla.
+  void _terminarCambioDespacho(
+    Emitter<TicketState> emit,
+    Either<Failure, TicketEntity> result, {
+    required String error,
+    required String Function(TicketEntity guardado) exito,
+  }) =>
+      result.fold(
+        (f) => emit(state.copyWith(
+          status: TicketStatus.error,
+          message: f is ValidationFailure ? f.message : '$error: ${_mapFailureToMessage(f)}',
+        )),
+        (t) => _reemplazarTicketEnEstado(emit, t, exito(t)),
+      );
+
   void _reemplazarTicketEnEstado(Emitter<TicketState> emit, TicketEntity ticketGuardado, String mensaje) {
     emit(state.copyWith(
       status: TicketStatus.operationSuccess,
@@ -3454,88 +3256,33 @@ Future<void> _onConfirmarRecepcion(ConfirmarRecepcionEvent event, Emitter<Ticket
   }
 
   Future<void> _onIniciarPicking(IniciarPickingEvent event, Emitter<TicketState> emit) async {
-    if (!EstadoDespachoService.puedeIniciarPicking(event.ticket)) {
-      emit(state.copyWith(status: TicketStatus.error, message: 'El picking de este ticket ya fue iniciado.'));
-      return;
-    }
     emit(state.copyWith(status: TicketStatus.loading, message: 'Iniciando picking...'));
-    final ahora = DateTime.now();
-    final evento = EventoAuditoriaEntity(
-      accion: 'BODEGA: INICIO DE PICKING',
-      usuarioNombre: event.nombreUsuario,
-      usuarioRol: event.rolUsuario,
-      timestamp: ahora,
-      proceso: ProcesoAuditoria.bodega,
-      hito: HitoProceso.avance,
+    final result = await cambiosDespacho.iniciarPicking(
+      ticketId: event.ticket.id,
+      nombreUsuario: event.nombreUsuario,
+      rolUsuario: event.rolUsuario,
     );
-    final result = await ticketRepository.actualizarCampos(event.ticket.id, {
-      'estadoDespacho': EstadoDespachoService.pickingEnCurso,
-      'pickingIniciadoPor': event.nombreUsuario,
-      'pickingIniciadoEn': Timestamp.fromDate(ahora),
-      'historialEventos': FieldValue.arrayUnion([EventoAuditoriaModel.fromEntity(evento).toJson()]),
-    });
-    result.fold(
-      (failure) => emit(state.copyWith(
-        status: TicketStatus.error,
-        message: 'No se pudo iniciar el picking: ${_mapFailureToMessage(failure)}',
-      )),
-      (ticketGuardado) => _reemplazarTicketEnEstado(emit, ticketGuardado, '▶️ Picking iniciado.'),
-    );
+    _terminarCambioDespacho(emit, result,
+        error: 'No se pudo iniciar el picking', exito: (_) => '▶️ Picking iniciado.');
   }
 
   Future<void> _onFinalizarPicking(FinalizarPickingEvent event, Emitter<TicketState> emit) async {
-    final motivo = EstadoDespachoService.motivoNoFinaliza(event.ticket);
-    if (motivo != null) {
-      emit(state.copyWith(status: TicketStatus.error, message: 'No se puede finalizar el picking: $motivo'));
-      return;
-    }
     emit(state.copyWith(status: TicketStatus.loading, message: 'Finalizando picking...'));
-    final ahora = DateTime.now();
-    // Solo se mueve a Proceso de Trabajo si el ticket aún no pasó de ahí.
-    const posteriores = {
-      EstadoTicket.validacionFacturacion,
-      EstadoTicket.entrega,
-      EstadoTicket.finalizado,
-      EstadoTicket.anulado,
-    };
-    final pasaATaller = !posteriores.contains(event.ticket.estadoActual);
-    // 🛒 Venta de Repuesto: del picking pasa directo a Entrega (no al taller).
-    final esVentaPicking = FlujoVentaRepuestoService.esVenta(event.ticket);
-    final destino = FlujoVentaRepuestoService.estadoTrasPicking(event.ticket);
-    final evento = EventoAuditoriaEntity(
-      accion: !pasaATaller
-          ? 'BODEGA: FIN DE PICKING (${event.ticket.historialDespachos.length} despacho(s))'
-          : esVentaPicking
-              ? 'BODEGA: FIN DE PICKING — REPUESTOS LISTOS PARA RETIRO, PASA A ENTREGA (VENTA) (${event.ticket.historialDespachos.length} despacho(s))'
-              : 'BODEGA: FIN DE PICKING Y TRANSFERENCIA A PROCESO DE TRABAJO (${event.ticket.historialDespachos.length} despacho(s))',
-      usuarioNombre: event.nombreUsuario,
-      usuarioRol: event.rolUsuario,
-      timestamp: ahora,
-      proceso: ProcesoAuditoria.bodega,
-      hito: HitoProceso.fin,
-      habilita: pasaATaller ? FlujoVentaRepuestoService.procesosTrasPicking(event.ticket) : const [],
+    final result = await cambiosDespacho.finalizarPicking(
+      ticketId: event.ticket.id,
+      nombreUsuario: event.nombreUsuario,
+      rolUsuario: event.rolUsuario,
     );
-    final result = await ticketRepository.actualizarCampos(event.ticket.id, {
-      'estadoDespacho': EstadoDespachoService.pickingFinalizado,
-      'pickingFinalizadoPor': event.nombreUsuario,
-      'pickingFinalizadoEn': Timestamp.fromDate(ahora),
-      if (pasaATaller) 'estadoActual': destino.name,
-      'historialEventos': FieldValue.arrayUnion([EventoAuditoriaModel.fromEntity(evento).toJson()]),
-    });
-    result.fold(
-      (failure) => emit(state.copyWith(
-        status: TicketStatus.error,
-        message: 'No se pudo finalizar el picking: ${_mapFailureToMessage(failure)}',
-      )),
-      (ticketGuardado) => _reemplazarTicketEnEstado(
-        emit,
-        ticketGuardado,
-        !pasaATaller
-            ? '✅ Picking finalizado.'
-            : esVentaPicking
-                ? '✅ Picking finalizado: los repuestos están listos para retiro (Entrega).'
-                : '✅ Picking finalizado: el ticket pasó a Proceso de Trabajo.',
-      ),
+    _terminarCambioDespacho(
+      emit,
+      result,
+      error: 'No se pudo finalizar el picking',
+      exito: (t) => switch (t.estadoActual) {
+        EstadoTicket.entrega when FlujoVentaRepuestoService.esVenta(t) =>
+          '✅ Picking finalizado: los repuestos están listos para retiro (Entrega).',
+        EstadoTicket.procesoTrabajo => '✅ Picking finalizado: el ticket pasó a Proceso de Trabajo.',
+        _ => '✅ Picking finalizado.',
+      },
     );
   }
 
@@ -3544,8 +3291,8 @@ Future<void> _onConfirmarRecepcion(ConfirmarRecepcionEvent event, Emitter<Ticket
   Future<void> _onSincronizarEstadoDespacho(SincronizarEstadoDespachoEvent event, Emitter<TicketState> emit) async {
     final escritos = <String, String>{};
     for (final entrada in event.estadosPorTicket.entries) {
-      final result = await ticketRepository.actualizarCampos(entrada.key, {'estadoDespacho': entrada.value});
-      result.fold((_) {}, (_) => escritos[entrada.key] = entrada.value);
+      final result = await cambiosDespacho.completarEstadoDespacho(entrada.key);
+      result.fold((_) {}, (t) => escritos[entrada.key] = t.estadoDespacho ?? entrada.value);
     }
     if (escritos.isEmpty) return;
     TicketEntity conEstado(TicketEntity t) =>
@@ -3580,15 +3327,6 @@ Future<void> _onConfirmarRecepcion(ConfirmarRecepcionEvent event, Emitter<Ticket
       return;
     }
 
-    final nuevoHistorial = event.ticket.historialDespachos.map((d) {
-      if (d.id == event.despachoId) {
-        return d.copyWith(
-          fotosEvidenciasUrls: [...d.fotosEvidenciasUrls, ...urlsEvidencias],
-        );
-      }
-      return d;
-    }).toList();
-
     // 📦 PICKING: las evidencias ya no pasan el ticket a Proceso de Trabajo;
     // eso lo hace "Finalizar picking" desde la tarjeta.
     final nuevoEvento = EventoAuditoriaEntity(
@@ -3600,84 +3338,30 @@ Future<void> _onConfirmarRecepcion(ConfirmarRecepcionEvent event, Emitter<Ticket
       hito: HitoProceso.avance,
     );
 
-    final ticketConNuevoHistorial = event.ticket.copyWith(
-      historialDespachos: nuevoHistorial,
-    );
-
-    // NUEVO (fix overwrite): mismo criterio que en _onRegistrarDespachoBodega
-    // -- solo mandamos historialDespachos, el nuevo evento (via arrayUnion)
-    // y, solo si corresponde, estadoActual. Nunca tocamos codigoProyecto ni
-    // los hitos de costos/compras desde esta pantalla.
-    final jsonCompleto = TicketModel.fromEntity(ticketConNuevoHistorial).toJson();
+    // Las fotos se agregan al despacho del servidor y, la primera vez, se
+    // descuenta del stock lo que ese despacho dice (nunca el acumulado).
     final campos = <String, dynamic>{
-      'historialDespachos': jsonCompleto['historialDespachos'],
       'historialEventos': FieldValue.arrayUnion([
         EventoAuditoriaModel.fromEntity(nuevoEvento).toJson(),
       ]),
     };
 
-    // NUEVO: descuento automatico de stock (inventario_bodega) al mismo
-    // tiempo que se guardan las evidencias de ESTE despacho. Se toman los
-    // items/cantidades del despacho puntual (event.despachoId) -- nunca
-    // del acumulado del ticket -- para no descontar de mas si hay varios
-    // despachos parciales. Se busca sin firstWhere/orElse (mismo motivo
-    // del fix de covarianza TicketModel/TicketEntity de esta sesion).
-    RegistroDespachoEntity? despachoActual;
-    for (final d in event.ticket.historialDespachos) {
-      if (d.id == event.despachoId) {
-        despachoActual = d;
-        break;
-      }
-    }
-    final itemsADescontar = (despachoActual?.items ?? const <DetalleItemDespachadoEntity>[])
-        .map((i) => <String, dynamic>{'codigo': i.codigo, 'cantidad': i.cantidad})
-        .toList();
-
     final result = await ticketRepository.guardarEvidenciasDespachoConDescuentoStock(
       ticketId: event.ticket.id,
       despachoId: event.despachoId,
+      fotosNuevas: urlsEvidencias,
       campos: campos,
-      itemsADescontar: itemsADescontar,
       // NUEVO: solo los tickets Caracol reservan stock, asi que solo
       // ellos tienen algo que liberar en este paso.
       liberarReserva: FlujoVentaRepuestoService.liberaReservaEnPicking(event.ticket),
     );
-    result.fold(
-      (failure) => emit(state.copyWith(
-        status: TicketStatus.error,
-        message: 'Fallo al guardar evidencias: ${_mapFailureToMessage(failure)}',
-      )),
-      (_) {
-        // La escritura fue exitosa: el despacho queda con stockDescontado
-        // en true (ya sea porque recien se descargo, o porque ya lo estaba
-        // de una tanda anterior de evidencias para el mismo despacho).
-        final historialConFlag = ticketConNuevoHistorial.historialDespachos.map((d) {
-          if (d.id == event.despachoId) {
-            return d.copyWith(stockDescontado: true);
-          }
-          return d;
-        }).toList();
-        final ticketGuardado = ticketConNuevoHistorial.copyWith(
-          historialDespachos: historialConFlag,
-        );
-
-        final listaActualizada = state.historial
-            .map((t) => t.id == ticketGuardado.id ? ticketGuardado : t)
-            .toList();
-        final listaTickets = state.tickets
-            .map((t) => t.id == ticketGuardado.id ? ticketGuardado : t)
-            .toList();
-
-        emit(state.copyWith(
-          status: TicketStatus.operationSuccess,
-          message: FlujoVentaRepuestoService.esVenta(event.ticket)
-              ? '✅ Guía firmada guardada.'
-              : '✅ Evidencia guardada. Picking listo para retiro.',
-          historial: listaActualizada,
-          tickets: listaTickets,
-          currentTicket: ticketGuardado,
-        ));
-      },
+    _terminarCambioDespacho(
+      emit,
+      result,
+      error: 'Fallo al guardar evidencias',
+      exito: (t) => FlujoVentaRepuestoService.esVenta(t)
+          ? '✅ Guía firmada guardada.'
+          : '✅ Evidencia guardada. Picking listo para retiro.',
     );
 
     // 🛒 Venta en Entrega: con la guía firmada puede quedar completa

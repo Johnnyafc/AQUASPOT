@@ -45,6 +45,7 @@ class _DespachoTicketBodegaPageState extends State<DespachoTicketBodegaPage>
   final List<XFile> _fotosRegularizacion = [];
   final ImagePicker _picker = ImagePicker();
   bool _estaSubiendoEvidencias = false;
+  bool _registrando = false;
 
   @override
   void initState() {
@@ -589,7 +590,27 @@ class _DespachoTicketBodegaPageState extends State<DespachoTicketBodegaPage>
       fotosEvidenciasUrls: const [], // Inicialmente vacío -> requerirá fotos
     );
 
-    // 1. GENERACIÓN INMEDIATA Y DESCARGA DE AMBOS ARCHIVOS EXCEL
+    // 1. REGISTRO EN BASE DE DATOS: si otra persona se adelantó, no se generan
+    // los Excel ni se piden fotos de un picking que no quedó registrado.
+    if (!mounted) return;
+    final bloc = context.read<TicketBloc>();
+    final registrado = _esperarRegistro(bloc, nuevoRegistro);
+    setState(() => _registrando = true);
+    bloc.add(
+          RegistrarDespachoBodegaEvent(
+            ticket: ticket,
+            itemsActualizados: itemsActualizados,
+            nuevoRegistro: nuevoRegistro,
+            nombreUsuario: nombre,
+            rolUsuario: rol,
+          ),
+        );
+    final quedoRegistrado = await registrado;
+    if (!mounted) return;
+    setState(() => _registrando = false);
+    if (!quedoRegistrado) return;
+
+    // 2. GENERACIÓN INMEDIATA Y DESCARGA DE AMBOS ARCHIVOS EXCEL
     try {
       await _descargarExcelBajaERP(ticket, itemsDespachados: detalles, codigoDespacho: codigoDespacho);
       await _descargarExcelSolicitudMateriales(
@@ -601,18 +622,7 @@ class _DespachoTicketBodegaPageState extends State<DespachoTicketBodegaPage>
     } catch (e) {
       debugPrint('Advertencia al descargar Excels: $e');
     }
-
-    // 2. REGISTRO EN BASE DE DATOS
     if (!mounted) return;
-    context.read<TicketBloc>().add(
-          RegistrarDespachoBodegaEvent(
-            ticket: ticket,
-            itemsActualizados: itemsActualizados,
-            nuevoRegistro: nuevoRegistro,
-            nombreUsuario: nombre,
-            rolUsuario: rol,
-          ),
-        );
 
     // 3. APERTURA AUTOMÁTICA DEL MODAL PARA SUBIR MÚLTIPLES EVIDENCIAS
     // 🛒 Venta: la evidencia (guía firmada) se sube al final, ya en Entrega.
@@ -630,6 +640,23 @@ class _DespachoTicketBodegaPageState extends State<DespachoTicketBodegaPage>
         ),
       );
     }
+  }
+
+  /// true cuando el picking quedó guardado; false si se rechazó o falló (el
+  /// motivo lo muestra la pantalla).
+  Future<bool> _esperarRegistro(TicketBloc bloc, RegistroDespachoEntity registro) async {
+    var antes = bloc.state;
+    await for (final s in bloc.stream) {
+      final propio = TicketState.esCambioPropio(antes, s);
+      antes = s;
+      if (!propio) continue;
+      if (s.status == TicketStatus.error) return false;
+      if (s.status == TicketStatus.operationSuccess &&
+          (s.currentTicket?.historialDespachos.any((d) => d.id == registro.id) ?? false)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   // ===========================================================================
@@ -844,7 +871,7 @@ class _DespachoTicketBodegaPageState extends State<DespachoTicketBodegaPage>
                     child: SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(
-                        onPressed: _itemsSeleccionados.isNotEmpty
+                        onPressed: _itemsSeleccionados.isNotEmpty && !_registrando
                             ? () => _confirmarDespacho(currentTicket)
                             : null,
                         icon: const Icon(Icons.check_circle),

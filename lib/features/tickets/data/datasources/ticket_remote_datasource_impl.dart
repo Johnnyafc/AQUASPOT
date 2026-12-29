@@ -430,15 +430,29 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
         calcular,
   }) async {
     final docRef = firestore.collection('tickets').doc(ticketId);
+    // En el navegador, una excepción lanzada dentro de la transacción llega
+    // afuera sin su tipo ni su mensaje: se guarda aquí para relanzarla intacta.
+    Object? rechazo;
     try {
       await firestore.runTransaction((tx) async {
+        rechazo = null;
         final snap = await tx.get(docRef);
         final data = snap.data();
         if (!snap.exists || data == null) {
           throw ServerException('El ticket $ticketId no existe.');
         }
         data['id'] = snap.id;
-        final r = calcular(TicketModel.fromJson(data));
+        final ({
+          Map<String, dynamic> campos,
+          List<Map<String, dynamic>> inventarioNuevos,
+          Map<String, double> reservas,
+        }) r;
+        try {
+          r = calcular(TicketModel.fromJson(data));
+        } catch (e) {
+          rechazo = e;
+          rethrow;
+        }
 
         // Todas las lecturas antes de escribir (regla de las transacciones).
         final inventario = await _leerInventario(tx, [
@@ -479,8 +493,10 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
               if (sumaAprobado) 'stockReservadoAprobado': FieldValue.increment(cantidad),
             }));
       });
-    } on FirebaseException catch (e) {
-      throw ServerException(e.toString());
+    } catch (e) {
+      if (rechazo case final motivo?) throw motivo;
+      if (e is FirebaseException) throw ServerException(e.toString());
+      rethrow;
     }
 
     final snapshot = await docRef.get();
@@ -567,11 +583,11 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
   // despacho puntual (dentro de campos['historialDespachos']) como
   // stockDescontado: true antes de escribir el ticket.
   @override
-  Future<void> guardarEvidenciasDespachoConDescuentoStock({
+  Future<TicketModel> guardarEvidenciasDespachoConDescuentoStock({
     required String ticketId,
     required String despachoId,
+    required List<String> fotosNuevas,
     required Map<String, dynamic> campos,
-    required List<Map<String, dynamic>> itemsADescontar,
     required bool liberarReserva,
   }) async {
     try {
@@ -584,13 +600,16 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
 
         final historialServidor =
             (ticketSnap.data()?['historialDespachos'] as List<dynamic>?) ?? [];
-        bool yaDescontado = false;
-        for (final d in historialServidor) {
-          if (d is Map && d['id'] == despachoId) {
-            yaDescontado = (d['stockDescontado'] as bool?) ?? false;
-            break;
-          }
+        final despacho = historialServidor.whereType<Map>().where((d) => d['id'] == despachoId).firstOrNull;
+        if (despacho == null) {
+          throw ServerException('El picking $despachoId no está registrado en el ticket. Vuelva a abrirlo.');
         }
+        final yaDescontado = (despacho['stockDescontado'] as bool?) ?? false;
+        // Lo que dice el servidor de ESTE despacho, nunca la copia de la
+        // pantalla ni el acumulado del ticket.
+        final itemsADescontar = [
+          for (final i in (despacho['items'] as List<dynamic>?) ?? const []) Map<String, dynamic>.from(i as Map),
+        ];
 
         // 1. TODAS las lecturas de inventario van ANTES de cualquier
         // escritura: es un requisito de las transacciones de Firestore.
@@ -633,12 +652,12 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
         }
 
         // 3. Marca stockDescontado:true en el despacho correspondiente,
-        // dentro del historialDespachos que se va a escribir en el ticket.
-        final historialAEscribir = (campos['historialDespachos'] as List<dynamic>?) ?? [];
-        final historialConFlag = historialAEscribir.map((d) {
+        // y le agrega las fotos; los demás despachos quedan como están.
+        final historialConFlag = historialServidor.map((d) {
           final mapa = Map<String, dynamic>.from(d as Map);
           if (mapa['id'] == despachoId) {
             mapa['stockDescontado'] = true;
+            mapa['fotosEvidenciasUrls'] = [...?(mapa['fotosEvidenciasUrls'] as List<dynamic>?), ...fotosNuevas];
           }
           return mapa;
         }).toList();
@@ -649,6 +668,7 @@ Stream<String?> escucharEstadoExcel(String ticketId) {
         // 4. Escritura del ticket (evidencias + auditoria + estado).
         tx.update(ticketRef, camposFinal);
       });
+      return await obtenerTicketPorId(ticketId);
     } catch (e) {
       print("🚨 ERROR CRUDO DE FIREBASE (DESCUENTO DE STOCK): $e");
       if (e is ServerException) rethrow;
