@@ -450,15 +450,15 @@ class _TablaDashState extends State<TablaDash> {
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: _linea))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${celdas[0]} · ${celdas[1]}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+          Text([for (final (i, x) in widget.columnas.indexed) if (x.izquierda) celdas[i]].join(' · '),
+              style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
-          for (var i = 2; i < celdas.length; i++)
-            Row(children: [
-              Expanded(
-                child: Text(widget.columnas[i].titulo, style: const TextStyle(fontSize: 12.5, color: _gris)),
-              ),
-              Text(celdas[i], style: const TextStyle(fontSize: 13)),
-            ]),
+          for (final (i, x) in widget.columnas.indexed)
+            if (!x.izquierda)
+              Row(children: [
+                Expanded(child: Text(x.titulo, style: const TextStyle(fontSize: 12.5, color: _gris))),
+                Text(celdas[i], style: const TextStyle(fontSize: 13)),
+              ]),
         ]),
       );
 }

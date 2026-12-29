@@ -30,6 +30,14 @@ class MaquinaDash {
   });
 }
 
+/// Máquina que se puede elegir en el filtro.
+class OpcionMaquina {
+  final String clave;
+  final String serie;
+  final String tipo;
+  const OpcionMaquina(this.clave, this.serie, this.tipo);
+}
+
 class ActividadDash {
   final String nombre;
   final int veces;
@@ -93,20 +101,39 @@ class DatosDashboardMantenimiento {
 class DashboardMantenimientoService {
   DashboardMantenimientoService._();
 
+  static Iterable<_Orden> _ordenes(Iterable<TicketEntity> tickets, TipoActivoMantenimiento? tipo) => tickets
+      .where((t) =>
+          t.esMantenimientoInterno &&
+          t.mantenimientoInterno != null &&
+          t.estadoActual != EstadoTicket.anulado &&
+          (tipo == null || t.mantenimientoInterno!.tipoActivo == tipo))
+      .map(_Orden.new);
+
+  /// Máquinas con serie o placa de todo el historial, por serie: así la
+  /// elegida no desaparece de la lista al cambiar el periodo.
+  static List<OpcionMaquina> maquinasDe(Iterable<TicketEntity> tickets, {TipoActivoMantenimiento? tipo}) {
+    final porClave = <String, OpcionMaquina>{
+      for (final o in _ordenes(tickets, tipo))
+        if (o.serie != null) o.clave: OpcionMaquina(o.clave, o.serie!, o.tipo),
+    };
+    return porClave.values.toList()
+      ..sort((a, b) {
+        final c = a.serie.compareTo(b.serie);
+        return c != 0 ? c : a.tipo.compareTo(b.tipo);
+      });
+  }
+
+  /// [maquina]: clave de una [OpcionMaquina]; null = todas.
   static DatosDashboardMantenimiento calcular(
     Iterable<TicketEntity> tickets, {
     TipoActivoMantenimiento? tipo,
+    String? maquina,
     PeriodoDashboard periodo = PeriodoDashboard.doce,
     required DateTime ahora,
   }) {
-    final ordenes = [
-      for (final t in tickets)
-        if (t.esMantenimientoInterno &&
-            t.mantenimientoInterno != null &&
-            t.estadoActual != EstadoTicket.anulado &&
-            (tipo == null || t.mantenimientoInterno!.tipoActivo == tipo))
-          _Orden(t),
-    ].where((o) => PeriodoDashboardService.entra(o.creada, periodo, ahora)).toList();
+    final ordenes = _ordenes(tickets, tipo)
+        .where((o) => (maquina == null || o.clave == maquina) && PeriodoDashboardService.entra(o.creada, periodo, ahora))
+        .toList();
     final correctivas = ordenes.where((o) => o.correctiva).toList();
     final reparaciones = _reparaciones(correctivas);
     final entre = _entreFallas(correctivas);

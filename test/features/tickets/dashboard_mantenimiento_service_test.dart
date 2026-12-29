@@ -1,4 +1,5 @@
 // test/features/tickets/dashboard_mantenimiento_service_test.dart
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:aquaspot_postventa/core/enum/proceso_auditoria.dart';
 import 'package:aquaspot_postventa/core/enum/ticket_enums.dart';
@@ -11,6 +12,7 @@ import 'package:aquaspot_postventa/features/tickets/domain/entities/ticket_entit
 import 'package:aquaspot_postventa/features/tickets/domain/services/dashboard_mantenimiento_service.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/services/periodo_dashboard_service.dart';
 import 'package:aquaspot_postventa/features/tickets/presentation/bloc/dashboard_mantenimiento_cubit.dart';
+import 'package:aquaspot_postventa/features/tickets/presentation/pages/dashboard_mantenimiento_page.dart';
 
 final _ahora = DateTime(2026, 12, 20, 12);
 
@@ -143,6 +145,70 @@ void main() {
     expect(cubit.state.datos.total, 2);
     cubit.close();
   });
+
+  test('cubit: filtra por máquina; se conserva al cambiar el periodo y se suelta si no es del tipo', () {
+    final cubit = DashboardMantenimientoCubit([
+      _ot('1', serie: 'AQ4', creada: DateTime(2026, 1, 1), fin: DateTime(2026, 1, 3)),
+      _ot('2', serie: 'aq4 ', creada: DateTime(2026, 1, 11), fin: DateTime(2026, 1, 15)),
+      _ot('3', serie: 'AQ12', creada: DateTime(2026, 12, 1), fin: DateTime(2026, 12, 11)),
+      _ot('4', serie: 'AQ4', creada: DateTime(2026, 12, 1), tipo: TipoActivoMantenimiento.contador),
+      _ot('5', serie: null, creada: DateTime(2026, 12, 1)),
+      _ot('6', serie: 'AQ9', creada: DateTime(2026, 12, 1), estado: EstadoTicket.anulado),
+    ], ahora: _ahora);
+    expect(cubit.state.maquinas.map((m) => (m.serie, m.tipo)), [
+      ('AQ12', TipoActivoMantenimiento.cosechadora.etiqueta),
+      ('AQ4', TipoActivoMantenimiento.contador.etiqueta),
+      ('AQ4', TipoActivoMantenimiento.cosechadora.etiqueta),
+    ]);
+    final aq4 = cubit.state.maquinas.last.clave;
+    cubit.elegirMaquina(aq4);
+    expect((cubit.state.datos.total, cubit.state.datos.diasReparacion, cubit.state.datos.diasEntreFallas), (2, 3, 10));
+    cubit.elegirPeriodo(PeriodoDashboard.tres);
+    expect((cubit.state.maquina, cubit.state.datos.total), (aq4, 0));
+    cubit.elegirTipo(TipoActivoMantenimiento.cosechadora);
+    expect(cubit.state.maquina, aq4);
+    cubit.elegirTipo(TipoActivoMantenimiento.contador);
+    expect((cubit.state.maquina, cubit.state.datos.total), (null, 1));
+    cubit.close();
+  });
+
+  for (final ancho in [360.0, 1280.0]) {
+    testWidgets('página: con una máquina elegida no repite lo que dice el filtro ($ancho px)', (tester) async {
+      tester.view.physicalSize = Size(ancho, 4000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final hoy = DateTime.now();
+      await tester.pumpWidget(MaterialApp(
+        home: DashboardMantenimientoPage(tickets: [
+          _ot('OT-1', serie: 'AQ4', creada: hoy, horas: 5),
+          _ot('OT-2', serie: 'AQ12', creada: hoy),
+        ]),
+      ));
+      Future<void> elegir(String filtro, String opcion) async {
+        await tester.tap(find.text(filtro));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(opcion).last);
+        await tester.pumpAndSettle();
+      }
+
+      expect(find.text('Detalle por máquina'), findsOneWidget);
+      expect(find.text('OT-2'), findsOneWidget);
+      await elegir('Máquina (serie o placa)', 'AQ4 · ${TipoActivoMantenimiento.cosechadora.etiqueta}');
+      expect(find.text('Detalle por máquina'), findsNothing);
+      expect(find.text('¿Qué máquina falla más?'), findsNothing);
+      expect(find.text('Máquina'), findsNothing);
+      expect(find.text('OT-1'), findsOneWidget);
+      expect(find.text('OT-2'), findsNothing);
+      expect(find.textContaining('5 horas hombre'), findsOneWidget);
+      await elegir('Tipo de máquina', TipoActivoMantenimiento.contador.etiqueta);
+      expect(find.text('Detalle por máquina'), findsOneWidget);
+      expect(find.text('OT-1'), findsNothing);
+      await elegir('Tipo de máquina', TipoActivoMantenimiento.cosechadora.etiqueta);
+      expect(find.text('OT-2'), findsOneWidget);
+      expect(find.text('Tipo'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
 
 EventoAuditoriaEntity _ev(String accion, DateTime f, ProcesoAuditoria p,
