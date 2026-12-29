@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:aquaspot_postventa/core/enum/proceso_auditoria.dart';
 import 'package:aquaspot_postventa/core/enum/ticket_enums.dart';
@@ -223,6 +225,23 @@ void main() {
       expect(_S.fechaEntrega(EstadoTicket.finalizado, [_crear, ov, trabajo, factura]), _f('2026-10-25 08:00'));
     });
 
+    test('Antiguo sin marcas: la guía temprana tampoco adelanta la entrega', () {
+      final h = [
+        _ev('2026-08-03 08:00', 'APROBACIÓN COMERCIAL - Órdenes anexadas'),
+        _ev('2026-08-04 08:00', 'CARGA DE GUÍA DE REMISIÓN. Obs: x'),
+        _ev('2026-08-20 08:00', 'EVIDENCIA DE TRABAJO REGISTRADA. TÉCNICO: X. EQUIPO LISTO.'),
+      ];
+      expect(_S.fechaEntrega(EstadoTicket.entrega, h), _f('2026-08-20 08:00'));
+    });
+
+    test('Regresado a Comercial y aprobado otra vez: cuenta la nueva aprobación', () {
+      final regreso = _ev('2026-10-08 08:00', 'ADMIN: CAMBIO FORZADO A "COMERCIAL" -- Motivo: x', p: ProcesoAuditoria.admin, h: HitoProceso.fin);
+      final otra = _ev('2026-10-20 08:00', 'APROBACIÓN COMERCIAL - Órdenes anexadas', p: ProcesoAuditoria.aprobacionCliente, h: HitoProceso.fin);
+      expect(_S.fechaAprobacionOV(EstadoTicket.compras, [ov, regreso, otra]), _f('2026-10-20 08:00'));
+      expect(_S.fechaAprobacionOV(EstadoTicket.compras, [ov, otra]), _f('2026-10-05 08:00'));
+      expect(_S.fechaAprobacionOV(EstadoTicket.compras, [ov, regreso]), _f('2026-10-05 08:00'));
+    });
+
     test('Entrega anterior a la aprobación: no entra en la mediana', () {
       expect(_S.diasParaEntregar([CicloTicket(aprobacion: _f('2026-10-05'), fin: _f('2026-10-01'), entregado: true)]), isEmpty);
     });
@@ -250,6 +269,33 @@ void main() {
       final x = _S.porEntregarAlCierre(ciclos, _f('2026-11-10'));
       expect(x.map((m) => m.mes.month), [8, 9, 10, 11]);
       expect(x.map((m) => m.tickets), [2, 2, 1, 1]);
+    });
+
+    test('Pendientes = los del mes anterior + aprobados - entregados o anulados', () {
+      final azar = Random(7);
+      final inicio = _f('2026-01-01'), hoy = _f('2026-12-20');
+      final lista = [
+        for (var i = 0; i < 500; i++)
+          () {
+            final a = inicio.add(Duration(hours: azar.nextInt(353 * 24)));
+            final f = a.add(Duration(hours: azar.nextInt(90 * 24)));
+            final sale = f.isBefore(hoy);
+            return CicloTicket(aprobacion: a, fin: sale ? f : null, entregado: sale && azar.nextInt(5) > 0);
+          }(),
+      ];
+      bool en(DateTime? f, DateTime mes) => f != null && f.year == mes.year && f.month == mes.month;
+      var pendientes = 0;
+      for (final m in _S.porEntregarAlCierre(lista, hoy)) {
+        pendientes += lista.where((c) => en(c.aprobacion, m.mes)).length - lista.where((c) => en(c.fin, m.mes)).length;
+        expect(m.tickets, pendientes, reason: '${m.mes}');
+      }
+      expect(pendientes, lista.where((c) => c.fin == null).length);
+      for (final m in _S.diasParaEntregar(lista)) {
+        final dias = [for (final c in lista) if (c.entregado && en(c.fin, m.mes)) c.fin!.difference(c.aprobacion).inHours / 24]..sort();
+        expect(m.tickets, dias.length);
+        final n = dias.length;
+        expect(m.valor, closeTo(n.isOdd ? dias[n ~/ 2] : (dias[n ~/ 2 - 1] + dias[n ~/ 2]) / 2, 1e-6));
+      }
     });
 
     test('Entregado justo a la medianoche del 1: aún por entregar al cierre del mes anterior', () {

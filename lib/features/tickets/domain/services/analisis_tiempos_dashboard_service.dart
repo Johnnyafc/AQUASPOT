@@ -201,16 +201,39 @@ class AnalisisTiemposDashboardService {
 
   /// Cuándo se registró la orden de venta aprobada por el cliente. Se busca
   /// por el texto: el proceso `aprobacionCliente` también lo usa la solicitud
-  /// de modificar la proforma. null si no consta o si el ticket regresó a una
-  /// etapa anterior a la aprobación.
+  /// de modificar la proforma. Si el administrador regresó el ticket a una
+  /// etapa anterior y el cliente volvió a aprobar, vale la nueva aprobación.
+  /// null si no consta o si hoy está en una etapa anterior a la aprobación.
   static DateTime? fechaAprobacionOV(EstadoTicket estado, List<EventoAuditoriaEntity> historial) {
     if (estado != EstadoTicket.anulado && !estadosTrasAprobacion.contains(estado)) return null;
-    final fechas = historial
-        .where((e) => e.accion.toUpperCase().startsWith('APROBACIÓN COMERCIAL'))
-        .map((e) => e.timestamp)
-        .toList()
-      ..sort();
-    return fechas.firstOrNull;
+    final eventos = [...historial]..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+    DateTime? aprobacion;
+    var regresado = false;
+    for (final e in eventos) {
+      final a = e.accion.toUpperCase();
+      if (a.startsWith('APROBACIÓN COMERCIAL')) {
+        if (aprobacion == null || regresado) aprobacion = e.timestamp;
+        regresado = false;
+      } else if (_regresosAntesDeAprobar.any(a.startsWith)) {
+        regresado = true;
+      }
+    }
+    return aprobacion;
+  }
+
+  static final List<String> _regresosAntesDeAprobar = [
+    for (final e in EstadoTicket.values)
+      if (e != EstadoTicket.anulado && !estadosTrasAprobacion.contains(e))
+        'ADMIN: CAMBIO FORZADO A "${e.name.toUpperCase()}"',
+  ];
+
+  /// Fin del trabajo; los tickets antiguos no traen marca, solo el texto.
+  static bool _esFinDeTrabajo(EventoAuditoriaEntity e) {
+    if (e.proceso != null) return e.proceso == ProcesoAuditoria.taller && e.hito == HitoProceso.fin;
+    final a = e.accion.toUpperCase();
+    return a.startsWith('TALLER: EVIDENCIA REGISTRADA') ||
+        a.startsWith('EVIDENCIA DE TRABAJO REGISTRADA') ||
+        a.startsWith('CIERRE DE TRABAJO');
   }
 
   /// Cuándo se entregó el equipo: la guía de remisión, nunca antes de terminar
@@ -225,10 +248,7 @@ class AnalisisTiemposDashboardService {
       return a.startsWith('CARGA DE GUÍA') || a.startsWith('CARGA DE GUIA');
     }).firstOrNull?.timestamp;
     if (guia == null || (cierre != null && guia.isAfter(cierre))) return cierre;
-    final trabajo = eventos
-        .where((e) => e.proceso == ProcesoAuditoria.taller && e.hito == HitoProceso.fin)
-        .lastOrNull
-        ?.timestamp;
+    final trabajo = eventos.where(_esFinDeTrabajo).lastOrNull?.timestamp;
     return trabajo != null && trabajo.isAfter(guia) ? trabajo : guia;
   }
 
