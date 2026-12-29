@@ -158,6 +158,17 @@ void main() {
     expect(BandejasProcesoService.enRecepcionBodega(_t('R', EstadoTicket.finalizado)), isTrue);
   });
 
+  test('Las OT de mantenimiento interno no salen en Entrega en ningún estado', () {
+    for (final e in EstadoTicket.values) {
+      final ot = _t('OT', e).copyWith(tipoRequerimiento: TipoRequerimiento.mantenimientoInterno);
+      expect(BandejasProcesoService.enEntrega(ot), isFalse, reason: e.name);
+    }
+    for (final tipo in TipoRequerimiento.values.where((x) => x != TipoRequerimiento.mantenimientoInterno)) {
+      final t = _t('R', EstadoTicket.compras).copyWith(tipoRequerimiento: tipo);
+      expect(BandejasProcesoService.enEntrega(t), isTrue, reason: tipo.name);
+    }
+  });
+
   group('pantalla de entrega', () {
     late _Repo repo;
     late _SubirDocumentoEvaluacionUseCase subir;

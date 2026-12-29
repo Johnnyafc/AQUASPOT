@@ -5,7 +5,8 @@ import '../entities/ticket_entity.dart';
 /// etapa. Un anulado no sale en ninguna: queda solo en el Historial.
 class BandejasProcesoService {
   /// Entrega admite la guía o la factura desde cualquier etapa anterior.
-  static bool enEntrega(TicketEntity t) => entregaAbierta(t);
+  /// Las OT de mantenimiento interno no se entregan: finalizan en el taller.
+  static bool enEntrega(TicketEntity t) => entregaAbierta(t) && !t.esMantenimientoInterno;
 
   /// Aún se le pueden subir o reemplazar documentos de entrega.
   static bool entregaAbierta(TicketEntity t) =>

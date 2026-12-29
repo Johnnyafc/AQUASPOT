@@ -126,7 +126,7 @@ class _BandejaEntregasPageState extends State<BandejaEntregasPage> {
                 state.status == TicketStatus.loaded ||
                 state.status == TicketStatus.operationSuccess) {
               
-              // ⚙️ FILTRO ÚNICO: todo lo que sigue en curso (sin finalizados ni anulados)
+              // ⚙️ FILTRO ÚNICO: todo lo que sigue en curso (sin finalizados, anulados ni OT)
               final entregasPendientes = state.historial
     .where(BandejasProcesoService.enEntrega)
     .toList();
