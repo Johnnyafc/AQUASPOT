@@ -22,6 +22,8 @@ typedef BorradorTrabajo = ({
   List<ArchivoAdjunto> fotos,
   List<ArchivoAdjunto> videos,
   ArchivoAdjunto? informe,
+  // Fotos y videos que ya se habían subido: no se suben otra vez.
+  Map<ArchivoAdjunto, String> urls,
 });
 
 class BorradorTrabajoService {
@@ -37,17 +39,26 @@ class BorradorTrabajoService {
     required List<ArchivoAdjunto> fotos,
     required List<ArchivoAdjunto> videos,
     ArchivoAdjunto? informe,
+    String? Function(ArchivoAdjunto archivo)? urlDe,
   }) {
     final archivos = <String, ArchivoAdjunto>{};
+    final urls = <String, String>{};
+    String agregar(String grupo, ArchivoAdjunto a) {
+      final id = BorradorMantenimientoService.agregarArchivo(archivos, grupo, a);
+      if (urlDe?.call(a) case final url?) urls[id] = url;
+      return id;
+    }
+
     return BorradorLocal(
       datos: {
         'nombreTecnico': nombreTecnico,
         'notas': notas,
         'tecnicos': tecnicos,
         'diagnosticoFallas': diagnosticoFallas,
-        'fotos': [for (final a in fotos) BorradorMantenimientoService.agregarArchivo(archivos, 'foto', a)],
-        'videos': [for (final a in videos) BorradorMantenimientoService.agregarArchivo(archivos, 'video', a)],
+        'fotos': [for (final a in fotos) agregar('foto', a)],
+        'videos': [for (final a in videos) agregar('video', a)],
         'informe': informe == null ? null : BorradorMantenimientoService.agregarArchivo(archivos, 'informe', informe),
+        'urls': urls,
       },
       archivos: archivos,
     );
@@ -70,6 +81,12 @@ class BorradorTrabajoService {
         fotos: archivos(m['fotos']),
         videos: archivos(m['videos']),
         informe: m['informe'] == null ? null : b.archivos[m['informe'].toString()],
+        // Por identidad: la misma foto elegida dos veces son dos archivos.
+        urls: Map.identity()
+          ..addEntries([
+            for (final e in (m['urls'] as Map? ?? const {}).entries)
+              if (b.archivos[e.key.toString()] case final a?) MapEntry(a, e.value.toString()),
+          ]),
       );
     } catch (_) {
       return null;

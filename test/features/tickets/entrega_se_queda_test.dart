@@ -19,6 +19,7 @@ import 'package:aquaspot_postventa/features/tickets/domain/usecases/registrar_co
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/cerrar_entrega_venta_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/sincronizar_reserva_stock_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/cambios_despacho_usecase.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/usecases/cambios_taller_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/crear_ticket_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/notificar_y_generar_acta_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/obtener_clientes_usecase.dart';
@@ -129,6 +130,7 @@ TicketBloc _bloc(_Repo repo, _SubirDocumentoEvaluacionUseCase subir) => TicketBl
       subirCheckLiberacion: _SubirCheckLiberacionUseCase(),
       sincronizarReservaStock: _SincronizarReservaStockUseCase(),
       cambiosDespacho: CambiosDespachoUseCase(repo),
+      cambiosTaller: CambiosTallerUseCase(repo),
       ticketRepository: repo,
     );
 

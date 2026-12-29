@@ -42,11 +42,23 @@ class StorageRemoteDataSourceImpl implements StorageRemoteDataSource {
     String? tipoContenido,
     required String ticketId,
     required String carpeta,
+    bool Function(double avance)? alAvanzar,
   }) async {
     try {
       final ref = storage.ref().child('tickets/$ticketId/$carpeta/${MarcaUnica.siguiente()}_$nombre');
-      final subida = await ref.putData(bytes, SettableMetadata(contentType: _tipoDe(tipoContenido, nombre)));
-      return await subida.ref.getDownloadURL();
+      final tarea = ref.putData(bytes, SettableMetadata(contentType: _tipoDe(tipoContenido, nombre)));
+      final escucha = alAvanzar == null
+          ? null
+          : tarea.snapshotEvents.listen((s) {
+              if (s.state != TaskState.running || s.totalBytes <= 0) return;
+              if (!alAvanzar(s.bytesTransferred / s.totalBytes)) tarea.cancel();
+            }, onError: (_) {}); // el error lo informa la tarea
+      try {
+        final subida = await tarea;
+        return await subida.ref.getDownloadURL();
+      } finally {
+        await escucha?.cancel();
+      }
     } catch (e) {
       throw ServerException('Fallo crítico al subir a Firebase Storage: $e');
     }

@@ -22,6 +22,10 @@ import '../models/linea_repuesto_venta_model.dart';
 import '../../domain/entities/cambio_venta_repuesto.dart';
 import '../../domain/entities/cambio_mantenimiento_interno.dart';
 import '../../domain/entities/cambio_despacho.dart';
+import '../../domain/entities/cambio_taller.dart';
+import '../../../fallas/data/models/metrica_falla_model.dart';
+import '../models/evidencia_trabajo_model.dart';
+import '../models/orden_recepcion_repuestos_model.dart';
 import '../models/GestionComprasModel.dart';
 import '../models/item_despacho_bodega_model.dart';
 import '../models/registro_despacho_model.dart';
@@ -191,7 +195,12 @@ Future<Either<Failure, List<TicketEntity>>> obtenerTickets(SegmentoOperativo seg
 
 
   @override
-  Future<Either<Failure, String>> subirArchivoAdjunto(ArchivoAdjunto archivo, String ticketId, String carpeta) async {
+  Future<Either<Failure, String>> subirArchivoAdjunto(
+    ArchivoAdjunto archivo,
+    String ticketId,
+    String carpeta, {
+    bool Function(double avance)? alAvanzar,
+  }) async {
     if (!await networkInfo.isConnected) {
       return const Left(NetworkFailure('Operación abortada: No hay conexión a internet para subir archivos pesados.'));
     }
@@ -202,6 +211,7 @@ Future<Either<Failure, List<TicketEntity>>> obtenerTickets(SegmentoOperativo seg
         tipoContenido: archivo.tipoContenido,
         ticketId: ticketId,
         carpeta: carpeta,
+        alAvanzar: alAvanzar,
       ));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
@@ -548,42 +558,78 @@ Future<Either<Failure, String>> subirOrdenCompra(XFile file, String ticketId) as
   Future<Either<Failure, TicketEntity>> actualizarDespachoEnTransaccion({
     required String ticketId,
     required CambioDespacho Function(TicketEntity actual) aplicar,
-  }) async {
+  }) =>
+      _enTransaccion(ticketId, (actual) {
+        final c = aplicar(actual);
+        return {
+        if (c.items != null)
+          'itemsDespachoBodega': c.items!.map((i) => ItemDespachoBodegaModel.fromEntity(i).toJson()).toList(),
+        if (c.despachoNuevo != null)
+          'historialDespachos': FieldValue.arrayUnion([RegistroDespachoModel.fromEntity(c.despachoNuevo!).toJson()]),
+        if (c.tiempos != null) 'tiemposOperativos': TiemposOperativosModel.fromEntity(c.tiempos!).toJson(),
+        if (c.gestionCompras != null) ...{
+          'gestionCompras': GestionComprasModel.fromEntity(c.gestionCompras!).toJson(),
+          'isComprasCompletado': true,
+        },
+        if (c.estadoNuevo != null) 'estadoActual': c.estadoNuevo!.name,
+        if (c.estadoDespacho != null) 'estadoDespacho': c.estadoDespacho,
+        if (c.pickingIniciado != null) ...{
+          'pickingIniciadoPor': c.pickingIniciado!.nombre,
+          'pickingIniciadoEn': Timestamp.fromDate(c.pickingIniciado!.fecha),
+        },
+        if (c.pickingFinalizado != null) ...{
+          'pickingFinalizadoPor': c.pickingFinalizado!.nombre,
+          'pickingFinalizadoEn': Timestamp.fromDate(c.pickingFinalizado!.fecha),
+        },
+        if (c.evento != null)
+          'historialEventos': FieldValue.arrayUnion([EventoAuditoriaModel.fromEntity(c.evento!).toJson()]),
+        };
+      });
+
+  @override
+  Future<Either<Failure, TicketEntity>> actualizarTallerEnTransaccion({
+    required String ticketId,
+    required CambioTaller Function(TicketEntity actual) aplicar,
+  }) =>
+      _enTransaccion(ticketId, (actual) {
+        final c = aplicar(actual);
+        return {
+          if (c.ordenes != null)
+            'ordenesRecepcion': c.ordenes!.map((o) => OrdenRecepcionRepuestosModel.fromEntity(o).toJson()).toList(),
+          if (c.materialesValidados != null) ...{
+            'materialesValidadosEnTaller': true,
+            'supervisorValidoMateriales': c.materialesValidados!.supervisor,
+            'fechaValidacionMaterialesTaller': Timestamp.fromDate(c.materialesValidados!.fecha),
+          },
+          if (c.iniciaTrabajo) 'trabajoIniciado': true,
+          if (c.tiempos != null) 'tiemposOperativos': TiemposOperativosModel.fromEntity(c.tiempos!).toJson(),
+          if (c.evidencia != null) 'evidenciaTrabajo': EvidenciaTrabajoModel.fromEntity(c.evidencia!).toJson(),
+          if (c.tecnicos != null) 'tecnicosAsignados': c.tecnicos,
+          if (c.diagnostico != null) ...{
+            'diagnosticoFallas': c.diagnostico!.fallas.map((f) => DiagnosticoFallaModel.fromEntity(f).toJson()).toList(),
+            if (c.diagnostico!.ronda != null) 'rondaDiagnosticoFallas': c.diagnostico!.ronda,
+          },
+          if (c.urlInformeTecnico != null) 'urlInformeTecnico': c.urlInformeTecnico,
+          if (c.estadoNuevo != null) 'estadoActual': c.estadoNuevo!.name,
+          if (c.evento != null)
+            'historialEventos': FieldValue.arrayUnion([EventoAuditoriaModel.fromEntity(c.evento!).toJson()]),
+        };
+      });
+
+  /// Relee el ticket, calcula [campos] sobre él y escribe solo eso.
+  Future<Either<Failure, TicketEntity>> _enTransaccion(
+    String ticketId,
+    Map<String, dynamic> Function(TicketEntity actual) campos,
+  ) async {
     if (!await networkInfo.isConnected) {
       return const Left(NetworkFailure('Sin conexión a internet.'));
     }
     try {
-      final guardado = await firebaseDataSource.actualizarEnTransaccion(
+      return Right(await firebaseDataSource.actualizarEnTransaccion(
         ticketId: ticketId,
-        calcular: (actual) {
-          final c = aplicar(actual);
-          final campos = <String, dynamic>{
-            if (c.items != null)
-              'itemsDespachoBodega': c.items!.map((i) => ItemDespachoBodegaModel.fromEntity(i).toJson()).toList(),
-            if (c.despachoNuevo != null)
-              'historialDespachos': FieldValue.arrayUnion([RegistroDespachoModel.fromEntity(c.despachoNuevo!).toJson()]),
-            if (c.tiempos != null) 'tiemposOperativos': TiemposOperativosModel.fromEntity(c.tiempos!).toJson(),
-            if (c.gestionCompras != null) ...{
-              'gestionCompras': GestionComprasModel.fromEntity(c.gestionCompras!).toJson(),
-              'isComprasCompletado': true,
-            },
-            if (c.estadoNuevo != null) 'estadoActual': c.estadoNuevo!.name,
-            if (c.estadoDespacho != null) 'estadoDespacho': c.estadoDespacho,
-            if (c.pickingIniciado != null) ...{
-              'pickingIniciadoPor': c.pickingIniciado!.nombre,
-              'pickingIniciadoEn': Timestamp.fromDate(c.pickingIniciado!.fecha),
-            },
-            if (c.pickingFinalizado != null) ...{
-              'pickingFinalizadoPor': c.pickingFinalizado!.nombre,
-              'pickingFinalizadoEn': Timestamp.fromDate(c.pickingFinalizado!.fecha),
-            },
-            if (c.evento != null)
-              'historialEventos': FieldValue.arrayUnion([EventoAuditoriaModel.fromEntity(c.evento!).toJson()]),
-          };
-          return (campos: campos, inventarioNuevos: const [], reservas: const <String, double>{});
-        },
-      );
-      return Right(guardado);
+        calcular: (actual) =>
+            (campos: campos(actual), inventarioNuevos: const [], reservas: const <String, double>{}),
+      ));
     } on CambioDespachoRechazado catch (e) {
       return Left(ValidationFailure(e.mensaje));
     } on ServerException catch (e) {

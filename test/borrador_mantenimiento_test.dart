@@ -107,7 +107,8 @@ class _SubirArchivo extends _F implements SubirArchivoAdjuntoUseCase {
   int _ahora = 0, maximo = 0;
 
   @override
-  Future<Either<Failure, String>> call(ArchivoAdjunto a, String ticketId, {String carpeta = 'evidencia'}) async {
+  Future<Either<Failure, String>> call(ArchivoAdjunto a, String ticketId,
+      {String carpeta = 'evidencia', bool Function(double avance)? alAvanzar}) async {
     if (++_ahora > maximo) maximo = _ahora;
     // Las primeras tardan más: terminan en otro orden.
     await Future<void>.delayed(Duration(milliseconds: 12 - a.bytes.length));

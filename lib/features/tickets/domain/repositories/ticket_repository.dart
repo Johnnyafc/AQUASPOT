@@ -12,6 +12,7 @@ import '../entities/ticket_entity.dart';
 import '../entities/cambio_venta_repuesto.dart';
 import '../entities/cambio_despacho.dart';
 import '../entities/cambio_mantenimiento_interno.dart';
+import '../entities/cambio_taller.dart';
 import 'dart:io';
 import 'dart:typed_data';
 import '../../../../core/enum/segmento_operativo.dart';
@@ -100,7 +101,13 @@ Future<Either<Failure, String>> subirActaPdfStorage(String ticketId, Uint8List p
   Future<Either<Failure, String>> subirEvidencia(XFile file, String ticketId);
   /// Sube un archivo a `tickets/{ticketId}/{carpeta}/` y devuelve su URL
   /// (código nuevo: sin XFile en el dominio).
-  Future<Either<Failure, String>> subirArchivoAdjunto(ArchivoAdjunto archivo, String ticketId, String carpeta);
+  Future<Either<Failure, String>> subirArchivoAdjunto(
+    ArchivoAdjunto archivo,
+    String ticketId,
+    String carpeta, {
+    // Recibe el avance (0 a 1); si devuelve false, la subida se cancela.
+    bool Function(double avance)? alAvanzar,
+  });
   Future<Either<Failure, Uint8List>> generarActaPdf({
     required TicketEntity ticket,
     required String tipoRequerimiento,
@@ -138,6 +145,12 @@ Future<Either<Failure, String>> subirActaPdfStorage(String ticketId, Uint8List p
   Future<Either<Failure, TicketEntity>> actualizarDespachoEnTransaccion({
     required String ticketId,
     required CambioDespacho Function(TicketEntity actual) aplicar,
+  });
+
+  // 🔧 Proceso de Trabajo: igual que el despacho.
+  Future<Either<Failure, TicketEntity>> actualizarTallerEnTransaccion({
+    required String ticketId,
+    required CambioTaller Function(TicketEntity actual) aplicar,
   });
 
   // ✅ Guarda el enlace del check de liberación y su evento, sin tocar el

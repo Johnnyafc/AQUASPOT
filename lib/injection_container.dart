@@ -23,6 +23,7 @@ import 'package:aquaspot_postventa/features/tickets/domain/usecases/cerrar_entre
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/subir_check_liberacion_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/sincronizar_reserva_stock_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/cambios_despacho_usecase.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/usecases/cambios_taller_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/crear_mantenimiento_interno_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/obtener_catalogo_activos_mantenimiento_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/borrador_usecases.dart';
@@ -114,6 +115,7 @@ import 'features/inventario/domain/usecases/consultar_stock_items_usecase.dart';
 import 'features/inventario/domain/usecases/escuchar_stock_inventario_usecase.dart';
 import 'features/tickets/domain/usecases/escuchar_reservas_activas_usecase.dart';
 import 'features/tickets/presentation/bloc/reservas_stock_cubit.dart';
+import 'features/tickets/presentation/bloc/subida_trabajo_cubit.dart';
 import 'features/inventario/presentation/bloc/inventario_bloc.dart';
 
 // --- FEATURE: REPORTES ---
@@ -335,6 +337,7 @@ sl.registerLazySingleton(() => SubirOrdenCompraUseCase(sl()));
   sl.registerLazySingleton(() => SubirCheckLiberacionUseCase(sl()));
   sl.registerLazySingleton(() => SincronizarReservaStockUseCase(sl()));
   sl.registerLazySingleton(() => CambiosDespachoUseCase(sl()));
+  sl.registerLazySingleton(() => CambiosTallerUseCase(sl()));
   sl.registerLazySingleton(() => CrearMantenimientoInternoUseCase(sl()));
   sl.registerLazySingleton(() => ObtenerCatalogoActivosMantenimientoUseCase(sl()));
   sl.registerLazySingleton(() => GuardarBorradorUseCase(sl()));
@@ -395,6 +398,7 @@ sl.registerLazySingleton(() => EscucharEstadoExcelUseCase(sl()));
         subirCheckLiberacion: sl(),
         sincronizarReservaStock: sl(),
         cambiosDespacho: sl(),
+        cambiosTaller: sl(),
         ticketRepository: sl(),
         
       ));
@@ -435,6 +439,9 @@ sl.registerLazySingleton(() => EscucharEstadoExcelUseCase(sl()));
   sl.registerFactory(() => SolicitudMaterialesCubit(escucharStock: sl()));
   // Reparto del stock apartado por orden de llegada (tickets activos en vivo).
   sl.registerLazySingleton(() => EscucharReservasActivasUseCase(sl()));
+  sl.registerFactoryParam<SubidaTrabajoCubit, String, void>(
+    (ticketId, _) => SubidaTrabajoCubit(ticketId: ticketId, subirArchivo: sl()),
+  );
   sl.registerFactory(() => ReservasStockCubit(escucharReservasActivas: sl()));
 
   sl.registerFactory(() => InventarioBloc(

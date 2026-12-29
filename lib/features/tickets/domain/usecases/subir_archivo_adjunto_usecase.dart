@@ -14,7 +14,13 @@ class SubirArchivoAdjuntoUseCase {
 
   SubirArchivoAdjuntoUseCase(this.repository);
 
-  Future<Either<Failure, String>> call(ArchivoAdjunto archivo, String ticketId, {String carpeta = 'evidencia'}) {
-    return repository.subirArchivoAdjunto(archivo, ticketId, carpeta);
+  Future<Either<Failure, String>> call(
+    ArchivoAdjunto archivo,
+    String ticketId, {
+    String carpeta = 'evidencia',
+    // Recibe el avance (0 a 1); si devuelve false, la subida se cancela.
+    bool Function(double avance)? alAvanzar,
+  }) {
+    return repository.subirArchivoAdjunto(archivo, ticketId, carpeta, alAvanzar: alAvanzar);
   }
 }

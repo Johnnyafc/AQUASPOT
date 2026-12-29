@@ -678,8 +678,9 @@ class ProcesarBodegaEvent extends TicketEvent {
 
 class ProcesarEvidenciaTrabajoEvent extends TicketEvent {
   final TicketEntity ticket;
-  final List<PlatformFile> fotos;
-  final List<PlatformFile> videos;
+  // Ya subidos por SubidaTrabajoCubit.
+  final List<String> fotosUrls;
+  final List<String> videosUrls;
   final String? notasTecnicas;
   final String nombreTecnico;
   final String nombreUsuario;
@@ -687,8 +688,8 @@ class ProcesarEvidenciaTrabajoEvent extends TicketEvent {
 
   const ProcesarEvidenciaTrabajoEvent({
     required this.ticket,
-    required this.fotos,
-    required this.videos,
+    required this.fotosUrls,
+    required this.videosUrls,
     this.notasTecnicas,
     required this.nombreTecnico,
     required this.nombreUsuario,
@@ -696,7 +697,7 @@ class ProcesarEvidenciaTrabajoEvent extends TicketEvent {
   });
 
   @override
-  List<Object?> get props => [ticket, fotos, videos, notasTecnicas, nombreTecnico, nombreUsuario, rolUsuario];
+  List<Object?> get props => [ticket, fotosUrls, videosUrls, notasTecnicas, nombreTecnico, nombreUsuario, rolUsuario];
 }
 
 class ActualizarEstadoTicketEvent extends TicketEvent {

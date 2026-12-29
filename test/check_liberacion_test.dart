@@ -35,7 +35,8 @@ class _RepoFalso implements ITicketRepository {
   (String, String, EventoAuditoriaEntity)? guardado;
 
   @override
-  Future<Either<Failure, String>> subirArchivoAdjunto(ArchivoAdjunto archivo, String ticketId, String carpeta) async {
+  Future<Either<Failure, String>> subirArchivoAdjunto(ArchivoAdjunto archivo, String ticketId, String carpeta,
+      {bool Function(double avance)? alAvanzar}) async {
     subido = archivo;
     this.carpeta = carpeta;
     return subida;

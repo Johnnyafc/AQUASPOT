@@ -659,7 +659,9 @@ class _MaterialesDespachadosTallerPageState
                                 if (authState is Authenticated) {
                                   rolSupervisor = authState.usuario.rol.name.toUpperCase();
                                 }
-                                context.read<TicketBloc>().add(
+                                final bloc = context.read<TicketBloc>();
+                                final asignada = _esperarOrden(bloc, ordenId);
+                                bloc.add(
                                       AsignarTecnicoRecepcionBodegaEvent(
                                         ticket: ticket,
                                         tecnicoId: tecnicoSeleccionado!.id,
@@ -677,7 +679,10 @@ class _MaterialesDespachadosTallerPageState
 
                                 Navigator.pop(modalContext);
 
-                                if (esExterno) {
+                                // El enlace solo se genera si la orden quedó
+                                // guardada (otra persona pudo adelantarse). El
+                                // resultado lo avisa la pantalla.
+                                if (esExterno && await asignada) {
                                   try {
                                     final tokenModel = await _accesoService.generarTokenParaOrden(
                                       ticketId: ticket.id,
@@ -706,15 +711,6 @@ class _MaterialesDespachadosTallerPageState
                                       );
                                     }
                                   }
-                                } else {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Orden $ordenId asignada a $tecNombre para retiro en Bodega.',
-                                      ),
-                                      backgroundColor: const Color(0xFF2E7D32),
-                                    ),
-                                  );
                                 }
                               },
                       ),
@@ -727,6 +723,22 @@ class _MaterialesDespachadosTallerPageState
         );
       },
     );
+  }
+
+  /// true cuando la orden quedó guardada; false si se rechazó o falló.
+  Future<bool> _esperarOrden(TicketBloc bloc, String ordenId) async {
+    var antes = bloc.state;
+    await for (final s in bloc.stream) {
+      final propio = TicketState.esCambioPropio(antes, s);
+      antes = s;
+      if (!propio) continue;
+      if (s.status == TicketStatus.error) return false;
+      if (s.status == TicketStatus.operationSuccess &&
+          (s.currentTicket?.ordenesRecepcion.any((o) => o.id == ordenId) ?? false)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   @override

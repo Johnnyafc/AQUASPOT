@@ -55,6 +55,29 @@ void main() {
       expect(recuperado.informe!.bytes, [7, 7]);
     });
 
+    test('recuerda qué archivos ya se habían subido', () {
+      final subida = _archivo('f1.jpg', [1]), pendiente = _archivo('f2.jpg', [2, 2]);
+      // La misma foto elegida dos veces.
+      final repetida = _archivo('f1.jpg', [1]);
+      final b = BorradorTrabajoService.desdeBorrador(BorradorTrabajoService.aBorrador(
+        nombreTecnico: '',
+        notas: '',
+        tecnicos: const [],
+        diagnosticoFallas: const [],
+        fotos: [subida, pendiente, repetida],
+        videos: const [],
+        urlDe: (a) => identical(a, subida)
+            ? 'https://f/1'
+            : identical(a, repetida)
+                ? 'https://f/3'
+                : null,
+      ))!;
+      expect([for (final f in b.fotos) b.urls[f]], ['https://f/1', null, 'https://f/3']);
+      // Borrador guardado antes de este cambio: sin enlaces.
+      final viejo = _completo();
+      expect(BorradorTrabajoService.desdeBorrador(BorradorLocal(datos: {...viejo.datos}..remove('urls'), archivos: viejo.archivos))!.urls, isEmpty);
+    });
+
     test('aBorrador: los archivos van aparte, no dentro de los datos', () {
       // Act
       final borrador = _completo();

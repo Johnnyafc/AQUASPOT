@@ -16,7 +16,7 @@ import 'package:aquaspot_postventa/features/fallas/data/datasources/metrica_fall
 import 'package:aquaspot_postventa/features/fallas/data/models/metrica_falla_model.dart';
 import 'package:aquaspot_postventa/features/fallas/domain/entities/metrica_falla_entity.dart';
 import '../widgets/resumen_mantenimiento_widget.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show Uint8List, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:file_picker/file_picker.dart';
@@ -30,6 +30,9 @@ import '../../domain/services/estado_despacho_service.dart';
 import 'package:aquaspot_postventa/core/utils/descargador_archivos.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/entities/archivo_adjunto.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/services/borrador_trabajo_service.dart';
+import 'package:aquaspot_postventa/features/tickets/domain/services/limite_video_service.dart';
+import 'package:aquaspot_postventa/features/tickets/presentation/bloc/subida_trabajo_cubit.dart';
+import 'package:aquaspot_postventa/features/maquinaria/presentation/util/lector_archivo_util.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/borrador_usecases.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/obtener_ticket_por_id_usecase.dart';
 import 'package:aquaspot_postventa/features/tickets/domain/usecases/subir_check_liberacion_usecase.dart';
@@ -62,10 +65,22 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
   Future<void> _colaBorrador = Future.value();
   // true mientras se lee el ticket del servidor antes de registrar.
   bool _verificando = false;
+  // Fotos y videos: suben apenas se eligen (ver SubidaTrabajoCubit).
+  late final SubidaTrabajoCubit _subidas;
+  StreamSubscription<SubidaTrabajoState>? _escuchaSubidas;
+  // true mientras se espera que termine de subir lo que falta para registrar.
+  bool _enviando = false;
 
   @override
   void initState() {
     super.initState();
+    _subidas = di.sl<SubidaTrabajoCubit>(param1: widget.ticket.id);
+    // Cada archivo que termina de subir queda anotado en el borrador.
+    var subidos = 0;
+    _escuchaSubidas = _subidas.stream.listen((s) {
+      if (s.subidos > subidos) _guardarBorrador();
+      subidos = s.subidos;
+    });
     _tecnicosAsignados.addAll(widget.ticket.tecnicosAsignados);
     _diagnosticoFallas.addAll(widget.ticket.diagnosticoFallas);
     _urlInformeTecnicoExistente = widget.ticket.urlInformeTecnico;
@@ -82,6 +97,20 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
     _cargarBorradorLocal();
     _tecnicoController.addListener(_onTextoModificado);
     _notasController.addListener(_onTextoModificado);
+  }
+
+  /// Pone a subir las fotos y videos que aún no están en la cola.
+  void _subirPendientes() {
+    for (final (video, lista) in [(false, _fotosSeleccionadas), (true, _videosSeleccionados)]) {
+      for (final f in lista) {
+        final bytes = f.bytes;
+        if (bytes == null || bytes.isEmpty) continue;
+        _subidas.agregar(
+          ArchivoAdjunto(bytes: bytes, nombre: f.name, tipoContenido: _tipoContenidoDe(f.name)),
+          esVideo: video,
+        );
+      }
+    }
   }
 
   void _onTextoModificado() {
@@ -166,6 +195,12 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
         huboCambios = true;
       }
     });
+    // Lo que ya se había subido no se sube otra vez.
+    for (final (video, lista) in [(false, b.fotos), (true, b.videos)]) {
+      for (final a in lista) {
+        _subidas.agregar(a, esVideo: video, url: b.urls[a]);
+      }
+    }
     if (huboCambios && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -269,6 +304,7 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
       }
 
       if (huboCambios) {
+        _subirPendientes();
         setState(() {});
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -302,6 +338,7 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
       fotos: comoAdjuntos(_fotosSeleccionadas),
       videos: comoAdjuntos(_videosSeleccionados),
       informe: _archivoInformeTecnico == null ? null : comoAdjunto(_archivoInformeTecnico!),
+      urlDe: (a) => _subidas.urlDe(a.bytes),
     );
     final guardar = di.sl<GuardarBorradorUseCase>();
     _colaBorrador = _colaBorrador
@@ -982,7 +1019,7 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
     try {
       final picker = ImagePicker();
       final XFile? x = video
-          ? await picker.pickVideo(source: ImageSource.camera)
+          ? await picker.pickVideo(source: ImageSource.camera, maxDuration: LimiteVideoService.duracionMaxima)
           : await picker.pickImage(source: ImageSource.camera, maxWidth: ladoMaximoFoto, maxHeight: ladoMaximoFoto, imageQuality: 75);
       if (x == null) return;
       final bytes = await x.readAsBytes();
@@ -991,13 +1028,57 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
           : '${video ? 'video' : 'foto'}_${DateTime.now().millisecondsSinceEpoch}.${video ? 'mp4' : 'jpg'}';
       // Fuera de web la subida usa la ruta del archivo; en web, los bytes.
       final archivo = PlatformFile(name: nombre, size: bytes.length, bytes: bytes, path: kIsWeb ? null : x.path);
+      // El navegador no respeta la duración máxima al grabar: se revisa aquí.
+      if (video && !await _aceptaVideo(archivo, duracion: await LectorArchivoUtil.duracionVideo(x))) return;
       if (!mounted) return;
       setState(() => (video ? _videosSeleccionados : _fotosSeleccionadas).add(archivo));
+      _subirPendientes();
       _guardarBorrador();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('🛑 No se pudo usar la cámara: $e. Use "Desde archivos".'), backgroundColor: Colors.red),
+      );
+    }
+  }
+
+  /// Si el video es muy largo o pesado, pregunta antes de adjuntarlo.
+  Future<bool> _aceptaVideo(PlatformFile video, {Duration? duracion}) async {
+    final aviso = LimiteVideoService.aviso(bytes: video.size, duracion: duracion);
+    if (aviso == null) return true;
+    if (!mounted) return false;
+    return await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Video muy grande'),
+            content: Text('${video.name}\n\n$aviso'),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('No adjuntar')),
+              ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Adjuntar igual')),
+            ],
+          ),
+        ) ??
+        false;
+  }
+
+  /// Fotos de la galería, reducidas igual que las de la cámara.
+  Future<void> _elegirFotos() async {
+    try {
+      final elegidas = await ImagePicker()
+          .pickMultiImage(maxWidth: ladoMaximoFoto, maxHeight: ladoMaximoFoto, imageQuality: 75);
+      final fotos = <PlatformFile>[];
+      for (final x in elegidas) {
+        final bytes = await x.readAsBytes();
+        fotos.add(PlatformFile(name: x.name, size: bytes.length, bytes: bytes, path: kIsWeb ? null : x.path));
+      }
+      if (fotos.isEmpty || !mounted) return;
+      setState(() => _fotosSeleccionadas.addAll(fotos));
+      _subirPendientes();
+      _guardarBorrador();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('🛑 No se pudieron adjuntar las fotos: $e'), backgroundColor: Colors.red),
       );
     }
   }
@@ -1012,7 +1093,7 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
             label: Text(video ? 'Grabar video' : 'Tomar foto'),
           ),
           OutlinedButton.icon(
-            onPressed: () => _seleccionarArchivos(video ? FileType.video : FileType.image),
+            onPressed: video ? _elegirVideos : _elegirFotos,
             icon: Icon(video ? Icons.video_library_outlined : Icons.photo_library_outlined),
             label: const Text('Desde archivos'),
           ),
@@ -1071,23 +1152,22 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
     );
   }
 
-  Future<void> _seleccionarArchivos(FileType tipo) async {
+  Future<void> _elegirVideos() async {
     final result = await FilePicker.pickFiles(
-      type: tipo,
+      type: FileType.video,
       allowMultiple: true,
       withData: true, // ⚠️ CRÍTICO: Debe ser true para que funcione su validación kIsWeb en el DataSource
     );
 
-    if (result != null) {
-      setState(() {
-        if (tipo == FileType.image) {
-          _fotosSeleccionadas.addAll(result.files);
-        } else if (tipo == FileType.video) {
-          _videosSeleccionados.addAll(result.files);
-        }
-      });
-      _guardarBorrador();
+    if (result == null) return;
+    for (final video in result.files) {
+      if (!await _aceptaVideo(video)) continue;
+      if (!mounted) return;
+      setState(() => _videosSeleccionados.add(video));
     }
+    if (!mounted) return;
+    _subirPendientes();
+    _guardarBorrador();
   }
 
   /// El ticket como está hoy en el servidor; si no se puede leer, la copia en memoria. Así
@@ -1106,56 +1186,66 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
     return resultado.fold((_) => enMemoria, (fresco) => fresco);
   }
 
-  Future<void> _ejecutarEnvio() async {
-    if (_verificando) return;
+  /// Por qué no se puede registrar el trabajo todavía, o null si se puede.
+  static String? _motivoNoRegistra(TicketEntity t) {
+    if (!t.trabajoIniciado) return '⚠️ Debe iniciar el trabajo físico antes de registrar evidencias.';
+    if (!t.puedeLiberarEnTaller) {
+      return '⚠️ Para finalizar el trabajo, se requiere que al menos un lote de repuestos haya sido recibido en taller y validado su consumo por el supervisor.';
+    }
+    // 📦 PICKING: no se finaliza el trabajo mientras Bodega no haya
+    // despachado todos los materiales (picking finalizado).
+    if (!EstadoDespachoService.materialesDespachados(t)) {
+      return '⚠️ Bodega aún no despacha todos los materiales (picking sin finalizar). No se puede finalizar el trabajo.';
+    }
+    return null;
+  }
+
+  Future<TicketEntity> _leerTicket() async {
     setState(() => _verificando = true);
-    final TicketEntity liveTicket;
     try {
-      liveTicket = await _ticketActual();
+      return await _ticketActual();
     } finally {
       if (mounted) setState(() => _verificando = false);
     }
+  }
+
+  Future<void> _ejecutarEnvio() async {
+    if (_verificando || _enviando) return;
+    void avisar(String texto, [Color color = Colors.red]) =>
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto), backgroundColor: color));
+
+    var liveTicket = await _leerTicket();
     if (!mounted) return;
-
-    if (!liveTicket.trabajoIniciado) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('⚠️ Debe iniciar el trabajo físico antes de registrar evidencias.'),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return;
-    }
-
-    if (!liveTicket.puedeLiberarEnTaller) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            '⚠️ Para finalizar el trabajo, se requiere que al menos un lote de repuestos haya sido recibido en taller y validado su consumo por el supervisor.',
-          ),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return;
-    }
-
-    // 📦 PICKING: no se finaliza el trabajo mientras Bodega no haya
-    // despachado todos los materiales (picking finalizado).
-    if (!EstadoDespachoService.materialesDespachados(liveTicket)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('⚠️ Bodega aún no despacha todos los materiales (picking sin finalizar). No se puede finalizar el trabajo.'),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return;
-    }
+    final antes = _motivoNoRegistra(liveTicket);
+    if (antes != null) return avisar(antes);
 
     if (_fotosSeleccionadas.isEmpty && _videosSeleccionados.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Debe adjuntar al menos una evidencia visual.'), backgroundColor: Colors.orange),
-      );
-      return;
+      return avisar('Debe adjuntar al menos una evidencia visual.', Colors.orange);
+    }
+    final vacio = [..._fotosSeleccionadas, ..._videosSeleccionados]
+        .where((f) => f.bytes == null || f.bytes!.isEmpty)
+        .firstOrNull;
+    if (vacio != null) return avisar('"${vacio.name}" se perdió del borrador. Quítelo y vuelva a adjuntarlo.');
+
+    // Espera lo que falte por subir (casi siempre ya subió mientras llenaba).
+    if (_subidas.state.subidos < _fotosSeleccionadas.length + _videosSeleccionados.length) {
+      setState(() => _enviando = true);
+      final falla = await _subidas.esperarTodo();
+      if (!mounted) return;
+      setState(() => _enviando = false);
+      if (falla != null) {
+        return avisar('No se pudo subir "$falla". Lo demás ya quedó subido: vuelva a intentarlo y solo irá lo que falta.');
+      }
+      // Pudo pasar un rato: se vuelve a revisar con el ticket de ahora.
+      liveTicket = await _leerTicket();
+      if (!mounted) return;
+      final despues = _motivoNoRegistra(liveTicket);
+      if (despues != null) return avisar(despues);
+    }
+    final fotosUrls = [for (final f in _fotosSeleccionadas) ?_subidas.urlDe(f.bytes)];
+    final videosUrls = [for (final f in _videosSeleccionados) ?_subidas.urlDe(f.bytes)];
+    if (fotosUrls.length + videosUrls.length < _fotosSeleccionadas.length + _videosSeleccionados.length) {
+      return avisar('Todavía se está subiendo un archivo. Vuelva a intentarlo.', Colors.orange);
     }
     final authState = context.read<AuthBloc>().state;
     String nombreOperario = 'SISTEMA';
@@ -1179,14 +1269,29 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
     context.read<TicketBloc>().add(
       ProcesarEvidenciaTrabajoEvent(
         ticket: ticketConDatosActuales,
-        fotos: _fotosSeleccionadas,
-        videos: _videosSeleccionados,
+        fotosUrls: fotosUrls,
+        videosUrls: videosUrls,
         notasTecnicas: _notasController.text,
         nombreTecnico: nombreTecnico,
         nombreUsuario: nombreOperario, 
         rolUsuario:  rolOperario,            
       )
     );
+  }
+
+  Future<void> _confirmarSalida() async {
+    final salir = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('El trabajo aún se está enviando'),
+        content: const Text('Si sale ahora, el trabajo NO queda registrado. Lo que ya subió se conserva en el borrador.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Salir')),
+          ElevatedButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Seguir esperando')),
+        ],
+      ),
+    );
+    if (salir == true && mounted) Navigator.pop(context);
   }
 
   Future<void> _confirmarDescartarBorrador() async {
@@ -1226,6 +1331,7 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
       await _eliminarBorradores();
       if (!mounted) return;
       setState(() {
+        _subidas.quitarTodo();
         _fotosSeleccionadas.clear();
         _videosSeleccionados.clear();
         _archivoInformeTecnico = null;
@@ -1258,6 +1364,8 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
   @override
   void dispose() {
     _debounceAutoSave?.cancel();
+    _escuchaSubidas?.cancel();
+    _subidas.close();
     _tecnicoController.removeListener(_onTextoModificado);
     _notasController.removeListener(_onTextoModificado);
     _tecnicoController.dispose();
@@ -1269,7 +1377,12 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
   Widget build(BuildContext context) {
     final authState = context.watch<AuthBloc>().state;
 
-    return Scaffold(
+    return PopScope(
+      canPop: !_enviando,
+      onPopInvokedWithResult: (salio, _) {
+        if (!salio) _confirmarSalida();
+      },
+      child: Scaffold(
       backgroundColor: const Color(0xFFF4F7F6),
       appBar: AppBar(
         title: Column(
@@ -1285,7 +1398,7 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
           IconButton(
             icon: const Icon(Icons.delete_sweep_outlined),
             tooltip: 'Descartar Borrador',
-            onPressed: _confirmarDescartarBorrador,
+            onPressed: _enviando ? null : _confirmarDescartarBorrador,
           ),
         ],
       ),
@@ -1405,9 +1518,16 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
                   return SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
-                      onPressed: (procesando || _verificando) ? null : _ejecutarEnvio,
-                      icon: procesando ? const CircularProgressIndicator(color: Colors.white) : const Icon(Icons.cloud_upload),
-                      label: Text(procesando ? state.message : 'REGISTRAR TRABAJO Y FINALIZAR'),
+                      onPressed: (procesando || _verificando || _enviando) ? null : _ejecutarEnvio,
+                      icon: procesando || _enviando
+                          ? const CircularProgressIndicator(color: Colors.white)
+                          : const Icon(Icons.cloud_upload),
+                      label: _enviando
+                          ? BlocBuilder<SubidaTrabajoCubit, SubidaTrabajoState>(
+                              bloc: _subidas,
+                              builder: (context, s) => Text('${s.resumen}...'),
+                            )
+                          : Text(procesando ? state.message : 'REGISTRAR TRABAJO Y FINALIZAR'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.blueGrey.shade700,
                         foregroundColor: Colors.white,
@@ -1420,6 +1540,7 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -1924,6 +2045,43 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
     );
   }
 
+  /// Estado de subida de una foto o un video: avance, listo o falló (tocar
+  /// para reintentar).
+  Widget _insigniaSubida(Uint8List? bytes, {IconData alTerminar = Icons.cloud_done}) =>
+      BlocBuilder<SubidaTrabajoCubit, SubidaTrabajoState>(
+        bloc: _subidas,
+        buildWhen: (a, b) => bytes != null && a.archivos[bytes] != b.archivos[bytes],
+        builder: (context, _) {
+          final s = _subidas.de(bytes);
+          Widget circulo(Color color, Widget hijo) => Container(
+                width: 36,
+                height: 36,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                child: hijo,
+              );
+          if (s == null || s.fallo) {
+            return Tooltip(
+              message: s == null ? 'Archivo sin contenido' : 'No se pudo subir. Toque para reintentar.',
+              child: GestureDetector(
+                onTap: s == null ? null : _subidas.reintentar,
+                child: circulo(Colors.red.shade700, Icon(s == null ? Icons.error : Icons.refresh, color: Colors.white, size: 18)),
+              ),
+            );
+          }
+          if (s.listo) {
+            return Tooltip(
+              message: 'Ya se subió',
+              child: circulo(Colors.green.shade700.withValues(alpha: 0.85), Icon(alTerminar, color: Colors.white, size: 18)),
+            );
+          }
+          return circulo(
+            Colors.black.withValues(alpha: 0.6),
+            Text('${s.porcentaje}%', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+          );
+        },
+      );
+
   Widget _buildGaleriaFotos() {
     if (_fotosSeleccionadas.isEmpty) return const SizedBox.shrink();
 
@@ -2001,6 +2159,7 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
                   ],
                 ),
               ),
+              Positioned(top: 38, left: 32, child: _insigniaSubida(bytes)),
               Positioned(
                 top: 12,
                 left: 6,
@@ -2018,6 +2177,7 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
                 right: 0,
                 child: GestureDetector(
                   onTap: () {
+                    _subidas.quitar(bytes);
                     setState(() {
                       _fotosSeleccionadas.removeAt(index);
                     });
@@ -2060,11 +2220,6 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
           final video = entry.value;
           final sizeMb = (video.size / (1024 * 1024)).toStringAsFixed(1);
           final chip = Chip(
-            avatar: const CircleAvatar(
-              backgroundColor: Colors.blueGrey,
-              radius: 12,
-              child: Icon(Icons.videocam, color: Colors.white, size: 14),
-            ),
             label: Text(
               '${video.name} ($sizeMb MB)',
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
@@ -2072,6 +2227,7 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
             backgroundColor: Colors.white,
             deleteIcon: const Icon(Icons.close, size: 16, color: Colors.red),
             onDeleted: () {
+              _subidas.quitar(video.bytes);
               setState(() {
                 _videosSeleccionados.removeAt(idx);
               });
@@ -2085,6 +2241,8 @@ class _SubirEvidenciaTrabajoPageState extends State<SubirEvidenciaTrabajoPage> {
           return Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              _insigniaSubida(video.bytes, alTerminar: Icons.videocam),
+              const SizedBox(width: 6),
               Flexible(child: chip),
               IconButton(
                 icon: const Icon(Icons.download_outlined, size: 20),
