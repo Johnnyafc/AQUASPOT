@@ -138,7 +138,10 @@ String _fmtDuracionHoras(double horas) {
 class DashboardTicketsPage extends StatelessWidget {
   final List<TicketEntity> tickets;
 
-  const DashboardTicketsPage({super.key, required this.tickets});
+  /// Selector de dashboards, debajo del título (ver DashboardsPage).
+  final PreferredSizeWidget? selector;
+
+  const DashboardTicketsPage({super.key, required this.tickets, this.selector});
 
   @override
   Widget build(BuildContext context) {
@@ -151,7 +154,7 @@ class DashboardTicketsPage extends StatelessWidget {
           create: (_) => FiltroDashboardCubit(),
         ),
       ],
-      child: _DashboardView(tickets: tickets),
+      child: _DashboardView(tickets: tickets, selector: selector),
     );
   }
 }
@@ -159,8 +162,9 @@ class DashboardTicketsPage extends StatelessWidget {
 class _DashboardView extends StatefulWidget {
   // Tickets sin procesar: solo los usa el botón "Indicadores de Postventa".
   final List<TicketEntity> tickets;
+  final PreferredSizeWidget? selector;
 
-  const _DashboardView({required this.tickets});
+  const _DashboardView({required this.tickets, this.selector});
 
   @override
   State<_DashboardView> createState() => _DashboardViewState();
@@ -2360,6 +2364,7 @@ class _DashboardViewState extends State<_DashboardView> {
         title: const Text('Dashboard de Reparaciones Regulares', style: TextStyle(fontWeight: FontWeight.bold)),
         backgroundColor: _navy,
         foregroundColor: Colors.white,
+        bottom: widget.selector,
         actions: [
           for (final equipo in _equiposIndicadoresPermitidos())
             Padding(

@@ -11,7 +11,7 @@ import '../bloc/ticket_state.dart';
 import '../../../../core/enum/ticket_enums.dart';
 import '../../domain/entities/ticket_entity.dart';
 import 'detalle_ticket_page.dart';
-import 'dashboard_tickets_page.dart';
+import 'dashboards_page.dart';
 import '../widgets/tiempo_en_curso_widget.dart';
 import '../../../../core/theme/ticket_visual_theme.dart';
 
@@ -226,13 +226,13 @@ class _HistorialTicketsPageState extends State<HistorialTicketsPage> {
                     color: const Color(0xFF005A9C).withOpacity(0.08),
                     borderRadius: BorderRadius.circular(12),
                     child: IconButton(
-                      tooltip: 'Dashboard de Reparaciones Regulares',
+                      tooltip: 'Dashboards',
                       icon: const Icon(Icons.analytics_outlined, color: Color(0xFF005A9C)),
                       onPressed: () {
                         final ticketsActuales = context.read<TicketBloc>().state.historial;
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => DashboardTicketsPage(tickets: ticketsActuales)),
+                          MaterialPageRoute(builder: (_) => DashboardsPage(tickets: ticketsActuales)),
                         );
                       },
                     ),
